@@ -1,0 +1,13 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => redirect()->route('profile.show'));
+
+Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+Route::post('/profile/quick/{step}', [ProfileController::class, 'quick'])->whereIn('step', [1, 2])->name('profile.quick');
+Route::post('/profile/section/{section}', [ProfileController::class, 'section'])->name('profile.section');
+Route::post('/profile/parse-resume', [ProfileController::class, 'parseResume'])
+    ->middleware('throttle:10,1')
+    ->name('profile.parse-resume');
