@@ -33,21 +33,6 @@ $(function () {
         $('#accountName').text($.trim(this.value) || 'Your name');
     });
 
-    /* =========================================================
-       Desktop sidebar: scrolls with the page until its bottom is visible
-    ========================================================= */
-    const sidebar = document.getElementById('appSidebar');
-    function placeSidebar() {
-        if (!sidebar) return;
-        const gap = 16;
-        const underBar = $('.topbar').outerHeight() + gap;
-        const top = Math.min(underBar, window.innerHeight - sidebar.offsetHeight - gap);
-        sidebar.style.setProperty('--sidebar-top', top + 'px');
-    }
-    $(window).on('resize', placeSidebar);
-    if (sidebar && window.ResizeObserver) new ResizeObserver(placeSidebar).observe(sidebar);
-    placeSidebar();
-
     const $wiz = $('#wizard');
     if (!$wiz.length) return;
 
@@ -58,7 +43,6 @@ $(function () {
     ========================================================= */
     let cur = 1;
     let busy = false;
-    const BAR = { 1: 25, 2: 60, 3: 100 };
     const HEADS = {
         1: ["Let's start with you", 'Only 4 details are needed. Everything else can wait.'],
         2: ['Your work', 'Helps us show jobs that fit you.'],
@@ -82,7 +66,6 @@ $(function () {
         $('#hero').attr('data-step', n);
         $('#heroTitle').text(HEADS[n][0]);
         $('#heroSub').text(HEADS[n][1]);
-        $('#bar').css('width', BAR[n] + '%');
         $('#eta').html('<i class="bi bi-clock"></i> ' + ETA[n]);
         $('#wizardCard').toggleClass('d-none', n === 3);
         if (TIPS[n]) $('#tipText').text(TIPS[n]);
@@ -247,7 +230,15 @@ $(function () {
     // remove the error once the field is valid again
     $wiz.on('input change', '.is-invalid', function () {
         if (this.checkValidity && this.checkValidity()) markField(this, true);
+        clearAlert(this);
     });
+
+    // hide the red message box once nothing is left to fix
+    function clearAlert(el) {
+        const $body = $(el).closest('.screen-body, .modal-body');
+        if (!$body.find('.is-invalid').length) $body.find('.step-alert').remove();
+    }
+    $(document).on('tags:change', '.tag-input', function () { clearAlert(this); });
 
     // check a filled field as soon as the user leaves it
     $wiz.on('focusout', 'input.form-control', function () {
@@ -288,7 +279,15 @@ $(function () {
     }
 
     function applyWork() {
-        const fresher = $('input[name=work_status]').val() === 'fresher';
+        const status = $('input[name=work_status]').val();
+        const fresher = status === 'fresher';
+
+        // interns see internship wording on the same fields
+        $('#s2 .js-label').each(function () {
+            const $l = $(this);
+            if (!$l.data('default')) $l.data('default', $l.text());
+            $l.text(status === 'intern' ? $l.data('intern') : $l.data('default'));
+        });
         if (fresher) {
             $('#experience_years').val('0');
             $('#experience_months').val('0');
@@ -462,20 +461,106 @@ $(function () {
         $s.append($a);
     }
 
-    // put value in a field only if it is empty (never overwrite what the user typed)
-    function put(target, value, zeroIsEmpty) {
+    /* ---------------------------------------------------------
+       Remember what the resume filled, so a NEW resume can replace it.
+       Values the user typed or changed by hand are never touched.
+       (kept in sessionStorage so it also works after a page reload)
+    --------------------------------------------------------- */
+    const AUTO_KEY = 'salarite_autofill_v1';
+    let auto = {};
+    try { auto = JSON.parse(sessionStorage.getItem(AUTO_KEY) || '{}') || {}; } catch (e) { auto = {}; }
+    function saveAuto() {
+        try { sessionStorage.setItem(AUTO_KEY, JSON.stringify(auto)); } catch (e) { /* private mode: ignore */ }
+    }
+
+    // fill a field when it is empty, or when it still holds the value from the previous resume
+    function put(target, value, zeroIsEmpty, track) {
         if (value === undefined || value === null || value === '') return 0;
         const $el = $(target).first();
         if (!$el.length || $el.prop('disabled')) return 0;
+        const key = $el.attr('name');
         const cur = String($el.val() ?? '').trim();
-        if (cur !== '' && !(zeroIsEmpty && cur === '0')) return 0;
+        const fromOldResume = !!key && auto[key] !== undefined && auto[key] === cur;
+        if (cur !== '' && !fromOldResume && !(zeroIsEmpty && cur === '0')) return 0;
         if ($el.is('select') && !$el.find('option').filter((_, o) => o.value === String(value)).length) return 0;
         $el.val(value).addClass('autofilled').trigger('change');
+        if (key && track !== false) auto[key] = String($el.val() ?? '').trim();
         return 1;
+    }
+
+    // empty every field that an older resume filled and the user did not change
+    function clearOldResume() {
+        Object.keys(auto).forEach(function (key) {
+            if (key.indexOf('tags:') === 0 || key === '__jobs') return;
+            const $el = $('[name="' + key + '"]').first();
+            if ($el.length && String($el.val() ?? '').trim() === auto[key]) {
+                const noEmpty = $el.is('select') && !$el.find('option[value=""]').length;
+                $el.val(noEmpty ? $el.find('option').first().val() : '').removeClass('autofilled').trigger('change');
+            }
+            delete auto[key];
+        });
+    }
+
+    /* ---------- work history entries ---------- */
+    function entrySig($e) {
+        return ['company', 'role', 'location', 'start_date', 'end_date'].map(function (f) {
+            return String($e.find('[name$="[' + f + ']"]').val() || '').trim();
+        }).join('|') + '|' + ($e.find('.current-job').prop('checked') ? '1' : '0');
+    }
+
+    // remove the entries that an older resume added (and the user did not edit)
+    function clearOldJobs() {
+        const old = auto.__jobs || [];
+        $('#employmentList .employment-entry').each(function () {
+            const $e = $(this);
+            if (old.indexOf(entrySig($e)) === -1) return;
+            if ($('#employmentList .employment-entry').length > 1) {
+                $e.remove();
+            } else {
+                $e.find('input.form-control').val('');
+                $e.find('select').val('');
+                $e.find('.current-job').prop('checked', false).trigger('change');
+            }
+        });
+        auto.__jobs = [];
+    }
+
+    // first company entry that is still empty (adds a new one when all are used)
+    function freeEntry() {
+        let $e = $('#employmentList .employment-entry').filter(function () {
+            return !String($(this).find('[name$="[company]"]').val() || '').trim();
+        }).first();
+        if (!$e.length) {
+            $('#addEmployment').trigger('click');
+            $e = $('#employmentList .employment-entry').last();
+        }
+        return $e;
+    }
+
+    /* ---------- tag boxes (skills, languages, certificates) ---------- */
+    function applyTags(d, ctx) {
+        ['key_skills', 'languages', 'certifications'].forEach(function (name) {
+            const $box = $('.tag-input').has('[name="' + name + '"]');
+            if (!$box.length) return;
+            // take away the tags an older resume added, then add the new ones
+            (auto['tags:' + name] || []).forEach(function (t) { $box.trigger('tags:remove', [t]); });
+            auto['tags:' + name] = [];
+            if (!d[name]) return;
+            const have = String($box.find('input[type=hidden]').val() || '').toLowerCase().split(',').map(function (x) { return x.trim(); });
+            const fresh = String(d[name]).split(',').map(function (x) { return x.trim(); })
+                .filter(function (t) { return t && have.indexOf(t.toLowerCase()) === -1; });
+            if (fresh.length) {
+                $box.trigger('tags:set', [fresh.join(','), ctx]);
+                auto['tags:' + name] = fresh;
+            }
+        });
     }
 
     function applyAutofill(d) {
         let n = 0;
+        if (!d || !Object.keys(d).length) return 0;
+
+        $('.boost-card').removeClass('review');
 
         if (d.work_status) setChip('work_status', d.work_status);
 
@@ -485,7 +570,7 @@ $(function () {
         n += put('#phone', d.phone);
         n += put('#city', d.city);
 
-        // screen 2
+        // screen 2 (current or last company)
         n += put('#experience_years', d.experience_years, true);
         n += put('#experience_months', d.experience_months, true);
         n += put('#company', d.company);
@@ -515,26 +600,26 @@ $(function () {
 
         // skills + certificates cards
         const ctx = { added: 0 };
-        if (d.key_skills) $('.tag-input').has('[name=key_skills]').trigger('tags:set', [d.key_skills, ctx]);
-        if (d.languages) $('.tag-input').has('[name=languages]').trigger('tags:set', [d.languages, ctx]);
-        if (d.certifications) $('.tag-input').has('[name=certifications]').trigger('tags:set', [d.certifications, ctx]);
+        applyTags(d, ctx);
         n += ctx.added;
 
-        // previous employment (work details card)
-        (d.employment || []).forEach(function (job, i) {
-            let $entries = $('#employmentList .employment-entry');
-            while ($entries.length <= i) {
-                $('#addEmployment').trigger('click');
-                $entries = $('#employmentList .employment-entry');
+        // work history (current company first, with start date and "I currently work here")
+        const sigs = [];
+        (d.employment || []).forEach(function (job) {
+            const $e = freeEntry();
+            n += put($e.find('[name$="[company]"]'), job.company, false, false);
+            n += put($e.find('[name$="[role]"]'), job.role, false, false);
+            n += put($e.find('[name$="[location]"]'), job.location, false, false);
+            n += put($e.find('[name$="[start_date]"]'), job.start_date, false, false);
+            if (job.is_current) {
+                $e.find('.current-job').prop('checked', true).trigger('change');
+                n += 1;
+            } else {
+                n += put($e.find('[name$="[end_date]"]'), job.end_date, false, false);
             }
-            const $e = $entries.eq(i);
-            if (String($e.find('[name$="[company]"]').val() || '').trim() !== '') return;
-            n += put($e.find('[name$="[company]"]'), job.company);
-            n += put($e.find('[name$="[role]"]'), job.role);
-            n += put($e.find('[name$="[location]"]'), job.location);
-            n += put($e.find('[name$="[start_date]"]'), job.start_date);
-            n += put($e.find('[name$="[end_date]"]'), job.end_date);
+            sigs.push(entrySig($e));
         });
+        auto.__jobs = sigs;
         renumber();
 
         // tell the user which optional cards were autofilled
@@ -544,10 +629,13 @@ $(function () {
             }
         });
 
+        saveAuto();
         return n;
     }
 
+    let resumeRequestId = 0;
     function parseResume(file) {
+        const requestId = ++resumeRequestId;
         const fd = new FormData();
         fd.append('resume', file);
         setStatus('loading', 'Reading your resume...');
@@ -555,16 +643,19 @@ $(function () {
 
         $.ajax({ url: $drop.data('url'), method: 'POST', data: fd, processData: false, contentType: false })
             .done(function (res) {
+                if (requestId !== resumeRequestId) return;
+                if (res.debug && window.console) console.log('[resume debug] text read from the file:', res.debug.text, '| parsed:', res.data);
                 const n = applyAutofill(res.data || {});
                 if (!n) return setStatus('warn', "We couldn't find details to fill. Please fill the form manually.");
                 setStatus('success', 'Autofilled ' + n + ' details. Please check the highlighted fields. Extra details are waiting in the cards on the last screen.');
             })
             .fail(function (xhr) {
+                if (requestId !== resumeRequestId) return;
                 const j = xhr.responseJSON || {};
                 const first = j.errors ? Object.values(j.errors)[0][0] : null;
                 setStatus('error', first || j.message || 'Something went wrong. Please fill the form manually.');
             })
-            .always(function () { $('#resumeBtn').removeClass('disabled'); });
+            .always(function () { if (requestId === resumeRequestId) $('#resumeBtn').removeClass('disabled'); });
     }
 
     function handleFile(file) {
@@ -580,12 +671,25 @@ $(function () {
             $info.addClass('d-none');
             return setStatus('error', 'Resume must be 2 MB or less.');
         }
+        // Clear previous resume autofill before parsing the newly selected file.
+        clearOldResume();
+        clearOldJobs();
+        ['key_skills', 'languages', 'certifications'].forEach(function (name) {
+            const $box = $('.tag-input').has('[name="' + name + '"]');
+            (auto['tags:' + name] || []).forEach(function (tag) { $box.trigger('tags:remove', [tag]); });
+            auto['tags:' + name] = [];
+        });
+        saveAuto();
+        $('.boost-card').removeClass('review');
         $info.removeClass('d-none').find('.file-name').text(file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)');
         parseResume(file);
     }
 
     $resume.on('change', function () { handleFile(this.files[0]); });
     $('#resumeRemove').on('click', function () {
+        ++resumeRequestId;
+        clearOldResume();
+        clearOldJobs();
         $resume.val('');
         $('#resumeInfo').addClass('d-none');
         setStatus(null);
@@ -608,6 +712,51 @@ $(function () {
     // highlight goes away once the user edits the field
     $(document).on('input change', '.autofilled', function (e) {
         if (e.originalEvent) $(this).removeClass('autofilled');
+    });
+
+    // Reset every onboarding input, tag, dynamically added work entry and resume state.
+    $('#resetFormBtn').on('click', function () {
+        ++resumeRequestId; // ignore any in-flight resume response
+        auto = {};
+        try { sessionStorage.removeItem(AUTO_KEY); } catch (e) {}
+        $('#resume').val('');
+        $('#resumeInfo').addClass('d-none');
+        $('#autofillStatus').empty();
+        $('#employmentList .employment-entry').not(':first').remove();
+        const $firstJob = $('#employmentList .employment-entry').first();
+        $firstJob.find('input, select, textarea').val('').removeClass('autofilled is-invalid');
+        $firstJob.find('.current-job').prop('checked', false).trigger('change');
+        $('#employmentList .employment-entry').find('.js-msg').remove();
+        renumber();
+        $('input:not([type=file]):not([type=checkbox]):not([type=radio]), select, textarea').each(function () {
+            if (this.type === 'hidden') {
+                if ($(this).closest('.chip-group').length) this.value = '';
+                else if ($(this).closest('.tag-input').length) this.value = '';
+            } else if (this.tagName === 'SELECT') {
+                this.selectedIndex = 0;
+            } else {
+                this.value = '';
+            }
+            $(this).removeClass('autofilled is-invalid').removeAttr('aria-invalid');
+        });
+        $('.tag-input').each(function () {
+            const $box = $(this);
+            const $hid = $box.find('input[type=hidden]');
+            String($hid.val() || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean).forEach(function (t) { $box.trigger('tags:remove', [t]); });
+            $hid.val('');
+            $box.find('.tag-text').val('');
+            $box.removeClass('autofilled is-invalid');
+            $box.trigger('tags:change');
+        });
+        $('input[type=checkbox], input[type=radio]').prop('checked', false).trigger('change');
+        $('.chip-group .chip').removeClass('on');
+        setChip('work_status', 'experienced');
+        $('.boost-card').removeClass('review');
+        $('.js-msg, .step-alert').remove();
+        $('#accountName').text('Your name');
+        $('#currently_employed').val('1');
+        go(1);
+        toast('Form reset successfully');
     });
 
     /* =========================================================

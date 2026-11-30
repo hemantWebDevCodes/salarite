@@ -139,7 +139,7 @@
             </div>
 
             <div class="section-title-row mt-4">
-                <div><h6 class="mb-0">Previous employment</h6><p>Add your earlier companies.</p></div>
+                <div><h6 class="mb-0">Work history</h6><p>Add your current and earlier companies.</p></div>
                 <button type="button" class="btn btn-outline-primary btn-sm" id="addEmployment"><i class="bi bi-plus-lg me-1"></i> Add More</button>
             </div>
             <div id="employmentList">

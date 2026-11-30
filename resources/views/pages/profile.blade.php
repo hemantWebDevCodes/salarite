@@ -27,34 +27,82 @@
 @endphp
 <div class="profile-page" id="wizard" data-start="{{ $start }}">
 
-    <section class="wizard-hero" id="hero" data-step="{{ $start }}">
-        <div class="score-ring" id="ring" style="--p: {{ $strength }}">
-            <div><strong id="pct">{{ $strength }}%</strong><span>Strength</span></div>
+<section class="wizard-hero" id="hero" data-step="{{ $start }}">
+
+    {{-- Profile score ring (only visible on step 3) --}}
+    <div class="score-ring" id="ring" style="--p: {{ $strength }}">
+        <div>
+            <strong id="pct">{{ $strength }}%</strong>
+            <span class="visually-hidden">Profile strength</span>
+        </div>
+    </div>
+
+    <div class="hero-body">
+
+        {{-- Top information --}}
+        <div class="hero-top">
+            <span class="mini-eta" id="eta">
+                <i class="bi bi-clock"></i>
+                {{ $eta }}
+            </span>
         </div>
 
-        <div class="hero-body">
-            <div class="hero-top">
-                <div class="mini-steps" id="miniSteps">
-                    @foreach ([1 => 'You', 2 => 'Work', 3 => 'Done'] as $n => $label)
-                        <button type="button" class="mini-step {{ $n === $start ? 'active' : ($n < $start ? 'done' : '') }}" data-step="{{ $n }}">
-                            <span class="dot">{{ $n }}</span><span class="mini-label">{{ $label }}</span>
-                        </button>
-                    @endforeach
-                </div>
-                <span class="mini-eta" id="eta"><i class="bi bi-clock"></i> {{ $eta }}</span>
-            </div>
+        {{-- Title --}}
+        <h1 id="heroTitle">{{ $title }}</h1>
 
-            <h1 id="heroTitle">{{ $title }}</h1>
-            <p id="heroSub">{{ $sub }}</p>
+        {{-- Description --}}
+        <p id="heroSub">{{ $sub }}</p>
 
-            <div class="progress" aria-hidden="true"><div class="progress-bar" id="bar" style="width: {{ $barWidth }}%"></div></div>
+        {{-- Timeline --}}
+        <nav class="mini-steps" id="miniSteps" aria-label="Profile steps">
 
-            <div class="hero-actions">
-                <button type="button" class="btn btn-hero" id="doneJobsBtn">Show me jobs <i class="bi bi-arrow-right"></i></button>
-                <button type="button" class="btn btn-hero-outline" id="doneBackBtn"><i class="bi bi-arrow-left"></i> Back</button>
-            </div>
+            @foreach ([1 => 'Personal Details', 2 => 'Employment Details', 3 => 'Review & Complete'] as $n => $label)
+
+                <button
+                    type="button"
+                    class="mini-step {{ $n === $start ? 'active' : ($n < $start ? 'done' : '') }}"
+                    data-step="{{ $n }}"
+                    @if ($n === $start)
+                        aria-current="step"
+                    @endif
+                >
+
+                    <span class="dot">
+                        @if ($n < $start)
+                            <i class="bi bi-check-lg"></i>
+                        @else
+                            {{ $n }}
+                        @endif
+                    </span>
+
+                    <span class="mini-label">
+                        {{ $label }}
+                    </span>
+
+                </button>
+
+            @endforeach
+
+        </nav>
+
+        {{-- Step 3 buttons --}}
+        <div class="hero-actions">
+
+            <button type="button" class="btn btn-hero" id="doneJobsBtn">
+                Show me jobs
+                <i class="bi bi-arrow-right"></i>
+            </button>
+
+            <button type="button" class="btn btn-hero-outline" id="doneBackBtn">
+                <i class="bi bi-arrow-left"></i>
+                Back
+            </button>
+
         </div>
-    </section>
+
+    </div>
+
+</section>
 
     <div class="card form-card wizard-card {{ $start === 3 ? 'd-none' : '' }}" id="wizardCard">
         <div class="row g-4">
@@ -75,6 +123,7 @@
         <div class="form-actions">
             <button type="button" class="btn btn-prev" id="backBtn"><i class="bi bi-arrow-left"></i> Back</button>
             <div class="d-flex align-items-center gap-3 ms-auto">
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="resetFormBtn"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset Form</button>
                 <a href="#" class="skip-link" id="skipBtn">Skip for now</a>
                 <button type="button" class="btn btn-primary" id="nextBtn" data-jobs="#">Continue <i class="bi bi-arrow-right"></i></button>
             </div>

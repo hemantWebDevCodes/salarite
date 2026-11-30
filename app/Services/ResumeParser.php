@@ -13,15 +13,39 @@ use InvalidArgumentException;
 class ResumeParser
 {
     private const MONTHS = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
-    private const MON = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?\s+';
-    private const DT = '(?:' . self::MON . '|\d{1,2}[\/\-.])?(?:19|20)\d{2}';
-    private const RANGE = '/(' . self::DT . ')\s*(?:-|\x{2013}|\x{2014}|to|till|until)\s*(' . self::DT . '|present|current|till\s+date|ongoing|now)/iu';
+    private const MON = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?[\s\-\']*';
+    private const DT = '(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*\'\d{2}|(?:' . self::MON . '|\d{1,2}[\/\-.])?(?:19|20)\d{2})';
+    // words that mean "still working here"
+    private const NOW = 'present|currently(?:\s+working)?|current|till\s+(?:date|now|today)|to\s+date|ongoing|now|today|continuing';
+    private const RANGE = '/(' . self::DT . ')\s*(?:-|\x{2013}|\x{2014}|to|till|until)\s*(' . self::DT . '|' . self::NOW . '|date)/iu';
     private const BUL = '/^[\x{2022}\x{25CF}\x{25AA}\-\*]/u';
-    private const PRESENT = '/\b(?:present|current|till\s+date|ongoing)\b/i';
+    private const PRESENT = '/\b(?:' . self::NOW . ')\b/i';
 
-    private const ROLE_WORDS = '/\b(developer|engineer|designer|manager|analyst|executive|intern|consultant|lead|architect|administrator|officer|specialist|associate|tester|programmer|accountant|recruiter|writer|editor|coordinator|supervisor|teacher|trainer)\b/i';
+    private const ROLE_LIST = 'developer|dev|engineer|designer|manager|analyst|executive|intern|internship|trainee|consultant|lead|architect|administrator|admin|officer|specialist|associate|tester|programmer|accountant|recruiter|writer|editor|coordinator|supervisor|teacher|trainer|director|head|founder|owner|assistant|representative|advisor|adviser|scientist|strategist|marketer|technician|operator|agent|sde|swe|qa|devops|freelancer|auditor|planner|producer|animator|artist|photographer|tutor|lecturer|professor|instructor|clerk|cashier|telecaller|counsellor|counselor';
+    private const ROLE_WORDS = '/\b(' . self::ROLE_LIST . ')\b/i';
 
-    private const HEADINGS = '/^(?:summary|profile|objective|career\s+objective|professional\s+summary|experience|work\s+experience|professional\s+experience|employment(?:\s+history)?|work\s+history|education(?:al)?(?:\s+qualifications?|\s+details)?|academic(?:s|\s+qualifications?)?|qualifications?|skills?|technical\s+skills|key\s+skills|projects?|certifications?|certificates?|courses?|trainings?|achievements?|awards?|languages?(?:\s+known)?|interests?|hobbies|declaration|personal\s+(?:details|information|profile|data)|references?|strengths)\s*:?$/i';
+    // words that usually appear in a company name
+    private const COMPANY_HINT = '/\b(?:pvt|private|ltd|limited|llp|inc|corp|corporation|company|technologies|solutions|services|systems|infotech|softech|enterprises|industries|labs|studios?|agency|consultancy|networks|innovations|ventures)\b/i';
+
+    private const SKIP_PART = '/^(?:since|from|w\.?e\.?f\.?|remote|hybrid|on-?site|full[\s\-]?time|part[\s\-]?time|contract|permanent|freelance|responsibilities|key\s+responsibilities|roles?\s*(?:&|and)\s*responsibilities|description|projects?|tech\s+stack|technologies)$/i';
+
+    private const HEADINGS = '/^(?:summary|profile|objective|career\s+objective|professional\s+summary|experience|work\s+experience|professional\s+experience|employment(?:\s+history)?|work\s+history|education(?:al)?(?:\s+(?:qualifications?|details|background|profile|summary|history))?(?:\s*(?:&|and)\s*[a-z ]{3,25})?|academic(?:s|\s+(?:qualifications?|details|background|profile|record))?|qualifications?|skills?|technical\s+skills|key\s+skills|professional\s+skills|it\s+skills|core\s+competenc(?:y|ies)|areas?\s+of\s+expertise|tools?(?:\s*(?:&|and)\s*technologies)?|projects?|academic\s+projects?|personal\s+projects?|certifications?|certificates?|courses?|trainings?|achievements?|key\s+achievements?|awards?|extra[\s\-]?curricular(?:\s+activities)?|co[\s\-]?curricular(?:\s+activities)?|languages?(?:\s+known)?|interests?|hobbies|declaration|personal\s+(?:details|information|profile|data)|references?|strengths)\s*:?$/i';
+
+    // section starts
+    private const EXP_HEAD = '/^(?:(?:work|professional|employment|career|relevant|industry)\s+(?:experience|history|background|summary)|experience|employment(?:\s+history)?|work\s+history)\s*(?:[:\-]|\([^)]*\))?\s*$/i';
+    private const EDU_HEAD = '/^(?:education(?:al)?(?:\s+(?:qualifications?|details|background|profile|summary|history))?(?:\s*(?:&|and)\s*[a-z ]{3,25})?|academic(?:s|\s+(?:qualifications?|details|background|profile|record))?|qualifications?)\s*:?$/i';
+
+    // education levels (case-insensitive, with a few uppercase-only short names)
+    private const PG_RE = '/\b(M\.?\s?Tech|MTech|M\.?\s?Sc|MSc|MBA|MCA|PGDM|M\.?\s?Com|MCom|Masters?\s+(?:of|in)\s+[A-Za-z]+(?:\s+[A-Za-z]+)?|(?-i:M\.E\.?|M\.A\.?|MA))(?![A-Za-z])/i';
+    private const UG_RE = '/\b(B\.?\s?Tech|BTech|B\.?\s?Sc|BSc|B\.?\s?Com|BCom|BBA|BCA|B\.?\s?Des|Diploma|Bachelors?\s+(?:of|in)\s+[A-Za-z]+(?:\s+[A-Za-z]+)?|(?-i:B\.E\.?|B\.A\.?|BA|BE))(?![A-Za-z])/i';
+    private const HS12_RE = '/\b(?:12th|XII|senior\s+secondary|higher\s+secondary|HSC|intermediate|class\s*(?:12|XII))\b/i';
+    private const HS10_RE = '/\b(?:10th|secondary|SSC|matriculation|high\s+school|class\s*(?:10|X))\b/i';
+
+    private const COURSE_NAMES = [
+        'btech' => 'B.Tech', 'mtech' => 'M.Tech', 'bsc' => 'B.Sc', 'msc' => 'M.Sc', 'bcom' => 'B.Com', 'mcom' => 'M.Com',
+        'bba' => 'BBA', 'bca' => 'BCA', 'mba' => 'MBA', 'mca' => 'MCA', 'pgdm' => 'PGDM', 'bdes' => 'B.Des',
+        'diploma' => 'Diploma', 'be' => 'B.E.', 'ba' => 'B.A.', 'ma' => 'M.A.', 'me' => 'M.E.',
+    ];
 
     private const SKILLS = [
         'PHP', 'Laravel', 'CodeIgniter', 'JavaScript', 'TypeScript', 'jQuery', 'AJAX', 'React', 'Angular', 'Vue',
@@ -211,8 +235,15 @@ class ResumeParser
         }
 
         /* ---- experience ---- */
-        $expLines = $this->section($lines, '/^(?:work\s+experience|professional\s+experience|employment(?:\s+history)?|work\s+history|experience)\s*:?$/i', 70);
-        $jobs = $this->parseJobs($expLines);
+        $expLines = $this->section($lines, self::EXP_HEAD, 90);
+        $jobs = $expLines ? $this->parseJobs($expLines) : [];
+        if (!$jobs) {
+            // heading missing or not recognised: look at the whole resume, but only accept lines with a real job title
+            $jobs = $this->parseJobs($lines, true);
+        }
+        if (!$jobs && $expLines) {
+            $jobs = $this->parseJobsLoose($expLines);
+        }
 
         if (preg_match('/(\d{1,2}(?:\.\d{1,2})?)\s*\+?\s*(?:years?|yrs?)\b(?:\s*of)?\s*(?:total\s*)?(?:professional\s*)?(?:work\s*)?(?:experience|exp)/i', $text, $m)) {
             $years = (float) $m[1];
@@ -224,6 +255,8 @@ class ResumeParser
 
         if ($jobs) {
             $d['work_status'] = 'experienced';
+
+            // current job = the one whose end date is "Present" / "Till date" / "Current"
             $currentIdx = null;
             foreach ($jobs as $idx => $j) {
                 if ($j['end'] && isset($j['end']['present'])) {
@@ -231,27 +264,37 @@ class ResumeParser
                     break;
                 }
             }
-            if ($currentIdx !== null) {
-                $d['company'] = $jobs[$currentIdx]['company'];
-                $d['job_role'] = $jobs[$currentIdx]['role'];
-            } else {
-                $d['currently_employed'] = '0';
-            }
+            // no current job: use the latest one as "last company"
+            $mainIdx = $currentIdx ?? $this->latestJob($jobs);
+            $d['company'] = $jobs[$mainIdx]['company'];
+            $d['job_role'] = $jobs[$mainIdx]['role'];
+            $d['currently_employed'] = $currentIdx !== null ? '1' : '0';
+
+            // work history list (current job first, with start date and "I currently work here")
+            $cur = [];
             $prev = [];
             foreach ($jobs as $idx => $j) {
-                if ($idx === $currentIdx) {
+                if (empty($j['company'])) {
                     continue;
                 }
-                $prev[] = array_filter([
+                $isCur = $idx === $currentIdx;
+                $row = array_filter([
                     'company'    => $j['company'],
                     'role'       => $j['role'],
                     'location'   => $j['location'],
                     'start_date' => $this->toIso($j['start'], false),
-                    'end_date'   => $this->toIso($j['end'], true),
+                    'end_date'   => $isCur ? null : $this->toIso($j['end'], true),
+                    'is_current' => $isCur ? '1' : null,
                 ]);
+                if ($isCur) {
+                    $cur[] = $row;
+                } else {
+                    $prev[] = $row;
+                }
             }
-            if ($prev) {
-                $d['employment'] = array_slice($prev, 0, 5);
+            $list = array_merge($cur, $prev);
+            if ($list) {
+                $d['employment'] = array_slice($list, 0, 8);
             }
 
             // total experience from the job dates (only when the resume does not state it)
@@ -284,23 +327,22 @@ class ResumeParser
         }
 
         /* ---- education ---- */
-        $eduLines = $this->section($lines, '/^(?:education(?:al)?(?:\s+qualifications?|\s+details)?|academic(?:s|\s+qualifications?)?|qualifications?)\s*:?$/i', 40) ?: $lines;
+        $eduLines = $this->section($lines, self::EDU_HEAD, 45) ?: $lines;
 
         // school (12th preferred, else 10th)
         $schoolIdx = null;
-        foreach ([
-            '/\b(?:12th|XII|senior\s+secondary|higher\s+secondary|HSC|intermediate|class\s*(?:12|XII))\b/i',
-            '/\b(?:10th|secondary|SSC|matriculation|high\s+school|class\s*(?:10|X))\b/i',
-        ] as $re) {
+        $schoolRe = self::HS12_RE;
+        foreach ([self::HS12_RE, self::HS10_RE] as $re) {
             foreach ($eduLines as $i => $line) {
                 if (preg_match($re, $line)) {
                     $schoolIdx = $i;
+                    $schoolRe = $re;
                     break 2;
                 }
             }
         }
         if ($schoolIdx !== null) {
-            $block = implode(' ', array_slice($eduLines, $schoolIdx, 2));
+            $block = $this->eduBlock($eduLines, $schoolIdx, $schoolRe);
             if (preg_match('/\bRBSE\b|Rajasthan\s+Board/i', $block)) {
                 $d['hs_board'] = 'Rajasthan Board of Secondary Education (RBSE)';
             } elseif (preg_match('/\bCBSE\b|Central\s+Board/i', $block)) {
@@ -320,30 +362,31 @@ class ResumeParser
         }
 
         // graduation / post graduation
-        $levels = [
-            'pg' => '/\b(M\.?\s?Tech|MTech|M\.?\s?Sc|MSc|MBA|MCA|PGDM|M\.?\s?Com|MCom|Masters?\s+of\s+[A-Za-z]+(?:\s+[A-Za-z]+)?)/',
-            'ug' => '/\b(B\.?\s?Tech|BTech|B\.?\s?Sc|BSc|B\.?\s?Com|BCom|BBA|BCA|B\.?\s?Des|Diploma|Bachelors?\s+of\s+[A-Za-z]+(?:\s+[A-Za-z]+)?)/',
-        ];
-        foreach ($levels as $key => $re) {
+        foreach (['pg' => self::PG_RE, 'ug' => self::UG_RE] as $key => $re) {
             foreach ($eduLines as $i => $line) {
                 if (!preg_match($re, $line, $m, PREG_OFFSET_CAPTURE)) {
                     continue;
                 }
                 $raw = $m[1][0];
-                $edu = ['course' => preg_match('/^(?:Bachelor|Master)/', $raw) ? preg_replace('/\s+/', ' ', $raw) : preg_replace('/\s+/', '', $raw)];
+                $edu = ['course' => $this->courseName($raw)];
 
                 $rest = substr($line, $m[1][1] + strlen($raw));
-                if (preg_match('/^\s*(?:\(\s*([A-Za-z][A-Za-z &]{2,40}?)\s*\)|in\s+([A-Za-z][A-Za-z &]{2,40})|[\-\x{2013},:]\s*([A-Za-z][A-Za-z &]{2,40}))/u', $rest, $sm)) {
-                    $spec = trim($sm[1] ?: ($sm[2] ?? '') ?: ($sm[3] ?? ''));
-                    if ($spec !== '' && !preg_match('/University|College|Institute|Vidyalaya|Polytechnic|board/i', $spec)) {
-                        $edu['specialization'] = trim(preg_replace('/\b(?:from|at)\b.*$/i', '', $spec));
+                $spec = $this->specializationFrom($rest);
+                if ($spec === null && isset($eduLines[$i + 1])) {
+                    // specialization on its own line below the course
+                    $nx = $eduLines[$i + 1];
+                    if (mb_strlen($nx) <= 45 && !preg_match('/\d|University|College|Institute|School|Academy|board|' . '%|cgpa|gpa/i', $nx) && !$this->isEduLevelLine($nx)) {
+                        $spec = $this->specializationFrom('- ' . $nx);
                     }
+                }
+                if ($spec !== null) {
+                    $edu['specialization'] = $spec;
                 }
                 if ($inst = $this->institution($eduLines, $i)) {
                     $edu['university'] = $inst;
                 }
 
-                $block = implode(' ', array_slice($eduLines, $i, 2));
+                $block = $this->eduBlock($eduLines, $i, $re);
                 if ($r = $this->range($block)) {
                     $edu['start_year'] = $this->toMonth($r[0]);
                     $edu['pass_year'] = $this->toMonth($r[1]);
@@ -411,11 +454,16 @@ class ResumeParser
     private function dateTok(string $t): ?array
     {
         $t = trim($t);
-        if (preg_match('/^(?:present|current|till\s+date|ongoing|now)$/i', $t)) {
+        if (preg_match('/^(?:' . self::NOW . '|date)$/i', $t)) {
             return ['present' => true];
         }
-        if (preg_match('/^([A-Za-z]{3,9})\.?,?\s+((?:19|20)\d{2})$/', $t, $m) && ($mo = $this->monthNum($m[1]))) {
+        if (preg_match('/^([A-Za-z]{3,9})\.?,?[\s\-\']*((?:19|20)\d{2})$/', $t, $m) && ($mo = $this->monthNum($m[1]))) {
             return ['y' => (int) $m[2], 'm' => $mo];
+        }
+        if (preg_match('/^([A-Za-z]{3,9})\.?\s*\'(\d{2})$/', $t, $m) && ($mo = $this->monthNum($m[1]))) {
+            $yy = (int) $m[2];
+
+            return ['y' => $yy > 50 ? 1900 + $yy : 2000 + $yy, 'm' => $mo];
         }
         if (preg_match('/^(\d{1,2})[\/\-.]((?:19|20)\d{2})$/', $t, $m) && (int) $m[1] >= 1 && (int) $m[1] <= 12) {
             return ['y' => (int) $m[2], 'm' => (int) $m[1]];
@@ -557,8 +605,242 @@ class ResumeParser
         return trim($v, " \t-|,:\xE2\x80\x93\xE2\x80\x94");
     }
 
-    /** @return array<int, array{role:string, company:string, location:?string, start:?array, end:?array}> */
-    private function parseJobs(array $win): array
+    /** Date range inside one line: start, end and the rest of the line without the dates. */
+    private function rangeIn(string $line): ?array
+    {
+        if (!preg_match(self::RANGE, $line, $m, PREG_OFFSET_CAPTURE)) {
+            return null;
+        }
+        $a = $this->dateTok($m[1][0]);
+        $b = $this->dateTok($m[2][0]);
+        if (!$a || !$b) {
+            return null;
+        }
+        $rest = substr($line, 0, $m[0][1]) . ' ' . substr($line, $m[0][1] + strlen($m[0][0]));
+
+        return ['start' => $a, 'end' => $b, 'rest' => trim($rest)];
+    }
+
+    /** Splits "Role | Company, City" style text into clean pieces (dates and noise removed). */
+    private function jobParts(string $s): array
+    {
+        $s = (string) preg_replace('/\b(?:duration|period|tenure|dates?)\s*:/i', ' ', $s);
+        $pieces = preg_split('/\s+(?:at|@)\s+|\s*\|\s*|\s+[\-\x{2013}\x{2014}]\s+|,\s+/u', $s);
+        $parts = [];
+        foreach (($pieces ?: []) as $p) {
+            $p = (string) preg_replace('/\(?\b(?:19|20)\d{2}\b\)?/', ' ', $p);
+            $p = (string) preg_replace('/^[\s\-|,:;()\[\]\x{2013}\x{2014}]+|[\s\-|,:;()\[\]\x{2013}\x{2014}]+$/u', '', $p);
+            if (mb_strlen($p) < 2 || mb_strlen($p) > 90) {
+                continue;
+            }
+            if (preg_match('/^(?:' . self::NOW . '|date)$/i', $p) || preg_match(self::SKIP_PART, $p)) {
+                continue;
+            }
+            $parts[] = $p;
+        }
+
+        return $parts;
+    }
+
+    private function isPlace(string $p): bool
+    {
+        $c = $this->matchCity($p);
+        if ($c !== null && strcasecmp($c, $p) === 0) {
+            return true;
+        }
+        foreach (self::STATES as $st) {
+            if (strcasecmp($st, $p) === 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function isRolePart(string $p): bool
+    {
+        if (mb_strlen($p) > 60 || str_word_count($p) > 8 || !preg_match(self::ROLE_WORDS, $p)) {
+            return false;
+        }
+        if (!preg_match(self::COMPANY_HINT, $p)) {
+            return true;
+        }
+        // "Customer Services Executive" is a role, "Developer Solutions Pvt Ltd" is a company
+        $w = preg_split('/\s+/', trim($p));
+
+        return (bool) preg_match(self::ROLE_WORDS, (string) end($w));
+    }
+
+    /** Can this line be the role / company line of a job (not a bullet, not a sentence, not a date line)? */
+    private function headerLike(string $line): bool
+    {
+        if (preg_match(self::BUL, $line) || preg_match(self::HEADINGS, $line) || mb_strlen($line) > 90 || $this->rangeIn($line)) {
+            return false;
+        }
+        if (preg_match('/:$/', $line)) {
+            return false;
+        }
+        if (preg_match('/\.$/', $line) && str_word_count($line) > 7) {
+            return false;
+        }
+        if (preg_match('/^\p{Ll}/u', $line) && str_word_count($line) > 3) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /** "Software Engineer Zensar Technologies" (no separator, e.g. from a PDF) -> ['Software Engineer', 'Zensar Technologies'] */
+    private function splitRoleCompany(string $p): ?array
+    {
+        if (str_word_count($p) < 3 || !preg_match(self::ROLE_WORDS, $p)) {
+            return null;
+        }
+        if (!preg_match('/^(.{3,60}\b(?:' . self::ROLE_LIST . ')\b(?:\s+(?:I{1,3}|IV|V|\d))?)\s+(\S.{1,60})$/i', $p, $m)) {
+            return null;
+        }
+
+        return $this->isRolePart($m[1]) ? [trim($m[1]), trim($m[2])] : null;
+    }
+
+    private function readJobParts(array $parts, int $idx, ?string &$role, array &$companies, ?string &$location, array &$took): void
+    {
+        $expanded = [];
+        foreach ($parts as $p) {
+            $sp = (!$this->isRolePart($p) && !$this->isPlace($p)) ? $this->splitRoleCompany($p) : null;
+            if ($sp) {
+                $expanded[] = $sp[0];
+                $expanded[] = $sp[1];
+            } else {
+                $expanded[] = $p;
+            }
+        }
+        foreach ($expanded as $p) {
+            if ($this->isPlace($p)) {
+                if ($location === null) {
+                    $location = $p;
+                }
+                continue;
+            }
+            if ($this->isRolePart($p)) {
+                if ($role === null) {
+                    $role = $p;
+                    $took[] = $idx;
+                }
+                continue;
+            }
+            $companies[] = $p;
+            $took[] = $idx;
+        }
+    }
+
+    private function latestJob(array $jobs): int
+    {
+        $best = 0;
+        $bestKey = -1;
+        foreach ($jobs as $idx => $j) {
+            $k = -1;
+            if ($j['end'] && isset($j['end']['y'])) {
+                $k = $j['end']['y'] * 12 + ($j['end']['m'] ?? 12);
+            } elseif ($j['start'] && isset($j['start']['y'])) {
+                $k = $j['start']['y'] * 12 + ($j['start']['m'] ?? 1);
+            }
+            if ($k > $bestKey) {
+                $bestKey = $k;
+                $best = $idx;
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * Finds every job by its date range ("Jan 2023 - Present"), then reads the role and the company from the
+     * same line, the lines above or the line below. Works for "Role | Company | dates", "Company + dates, Role below",
+     * "Role / Company / dates" and similar layouts.
+     *
+     * @return array<int, array{role:string, company:string, location:?string, start:?array, end:?array}>
+     */
+    private function parseJobs(array $win, bool $needRole = false): array
+    {
+        $jobs = [];
+        $used = [];
+        $n = count($win);
+
+        for ($i = 0; $i < $n && count($jobs) < 8; $i++) {
+            if (isset($used[$i]) || preg_match(self::BUL, $win[$i]) || mb_strlen($win[$i]) > 160) {
+                continue;
+            }
+            $r = $this->rangeIn($win[$i]);
+            if (!$r) {
+                continue;
+            }
+
+            $role = null;
+            $companies = [];
+            $location = null;
+            $took = [$i];
+
+            $this->readJobParts($this->jobParts($r['rest']), $i, $role, $companies, $location, $took);
+            for ($k = 1; $k <= 2 && ($role === null || !$companies); $k++) {
+                $j = $i - $k;
+                if ($j < 0 || isset($used[$j]) || !$this->headerLike($win[$j])) {
+                    break;
+                }
+                $this->readJobParts($this->jobParts($win[$j]), $j, $role, $companies, $location, $took);
+            }
+            if (($role === null || !$companies) && $i + 1 < $n && !isset($used[$i + 1]) && $this->headerLike($win[$i + 1])) {
+                $this->readJobParts($this->jobParts($win[$i + 1]), $i + 1, $role, $companies, $location, $took);
+            }
+
+            $company = null;
+            foreach ($companies as $c) {
+                if (preg_match(self::COMPANY_HINT, $c)) {
+                    $company = $c;
+                    break;
+                }
+            }
+            if ($company === null && $companies) {
+                $company = $companies[0];
+            }
+            if (!$needRole && $role === null && count($companies) >= 2) {
+                foreach ($companies as $c) {
+                    if ($c !== $company) {
+                        $role = $c;
+                        break;
+                    }
+                }
+            }
+            if (($company === null && $role === null) || ($needRole && ($role === null || $company === null))) {
+                continue;
+            }
+
+            $took = array_unique($took);
+            if ($needRole) {
+                // whole-resume fallback: never turn an education line into a job
+                $txt = implode(' ', array_map(fn ($t) => $win[$t], $took));
+                if ($this->isEduLevelLine($txt) || preg_match('/\b(?:University|College|Institute|School|Academy|Vidyalaya)\b/i', $txt)) {
+                    continue;
+                }
+            }
+            foreach ($took as $t) {
+                $used[$t] = true;
+            }
+            if ($location === null) {
+                $location = $this->matchCity(implode(' ', array_map(fn ($t) => $win[$t], $took)));
+            }
+
+            $jobs[] = [
+                'role' => (string) $role, 'company' => (string) $company, 'location' => $location,
+                'start' => $r['start'], 'end' => $r['end'],
+            ];
+        }
+
+        return $jobs;
+    }
+
+    /** Older fallback: only "Role at Company" lines, with or without dates. */
+    private function parseJobsLoose(array $win): array
     {
         $jobs = [];
         $fallback = null;
@@ -651,15 +933,70 @@ class ResumeParser
 
     private function institution(array $lines, int $idx): ?string
     {
-        foreach ([$idx, $idx + 1, $idx - 1] as $i) {
+        foreach ([$idx, $idx + 1, $idx - 1, $idx + 2] as $i) {
             if (!isset($lines[$i])) {
                 continue;
             }
-            if (preg_match('/([A-Z][\p{L}&.\' \-]{2,80}?(?:University|Institute|College|Vidyalaya|Polytechnic)[\p{L}&.\' \-]{0,40})/u', $lines[$i], $m)) {
+            if (preg_match('/([A-Z][\p{L}&.\' \-]{2,80}?(?:University|Institute|College|Vidyalaya|Mahavidyalaya|Vishwavidyalaya|Polytechnic|Academy|School)[\p{L}&.\' \-]{0,40})/u', $lines[$i], $m)) {
                 return trim(preg_replace('/^.*\b(?:from|at)\s+/i', '', $m[1]));
             }
         }
 
         return null;
+    }
+
+    private function isEduLevelLine(string $line): bool
+    {
+        return (bool) (preg_match(self::PG_RE, $line) || preg_match(self::UG_RE, $line)
+            || preg_match(self::HS12_RE, $line) || preg_match(self::HS10_RE, $line));
+    }
+
+    /** The education line plus the lines below it (dates are often on the 2nd or 3rd line), until the next level starts. */
+    private function eduBlock(array $lines, int $i, string $levelRe): string
+    {
+        $block = $lines[$i];
+        for ($k = 1; $k <= 3; $k++) {
+            if (!isset($lines[$i + $k])) {
+                break;
+            }
+            $line = $lines[$i + $k];
+            // stop when the next education level starts (a line of the same level still belongs to this block)
+            if ($this->isEduLevelLine($line) && !preg_match($levelRe, $line)) {
+                break;
+            }
+            $block .= ' ' . $line;
+        }
+
+        return $block;
+    }
+
+    private function courseName(string $raw): string
+    {
+        $raw = trim($raw);
+        $key = strtolower((string) preg_replace('/[^A-Za-z]/', '', $raw));
+        if (isset(self::COURSE_NAMES[$key])) {
+            return self::COURSE_NAMES[$key];
+        }
+
+        return (string) (preg_match('/^(?:Bachelor|Master)/i', $raw) ? preg_replace('/\s+/', ' ', $raw) : preg_replace('/\s+/', '', $raw));
+    }
+
+    /** "in Computer Science", "(Computer Science)", "- Computer Science" right after the course name. */
+    private function specializationFrom(string $rest): ?string
+    {
+        if (!preg_match('/^\s*(?:\(\s*([A-Za-z][A-Za-z &]{2,40}?)\s*\)|in\s+([A-Za-z][A-Za-z &]{2,40})|[\-\x{2013}\x{2014},:|]\s*([A-Za-z][A-Za-z &]{2,40})|([A-Z][A-Za-z &]{2,40}))/u', $rest, $sm)) {
+            return null;
+        }
+        $spec = trim(($sm[1] ?? '') ?: (($sm[2] ?? '') ?: (($sm[3] ?? '') ?: ($sm[4] ?? ''))));
+        $spec = trim((string) preg_replace('/\b(?:from|at|with|under)\b.*$/i', '', $spec));
+        if (mb_strlen($spec) < 3 || preg_match('/University|College|Institute|Vidyalaya|Polytechnic|School|Academy|board/i', $spec)) {
+            return null;
+        }
+        // a bare month name ("May", "June") is a date, not a specialization
+        if (preg_match('/^(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?$/i', $spec)) {
+            return null;
+        }
+
+        return $spec;
     }
 }

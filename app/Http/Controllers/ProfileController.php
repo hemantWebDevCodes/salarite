@@ -193,7 +193,13 @@ class ProfileController extends Controller
 
             $result = $parser->parse($text);
 
-            return response()->json(['success' => true, 'mode' => $result['mode'], 'data' => $result['data']]);
+            $payload = ['success' => true, 'mode' => $result['mode'], 'data' => $result['data']];
+            if (config('app.debug')) {
+                // only in local/debug: see in the browser console what text was read from the resume
+                $payload['debug'] = ['text' => mb_substr($text, 0, 6000)];
+            }
+
+            return response()->json($payload);
         } catch (\Throwable $e) {
             report($e);
 

@@ -8,21 +8,22 @@
         <div class="chip-group mb-3">
             <input type="hidden" name="work_status" value="{{ $ws }}">
             <span class="chip {{ $ws === 'fresher' ? 'on' : '' }}" data-value="fresher">Fresher</span>
-            <span class="chip {{ $ws !== 'fresher' ? 'on' : '' }}" data-value="experienced">Experienced</span>
+            <span class="chip {{ $ws === 'experienced' ? 'on' : '' }}" data-value="experienced">Experienced</span>
+            <span class="chip {{ $ws === 'intern' ? 'on' : '' }}" data-value="intern">Intern</span>
         </div>
 
         <div class="exp-only">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label" for="job_role">Current or last job role <span class="text-danger">*</span></label>
+                    <label class="form-label" for="job_role"><span class="js-label" data-intern="Internship role">Current or last job role</span> <span class="text-danger">*</span></label>
                     <input class="form-control" id="job_role" name="job_role" value="{{ $v('job_role') }}" placeholder="e.g. UI/UX designer" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label" for="company">Current or last company <span class="text-danger">*</span></label>
+                    <label class="form-label" for="company"><span class="js-label" data-intern="Internship company">Current or last company</span> <span class="text-danger">*</span></label>
                     <input class="form-control" id="company" name="company" value="{{ $v('company') }}" placeholder="e.g. Salarite" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label" for="experience_years">Total experience</label>
+                    <label class="form-label" for="experience_years"><span class="js-label" data-intern="Internship duration">Total experience</span></label>
                     <div class="d-flex gap-2">
                         <select class="form-select" id="experience_years" name="experience_years">
                             @for ($y = 0; $y <= 40; $y++)
@@ -37,7 +38,7 @@
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label d-block">Notice period</label>
+                    <label class="form-label d-block"><span class="js-label" data-intern="Available to join">Notice period</span></label>
                     <div class="chip-group">
                         <input type="hidden" name="notice_period" value="{{ $np }}">
                         @foreach (['Immediate', '15 days', '30 days', '60+ days'] as $n)
