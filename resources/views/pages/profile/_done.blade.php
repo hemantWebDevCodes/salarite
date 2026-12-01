@@ -14,10 +14,10 @@
             <span id="doneCount">{{ count(array_intersect(array_keys($cards), $done)) }} of {{ count($cards) }} completed</span>
         </div>
 
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        <div class="boost-grid">
             @foreach ($cards as $key => $card)
                 @php $isDone = in_array($key, $done, true); @endphp
-                <div class="col">
+                <div class="boost-cell">
                 <article class="card boost-card boost-{{ $key }} {{ $isDone ? 'done' : '' }}" data-section="{{ $key }}" data-weight="{{ $weights[$key] }}">
                     <div class="bc-top">
                         <div class="bc-ic"><i class="bi {{ $card[2] }}"></i></div>
@@ -32,6 +32,15 @@
                 </article>
                 </div>
             @endforeach
+        </div>
+
+        <div class="finish-bar module">
+            <img src="{{ asset('images/rocket.svg') }}" width="76" height="130" alt="">
+            <div class="finish-text">
+                <h2>Ready to find your <span class="grad-text">Dream Job</span>?</h2>
+                <p>You can come back and add more details any time.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg btn-finish js-finish"><i class="bi bi-rocket-takeoff"></i> Finish profile</button>
         </div>
     </div>
 </section>

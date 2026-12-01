@@ -14,7 +14,8 @@ class ResumeParser
 {
     private const MONTHS = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
     private const MON = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?[\s\-\']*';
-    private const DT = '(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*\'\d{2}|(?:' . self::MON . '|\d{1,2}[\/\-.])?(?:19|20)\d{2})';
+    // order matters: full dates (2022-06-01, 01/06/2022) first. "2011-12" style school sessions are not months.
+    private const DT = '(?:(?!20(?:09-10|10-11|11-12))(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?:-\d{2})?(?!\d)|\d{1,2}[\/\-.]\d{1,2}[\/\-.](?:19|20)\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*\'\d{2}|(?:' . self::MON . '|\d{1,2}[\/\-.])?(?:19|20)\d{2})';
     // words that mean "still working here"
     private const NOW = 'present|currently(?:\s+working)?|current|till\s+(?:date|now|today)|to\s+date|ongoing|now|today|continuing';
     private const RANGE = '/(' . self::DT . ')\s*(?:-|\x{2013}|\x{2014}|to|till|until)\s*(' . self::DT . '|' . self::NOW . '|date)/iu';
@@ -27,12 +28,17 @@ class ResumeParser
     // words that usually appear in a company name
     private const COMPANY_HINT = '/\b(?:pvt|private|ltd|limited|llp|inc|corp|corporation|company|technologies|solutions|services|systems|infotech|softech|enterprises|industries|labs|studios?|agency|consultancy|networks|innovations|ventures)\b/i';
 
-    private const SKIP_PART = '/^(?:since|from|w\.?e\.?f\.?|remote|hybrid|on-?site|full[\s\-]?time|part[\s\-]?time|contract|permanent|freelance|responsibilities|key\s+responsibilities|roles?\s*(?:&|and)\s*responsibilities|description|projects?|tech\s+stack|technologies)$/i';
+    private const SKIP_PART = '/^(?:since|from|w\.?e\.?f\.?|remote|hybrid|on-?site|full[\s\-]?time|part[\s\-]?time|contract|permanent|freelance|responsibilities|key\s+responsibilities|roles?\s*(?:&|and)\s*responsibilities|description|projects?|tech\s+stack|technologies|company(?:\s+name)?|organi[sz]ation|employer|designation|position|job\s+(?:title|role|profile)|role|location)$/i';
+
+    // "Company: Zeta Labs", "Designation - Analyst": the label is not part of the value
+    private const LABEL = '/^(?:company(?:\s+name)?|organi[sz]ation(?:\s+name)?|employer(?:\s+name)?|designation|position|job\s+(?:title|role|profile)|role|title|location|place)\s*[:\-\x{2013}]\s*/iu';
 
     private const HEADINGS = '/^(?:summary|profile|objective|career\s+objective|professional\s+summary|experience|work\s+experience|professional\s+experience|employment(?:\s+history)?|work\s+history|education(?:al)?(?:\s+(?:qualifications?|details|background|profile|summary|history))?(?:\s*(?:&|and)\s*[a-z ]{3,25})?|academic(?:s|\s+(?:qualifications?|details|background|profile|record))?|qualifications?|skills?|technical\s+skills|key\s+skills|professional\s+skills|it\s+skills|core\s+competenc(?:y|ies)|areas?\s+of\s+expertise|tools?(?:\s*(?:&|and)\s*technologies)?|projects?|academic\s+projects?|personal\s+projects?|certifications?|certificates?|courses?|trainings?|achievements?|key\s+achievements?|awards?|extra[\s\-]?curricular(?:\s+activities)?|co[\s\-]?curricular(?:\s+activities)?|languages?(?:\s+known)?|interests?|hobbies|declaration|personal\s+(?:details|information|profile|data)|references?|strengths)\s*:?$/i';
 
     // section starts
-    private const EXP_HEAD = '/^(?:(?:work|professional|employment|career|relevant|industry)\s+(?:experience|history|background|summary)|experience|employment(?:\s+history)?|work\s+history)\s*(?:[:\-]|\([^)]*\))?\s*$/i';
+    private const EXP_HEAD = '/^(?:(?:work|professional|employment|career|relevant|industry|industrial|organi[sz]ational|internship|job)\s+(?:experience|history|background|summary)|experience|internships?|employment(?:\s+(?:history|details))?|work\s+history)(?:\s*(?:&|and|\/)\s*(?:internships?|experience|trainings?))?\s*(?:[:\-]|\([^)]*\))?\s*$/i';
+    // sections whose dated lines must never be read as a job
+    private const NOT_JOB_HEAD = '/^(?:(?:(?:academic|personal|key|major|college|live)\s+)?projects?(?:\s+(?:details|undertaken|work))?|(?:certifications?|certificates?|courses?|trainings?|achievements?|awards?|extra[\s\-]?curricular(?:\s+activities)?|co[\s\-]?curricular(?:\s+activities)?|positions?\s+of\s+responsibility)(?:\s*(?:&|and)\s*[a-z ]{3,25})?)\s*[:\-]?$/i';
     private const EDU_HEAD = '/^(?:education(?:al)?(?:\s+(?:qualifications?|details|background|profile|summary|history))?(?:\s*(?:&|and)\s*[a-z ]{3,25})?|academic(?:s|\s+(?:qualifications?|details|background|profile|record))?|qualifications?)\s*:?$/i';
 
     // education levels (case-insensitive, with a few uppercase-only short names)
@@ -235,26 +241,27 @@ class ResumeParser
         }
 
         /* ---- experience ---- */
-        $expLines = $this->section($lines, self::EXP_HEAD, 90);
+        $expLines = $this->expSection($lines, 90);
         $jobs = $expLines ? $this->parseJobs($expLines) : [];
         if (!$jobs) {
             // heading missing or not recognised: look at the whole resume, but only accept lines with a real job title
-            $jobs = $this->parseJobs($lines, true);
+            $jobs = $this->parseJobs($this->withoutOtherSections($lines), true);
         }
         if (!$jobs && $expLines) {
             $jobs = $this->parseJobsLoose($expLines);
         }
 
-        if (preg_match('/(\d{1,2}(?:\.\d{1,2})?)\s*\+?\s*(?:years?|yrs?)\b(?:\s*of)?\s*(?:total\s*)?(?:professional\s*)?(?:work\s*)?(?:experience|exp)/i', $text, $m)) {
-            $years = (float) $m[1];
-            if ($years >= 0 && $years <= 60) {
-                $d['experience_years'] = (int) floor($years);
-                $d['experience_months'] = (int) round(($years - floor($years)) * 12);
-            }
+        // total experience: what the resume says first, otherwise added up from the job dates
+        $months = $this->statedExperience($text) ?? $this->datedExperience($jobs);
+        if ($months !== null && $months <= 40 * 12) {
+            $d['experience_years'] = intdiv($months, 12);
+            $d['experience_months'] = $months % 12;
         }
 
         if ($jobs) {
-            $d['work_status'] = 'experienced';
+            // only internships so far: select the "Intern" option instead of "Experienced"
+            $notIntern = array_filter($jobs, fn ($j) => !preg_match('/\b(?:intern|internship)\b/i', $j['role']));
+            $d['work_status'] = $notIntern ? 'experienced' : 'intern';
 
             // current job = the one whose end date is "Present" / "Till date" / "Current"
             $currentIdx = null;
@@ -296,31 +303,7 @@ class ResumeParser
             if ($list) {
                 $d['employment'] = array_slice($list, 0, 8);
             }
-
-            // total experience from the job dates (only when the resume does not state it)
-            if (!isset($d['experience_years'])) {
-                $s = $e = null;
-                foreach ($jobs as $j) {
-                    if (!$j['start'] || !isset($j['start']['y'])) {
-                        continue;
-                    }
-                    $si = $j['start']['y'] * 12 + ($j['start']['m'] ?? 1);
-                    $s = $s === null ? $si : min($s, $si);
-                    if ($j['end'] && isset($j['end']['present'])) {
-                        $ei = (int) date('Y') * 12 + (int) date('n');
-                    } elseif ($j['end'] && isset($j['end']['y'])) {
-                        $ei = $j['end']['y'] * 12 + ($j['end']['m'] ?? 12);
-                    } else {
-                        continue;
-                    }
-                    $e = $e === null ? $ei : max($e, $ei);
-                }
-                if ($s !== null && $e !== null && $e > $s && ($e - $s) <= 60 * 12) {
-                    $d['experience_years'] = intdiv($e - $s, 12);
-                    $d['experience_months'] = ($e - $s) % 12;
-                }
-            }
-        } elseif (isset($d['experience_years']) && $d['experience_years'] > 0) {
+        } elseif ($months) {
             $d['work_status'] = 'experienced';
         } elseif (preg_match('/\bfresher\b/i', $text)) {
             $d['work_status'] = 'fresher';
@@ -444,6 +427,121 @@ class ResumeParser
         return $out;
     }
 
+    /** All experience / internship sections together (a resume can have both). */
+    private function expSection(array $lines, int $max): array
+    {
+        $out = [];
+        $inside = false;
+        foreach ($lines as $line) {
+            if (preg_match(self::EXP_HEAD, $line)) {
+                if ($out) {
+                    $out[] = $line; // keeps the two sections apart (a heading is never read as a company)
+                }
+                $inside = true;
+                continue;
+            }
+            if (preg_match(self::HEADINGS, $line)) {
+                $inside = false;
+                continue;
+            }
+            if ($inside && count($out) < $max) {
+                $out[] = $line;
+            }
+        }
+
+        return $out;
+    }
+
+    /** The resume without education, project and certificate sections. */
+    private function withoutOtherSections(array $lines): array
+    {
+        $out = [];
+        $skip = false;
+        foreach ($lines as $line) {
+            if (preg_match(self::NOT_JOB_HEAD, $line) || preg_match(self::EDU_HEAD, $line)) {
+                $skip = true;
+                continue;
+            }
+            if (preg_match(self::EXP_HEAD, $line) || preg_match(self::HEADINGS, $line)) {
+                $skip = false;
+            }
+            if (!$skip) {
+                $out[] = $line;
+            }
+        }
+
+        return $out;
+    }
+
+    /** Experience written in the resume, in months. "Total experience ..." wins over skill wise numbers. */
+    private function statedExperience(string $text): ?int
+    {
+        $num = '(\d{1,2}(?:\.\d{1,2})?)\s*\+?\s*(years?|yrs?|months?)\.?';
+        $extra = '(?:\s*(?:,|and|&)?\s*(\d{1,2})\s*\+?\s*months?)?';
+        $toMonths = function (array $m): int {
+            $isMonth = stripos($m[2], 'month') === 0;
+
+            return $isMonth ? (int) round((float) $m[1]) : (int) round((float) $m[1] * 12) + (int) ($m[3] ?? 0);
+        };
+
+        $total = [
+            '/\btotal\s+(?:(?:work|professional|it|industry)\s+)?(?:experience|exp)\b\.?\s*(?:of|is)?\s*[:\-\x{2013}]?\s*' . $num . $extra . '/iu',
+            '/' . $num . $extra . '\s*(?:of\s+)?(?:total|overall)\s+(?:(?:work|professional|industry)\s+)?(?:experience|exp)\b/iu',
+        ];
+        foreach ($total as $re) {
+            if (preg_match($re, $text, $m)) {
+                return $toMonths($m);
+            }
+        }
+
+        // otherwise the biggest "N years of experience" (smaller ones are usually for a single skill)
+        $re = '/' . $num . $extra . '(?:\s*of)?\s*(?:professional\s*)?(?:work\s*)?(?:industry\s*)?(?:experience|exp)\b/iu';
+        if (preg_match_all($re, $text, $all, PREG_SET_ORDER)) {
+            return max(array_map($toMonths, $all));
+        }
+
+        return null;
+    }
+
+    /** Months worked according to the job dates. Gaps are not counted, overlapping jobs are counted once. */
+    private function datedExperience(array $jobs): ?int
+    {
+        $now = (int) date('Y') * 12 + (int) date('n'); // the running month counts
+        $spans = [];
+        foreach ($jobs as $j) {
+            if (empty($j['start']['y']) || empty($j['end'])) {
+                continue;
+            }
+            $startOffset = isset($j['start']['m']) ? $j['start']['m'] - 1 : 0;
+            $from = $j['start']['y'] * 12 + $startOffset;
+            if (isset($j['end']['present'])) {
+                $to = $now;
+            } elseif (isset($j['end']['m'])) {
+                $to = $j['end']['y'] * 12 + $j['end']['m']; // the last month counts too
+            } else {
+                $to = $j['end']['y'] * 12 + $startOffset; // "2021 - 2024" = 3 years
+            }
+            $to = min($to, $now);
+            if ($to >= $from) {
+                $spans[] = [$from, $to];
+            }
+        }
+        if (!$spans) {
+            return null;
+        }
+        sort($spans);
+        $sum = 0;
+        $end = 0;
+        foreach ($spans as [$from, $to]) {
+            if ($to > $end) {
+                $sum += $to - max($from, $end);
+                $end = $to;
+            }
+        }
+
+        return $sum;
+    }
+
     private function monthNum(string $s): ?int
     {
         $i = array_search(strtolower(substr($s, 0, 3)), ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], true);
@@ -467,6 +565,16 @@ class ResumeParser
         }
         if (preg_match('/^(\d{1,2})[\/\-.]((?:19|20)\d{2})$/', $t, $m) && (int) $m[1] >= 1 && (int) $m[1] <= 12) {
             return ['y' => (int) $m[2], 'm' => (int) $m[1]];
+        }
+        if (preg_match('/^((?:19|20)\d{2})-(\d{2})(?:-\d{2})?$/', $t, $m) && (int) $m[2] >= 1 && (int) $m[2] <= 12) {
+            return ['y' => (int) $m[1], 'm' => (int) $m[2]];
+        }
+        if (preg_match('/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.]((?:19|20)\d{2})$/', $t, $m)) {
+            // day/month/year (Indian format); month/day/year only when the middle number cannot be a month
+            $mo = (int) $m[2] <= 12 ? (int) $m[2] : (int) $m[1];
+            if ($mo >= 1 && $mo <= 12) {
+                return ['y' => (int) $m[3], 'm' => $mo];
+            }
         }
         if (preg_match('/^((?:19|20)\d{2})$/', $t, $m)) {
             return ['y' => (int) $m[1]];
@@ -609,6 +717,13 @@ class ResumeParser
     private function rangeIn(string $line): ?array
     {
         if (!preg_match(self::RANGE, $line, $m, PREG_OFFSET_CAPTURE)) {
+            // "Since June 2022" at the end of a line means: still working there
+            if (!preg_match(self::BUL, $line)
+                && preg_match('/\b(?:since|w\.?e\.?f\.?)\s+(' . self::DT . ')\s*\)?\s*$/iu', $line, $s, PREG_OFFSET_CAPTURE)
+                && ($a = $this->dateTok($s[1][0]))) {
+                return ['start' => $a, 'end' => ['present' => true], 'rest' => trim(substr($line, 0, $s[0][1]))];
+            }
+
             return null;
         }
         $a = $this->dateTok($m[1][0]);
@@ -630,6 +745,7 @@ class ResumeParser
         foreach (($pieces ?: []) as $p) {
             $p = (string) preg_replace('/\(?\b(?:19|20)\d{2}\b\)?/', ' ', $p);
             $p = (string) preg_replace('/^[\s\-|,:;()\[\]\x{2013}\x{2014}]+|[\s\-|,:;()\[\]\x{2013}\x{2014}]+$/u', '', $p);
+            $p = trim((string) preg_replace(self::LABEL, '', $p));
             if (mb_strlen($p) < 2 || mb_strlen($p) > 90) {
                 continue;
             }
@@ -674,7 +790,8 @@ class ResumeParser
     /** Can this line be the role / company line of a job (not a bullet, not a sentence, not a date line)? */
     private function headerLike(string $line): bool
     {
-        if (preg_match(self::BUL, $line) || preg_match(self::HEADINGS, $line) || mb_strlen($line) > 90 || $this->rangeIn($line)) {
+        if (preg_match(self::BUL, $line) || preg_match(self::HEADINGS, $line) || preg_match(self::EXP_HEAD, $line)
+            || mb_strlen($line) > 90 || $this->rangeIn($line)) {
             return false;
         }
         if (preg_match('/:$/', $line)) {
@@ -772,7 +889,8 @@ class ResumeParser
                 continue;
             }
             $r = $this->rangeIn($win[$i]);
-            if (!$r) {
+            // a full sentence that mentions years is a description, not a job line
+            if (!$r || (preg_match('/\.$/', $win[$i]) && str_word_count($win[$i]) > 10)) {
                 continue;
             }
 

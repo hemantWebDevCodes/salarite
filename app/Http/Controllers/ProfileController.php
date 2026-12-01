@@ -42,14 +42,21 @@ class ProfileController extends Controller
             $this->store->save('basic', $data);
         } else {
             $data = $request->validate([
-                'work_status'        => 'required|in:fresher,experienced',
+                'work_status'        => 'required|in:fresher,experienced,intern',
                 'experience_years'   => 'nullable|integer|min:0|max:60',
                 'experience_months'  => 'nullable|integer|min:0|max:11',
-                'job_role'           => 'required_if:work_status,experienced|nullable|string|max:150',
-                'company'            => 'required_if:work_status,experienced|nullable|string|max:150',
+                'job_role'           => 'required_if:work_status,experienced,intern|nullable|string|max:150',
+                'company'            => 'required_if:work_status,experienced,intern|nullable|string|max:150',
                 'notice_period'      => 'nullable|string|max:50',
                 'preferred_location' => 'required|string|max:255',
             ]);
+            if ($data['work_status'] === 'fresher') {
+                // a fresher must never keep old experience values
+                $data = array_merge($data, [
+                    'experience_years' => 0, 'experience_months' => 0,
+                    'job_role' => null, 'company' => null, 'notice_period' => null,
+                ]);
+            }
             $this->store->save('work', $data);
         }
 

@@ -23,9 +23,12 @@
             <a class="side-link nav-link logout" href="#"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>
         </nav>
 
-        {{-- Image section --}}
+        {{-- Image section: the rocket is its own image, it flies away when the profile is finished --}}
         <div class="side-promo">
-            <img class="career-img" src="{{ asset('images/career.svg') }}" alt="Grow your career">
+            <div class="promo-scene">
+                <img class="career-img" src="{{ asset('images/career-bg.svg') }}" alt="">
+                <img class="promo-rocket" id="sideRocket" src="{{ asset('images/rocket.svg') }}" alt="" width="76" height="130">
+            </div>
             <h6>Grow your career faster</h6>
             <p>Explore top job opportunities today.</p>
             <a href="#" class="btn btn-primary btn-sm w-100">Browse Jobs <i class="bi bi-arrow-right ms-1"></i></a>

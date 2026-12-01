@@ -54,6 +54,94 @@ $(function () {
         2: 'Accurate work details help us match you with the right jobs.',
     };
 
+    /* =========================================================
+       Animation helpers
+    ========================================================= */
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // restart a CSS animation class
+    function replay($el, cls) {
+        $el.removeClass(cls);
+        $el.each(function () { void this.offsetWidth; });
+        $el.addClass(cls);
+    }
+
+    // percentage ring + number count up
+    let shownPct = 0;
+    let pctFrame = 0;
+    function setStrength(to) {
+        cancelAnimationFrame(pctFrame);
+        $('#ring').css('--p', to);
+        const from = shownPct;
+        const t0 = performance.now();
+        const paint = (v) => { shownPct = v; $('#pct').text(Math.round(v) + '%'); };
+        if (calm || from === to) return paint(to);
+        (function frame(t) {
+            const k = Math.min(1, Math.max(0, (t - t0) / 800));
+            paint(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+            if (k < 1) pctFrame = requestAnimationFrame(frame);
+        })(t0);
+    }
+
+    function confetti() {
+        if (calm) return;
+        const canvas = $('<canvas class="confetti" aria-hidden="true"></canvas>').appendTo('body')[0];
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width = window.innerWidth;
+        const H = canvas.height = window.innerHeight;
+        const colors = ['#554994', '#8a7fc4', '#c6c0ec', '#6a5acd', '#efc3e6', '#9cc9f5'];
+        const bits = Array.from({ length: 130 }, (_, i) => ({
+            x: i % 2 ? W * 0.12 : W * 0.88, y: H * 0.65,
+            vx: (i % 2 ? 1 : -1) * (2 + Math.random() * 8), vy: -6 - Math.random() * 11,
+            s: 5 + Math.random() * 6, a: Math.random() * 6, c: colors[i % colors.length],
+        }));
+        let n = 0;
+        (function frame() {
+            ctx.clearRect(0, 0, W, H);
+            bits.forEach(function (p) {
+                p.vy += 0.28; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.a += 0.18;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.a);
+                ctx.globalAlpha = Math.max(0, 1 - n / 130);
+                ctx.fillStyle = p.c;
+                ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+                ctx.restore();
+            });
+            if (++n < 130) requestAnimationFrame(frame);
+            else canvas.remove();
+        })();
+    }
+
+    // small ripple where a chip or button is pressed
+    $(document).on('pointerdown', '.chip, .btn', function (e) {
+        if (calm) return;
+        const r = this.getBoundingClientRect();
+        const $dot = $('<span class="ripple" aria-hidden="true"></span>')
+            .css({ left: e.clientX - r.left, top: e.clientY - r.top }).appendTo(this);
+        setTimeout(() => $dot.remove(), 600);
+    });
+
+    /* =========================================================
+       Filled fields get a tick, so it is clear what is done
+    ========================================================= */
+    let filledFrame = 0;
+    function refreshFilled() {
+        cancelAnimationFrame(filledFrame);
+        filledFrame = requestAnimationFrame(function () {
+            $('.field').each(function () {
+                const $controls = $(this).find('input:not([type=file]):not([type=checkbox]):not(.tag-text), select, textarea')
+                    .filter(':not(:disabled)');
+                const filled = $controls.toArray().some(function (el) {
+                    const v = $.trim(el.value);
+                    return v !== '' && v !== '0' && (el.type === 'hidden' || el.checkValidity());
+                });
+                $(this).toggleClass('field-filled', filled);
+            });
+        });
+    }
+    $(document).on('input change tags:change shown.bs.modal', refreshFilled);
+
     function go(n, scroll = true) {
         cur = n;
         $('.screen').removeClass('show').filter('#s' + n).addClass('show');
@@ -66,15 +154,18 @@ $(function () {
         $('#hero').attr('data-step', n);
         $('#heroTitle').text(HEADS[n][0]);
         $('#heroSub').text(HEADS[n][1]);
+        replay($('#heroTitle, #heroSub'), 'swap');
+        $('#wizardCard').attr('data-step', n);
+        refreshFilled();
         $('#eta').html('<i class="bi bi-clock"></i> ' + ETA[n]);
         $('#wizardCard').toggleClass('d-none', n === 3);
         if (TIPS[n]) $('#tipText').text(TIPS[n]);
         $('#backBtn').css('visibility', n === 1 ? 'hidden' : 'visible');
         $('#skipBtn').toggle(n === 2);
         $('#nextBtn').html(n === 2
-            ? 'Finish <i class="bi bi-check-lg"></i>'
+            ? 'Save &amp; Continue <i class="bi bi-arrow-right"></i>'
             : 'Continue <i class="bi bi-arrow-right"></i>');
-        if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (scroll) window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     }
 
     function setBusy(state) {
@@ -136,6 +227,7 @@ $(function () {
 
         $scope.find('.step-alert').remove();
         if (!ok) {
+            replay($scope.find('.is-invalid:visible'), 'shake');
             $scope.prepend('<div class="alert alert-danger step-alert"><i class="bi bi-exclamation-circle me-2"></i>Please fill the highlighted fields.</div>');
             const el = $scope.find('.is-invalid:visible').get(0);
             if (el) {
@@ -165,14 +257,20 @@ $(function () {
 
     /* ---------- save + strength ---------- */
     function updateStrength(res) {
-        if (typeof res.strength === 'number') {
-            $('#pct').text(res.strength + '%');
-            $('#ring').css('--p', res.strength);
-        }
+        if (typeof res.strength === 'number') setStrength(res.strength);
         if (Array.isArray(res.done)) {
             $('.boost-card').each(function () {
                 const has = res.done.indexOf($(this).data('section')) !== -1;
+                const isNew = has && !$(this).hasClass('done');
                 $(this).toggleClass('done', has);
+                if (isNew && cur === 3) {
+                    // celebrate after the popup has closed
+                    const $card = $(this);
+                    setTimeout(function () {
+                        replay($card, 'just-done');
+                        if ($('.boost-card.done').length === $('.boost-card').length) confetti();
+                    }, 350);
+                }
                 if (has) $(this).removeClass('review');
                 $(this).find('.btn-add').html(has
                     ? '<i class="bi bi-pencil"></i> Edit'
@@ -198,23 +296,141 @@ $(function () {
         const $body = $screen.find('.screen-body');
         if (!validateScope($body)) return;
         post($screen.data('save'), $screen.find(':input:not(:disabled)').serialize(), $body).done(function () {
-            go(cur + 1);
-            proceed(target);
+            if (cur !== 2 || calm) {
+                go(cur + 1);
+                proceed(target);
+                return;
+            }
+            busy = true;
+            $('#nextBtn').prop('disabled', true).addClass('is-saved').html('<i class="bi bi-check-lg"></i> Saved');
+            finishTimer = setTimeout(function () {
+                resetNext();
+                go(3);
+                confetti();
+            }, 700);
         });
     }
 
-    $('#nextBtn').on('click', function () { proceed(cur + 1); });
-    $('#backBtn, #doneBackBtn').on('click', function () { if (cur > 1) go(cur - 1); });
+    let finishTimer = 0;
+    function resetNext() {
+        clearTimeout(finishTimer);
+        busy = false;
+        $('#nextBtn').prop('disabled', false).removeClass('is-saved');
+    }
 
-    // "Show me jobs" (set the URL in data-jobs on #nextBtn)
-    $('#doneJobsBtn').on('click', function () {
-        const url = $('#nextBtn').data('jobs');
-        if (url && url !== '#') window.location.href = url;
+    $('#nextBtn').on('click', function () { proceed(cur + 1); });
+    $('#backBtn, #doneBackBtn').on('click', function () { if (!busy && cur > 1) go(cur - 1); });
+
+    /* =========================================================
+       Finish: the rocket takes off, then the thank you popup opens
+    ========================================================= */
+    let launching = false;
+
+    function showFinish() {
+        const name = $.trim($('#full_name').val()).split(/\s+/)[0];
+        $('#finishName').text(name ? ', ' + name : '');
+        $('#finishScore').text($('#ring').css('--p').trim() + '%');
+        $('#finishOpen').get(0).click(); // Bootstrap opens the modal
+        setTimeout(confetti, 250);
+    }
+
+    /*
+       The rocket in the sidebar picture takes off by itself (no dark background),
+       and when it has flown out of the screen the thank you popup opens.
+       On phones the sidebar is a hidden drawer, so the rocket starts from the button instead.
+    */
+    function launchRocket(button, done) {
+        if (calm || !Element.prototype.animate) return done();
+
+        const side = document.getElementById('sideRocket');
+        const sr = side ? side.getBoundingClientRect() : null;
+        const onScreen = !!sr && sr.width > 0 && sr.height > 0 && sr.right > 0 && sr.left < window.innerWidth
+            && sr.bottom > 0 && sr.top < window.innerHeight;
+        const src = (side && side.getAttribute('src')) || $('.finish-bar img').attr('src');
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const from = onScreen ? sr : button.getBoundingClientRect();
+        const cx = from.left + from.width / 2;
+        const cy = from.top + from.height / 2;
+        const width = onScreen ? side.offsetWidth : 56;
+        const height = width * 130 / 76;
+        const tilt = 28;   // same tilt as the rocket in the picture
+
+        const $sky = $('<div class="launch" aria-hidden="true"></div>').appendTo('body');
+        const rocket = $('<img class="launch-rocket" alt="">').attr('src', src).css('width', width).appendTo($sky)[0];
+        if (onScreen) side.classList.add('away');   // the real one is gone, this copy flies
+
+        const at = (x, y, scale, rot) => ({
+            transform: 'translate(' + (x - width / 2) + 'px,' + (y - height / 2) + 'px) rotate(' + rot + 'deg) scale(' + scale + ')',
+        });
+        const flight = rocket.animate([
+            Object.assign({ offset: 0 }, at(cx, cy, 1, tilt)),
+            // engine starts: small shaking
+            Object.assign({ offset: 0.12 }, at(cx - 2, cy + 2, 1, tilt - 3)),
+            Object.assign({ offset: 0.22 }, at(cx + 2, cy, 1.02, tilt + 3)),
+            Object.assign({ offset: 0.32 }, at(cx - 2, cy + 2, 1.03, tilt - 2)),
+            Object.assign({ offset: 0.4, easing: 'cubic-bezier(.5,0,.85,.4)' }, at(cx, cy + 3, 1.04, tilt)),
+            // lift off, straighten up and leave through the top of the screen
+            Object.assign({ offset: 1 }, at(cx + Math.min(60, W * 0.05), -height * 1.3, 1.5, 0)),
+        ], { duration: 1900, fill: 'forwards' });
+
+        // smoke behind the rocket
+        const smoke = setInterval(function () {
+            const r = rocket.getBoundingClientRect();
+            const size = 12 + Math.random() * 26;
+            const $puff = $('<span class="puff"></span>').css({
+                width: size, height: size,
+                left: r.left + r.width / 2 - size / 2 + (Math.random() - 0.5) * 24,
+                top: r.bottom - size * 1.2,
+                '--dx': (Math.random() - 0.5) * 90 + 'px',
+            }).appendTo($sky);
+            setTimeout(() => $puff.remove(), 900);
+        }, 40);
+
+        flight.onfinish = function () {
+            clearInterval(smoke);
+            rocket.remove();
+            done();                                  // rocket is gone: open the popup
+            setTimeout(() => $sky.remove(), 950);    // let the last smoke fade
+        };
+    }
+
+    // when the popup is closed the rocket comes back to the sidebar picture
+    (function () {
+        const popup = document.getElementById('modal-finish');
+        if (!popup) return;
+        popup.addEventListener('hidden.bs.modal', function () {
+            const side = document.getElementById('sideRocket');
+            if (!side || !side.classList.contains('away')) return;
+            side.classList.remove('away');
+            side.classList.add('back');
+            setTimeout(() => side.classList.remove('back'), 1500);
+        });
+    }());
+
+    $(document).on('click', '#doneJobsBtn, .js-finish', function () {
+        if (launching || busy) return;
+        launching = true;
+        launchRocket(this, function () {
+            launching = false;
+            showFinish();
+        });
     });
-    $('#skipBtn').on('click', function (e) { e.preventDefault(); go(3); });
+
+    // until a jobs page link is set, the button only closes the popup
+    $('#dreamJobBtn').on('click', function (e) {
+        if ($(this).attr('href') === '#') {
+            e.preventDefault();
+            $('#modal-finish [data-bs-dismiss="modal"]').first().trigger('click');
+        }
+    });
+
+    // soft light that follows the mouse over a module
+    $('#skipBtn').on('click', function (e) { e.preventDefault(); if (!busy) go(3); });
 
     $('#miniSteps').on('click', '.mini-step', function () {
         const target = +$(this).data('step');
+        if (busy) return;
         if (target <= cur) go(target);
         else proceed(target);
     });
@@ -274,11 +490,14 @@ $(function () {
     /* =========================================================
        Chips (single select with hidden input) + suggestions
     ========================================================= */
-    function setEnabled($scope, enabled) {
-        $scope.toggle(enabled).find('input, select, textarea').prop('disabled', !enabled);
+    function setEnabled($scope, enabled, smooth) {
+        $scope.find('input, select, textarea').prop('disabled', !enabled);
+        $scope.stop(true, true);
+        if (smooth && !calm) $scope[enabled ? 'slideDown' : 'slideUp'](320);
+        else $scope.toggle(enabled);
     }
 
-    function applyWork() {
+    function applyWork(e) {
         const status = $('input[name=work_status]').val();
         const fresher = status === 'fresher';
 
@@ -288,11 +507,9 @@ $(function () {
             if (!$l.data('default')) $l.data('default', $l.text());
             $l.text(status === 'intern' ? $l.data('intern') : $l.data('default'));
         });
-        if (fresher) {
-            $('#experience_years').val('0');
-            $('#experience_months').val('0');
-        }
-        setEnabled($('.exp-only'), !fresher);
+        // Values are kept (disabled fields are not sent), so a wrong tap on "Fresher" loses nothing.
+        setEnabled($('.exp-only'), !fresher, !!e);
+        refreshFilled();
     }
 
     function setChip(name, value) {
@@ -382,16 +599,27 @@ $(function () {
         const $txt = $box.find('.tag-text');
         let tags = ($hid.val() || '').split(',').map((s) => s.trim()).filter(Boolean);
 
+        let shown = [];
         function render() {
             $box.find('.tag-chip').remove();
-            tags.forEach(function (t, idx) {
-                const $btn = $('<button type="button" aria-label="Remove">&times;</button>').on('click', function (e) {
+            let fresh = 0;
+            tags.forEach(function (t) {
+                const $btn = $('<button type="button"></button>').attr('aria-label', 'Remove ' + t).html('&times;').on('click', function (e) {
                     e.stopPropagation();
-                    tags.splice(idx, 1);
-                    render();
+                    const remove = function () {
+                        tags = tags.filter((x) => x !== t);
+                        render();
+                    };
+                    if (calm) return remove();
+                    $(this).prop('disabled', true).parent().removeClass('new').addClass('out');
+                    setTimeout(remove, 200);
                 });
-                $('<span class="tag-chip"></span>').text(t).append($btn).insertBefore($txt);
+                $btn.on('mousedown', (e) => e.preventDefault()); // first click on x must remove the tag
+                const $chip = $('<span class="tag-chip"></span>').text(t).append($btn);
+                if (shown.indexOf(t) === -1) $chip.addClass('new').css('animation-delay', (fresh++ * 70) + 'ms');
+                $chip.insertBefore($txt);
             });
+            shown = tags.slice();
             $hid.val(tags.join(','));
             if (tags.length) $box.removeClass('is-invalid');
             $box.trigger('tags:change');
@@ -413,7 +641,7 @@ $(function () {
                 render();
             }
         }).on('blur', function () {
-            add($txt.val());
+            if ($.trim($txt.val())) add($txt.val());
         });
 
         $box.on('tags:remove', function (e, value) {
@@ -486,6 +714,14 @@ $(function () {
         $el.val(value).addClass('autofilled').trigger('change');
         if (key && track !== false) auto[key] = String($el.val() ?? '').trim();
         return 1;
+    }
+
+    // true when the user typed this value himself (not empty, not from an older resume)
+    function typedByUser(selector, zeroIsEmpty) {
+        const $el = $(selector).first();
+        const current = String($el.val() ?? '').trim();
+        const key = $el.attr('name');
+        return current !== '' && !(zeroIsEmpty && current === '0') && !(key && auto[key] === current);
     }
 
     // empty every field that an older resume filled and the user did not change
@@ -571,10 +807,18 @@ $(function () {
         n += put('#city', d.city);
 
         // screen 2 (current or last company)
-        n += put('#experience_years', d.experience_years, true);
-        n += put('#experience_months', d.experience_months, true);
-        n += put('#company', d.company);
-        n += put('#job_role', d.job_role);
+        // years + months are one value: never mix the user's number with the resume's number
+        if (!typedByUser('#experience_years', true) && !typedByUser('#experience_months', true)) {
+            n += put('#experience_years', d.experience_years, true);
+            n += put('#experience_months', d.experience_months, true);
+        }
+        // company + role belong to the same job: skip both if the user typed a different one
+        const differs = (selector, value) => !!value && typedByUser(selector)
+            && $.trim($(selector).val()).toLowerCase() !== String(value).toLowerCase();
+        if (!differs('#company', d.company) && !differs('#job_role', d.job_role)) {
+            n += put('#company', d.company);
+            n += put('#job_role', d.job_role);
+        }
 
         // personal card
         n += put('#linkedin', d.linkedin);
@@ -630,6 +874,7 @@ $(function () {
         });
 
         saveAuto();
+        refreshFilled();
         return n;
     }
 
@@ -717,6 +962,7 @@ $(function () {
     // Reset every onboarding input, tag, dynamically added work entry and resume state.
     $('#resetFormBtn').on('click', function () {
         ++resumeRequestId; // ignore any in-flight resume response
+        resetNext();
         auto = {};
         try { sessionStorage.removeItem(AUTO_KEY); } catch (e) {}
         $('#resume').val('');
@@ -767,4 +1013,14 @@ $(function () {
     syncChips();
     syncSuggestions();
     go(+$wiz.data('start') || 1, false);
+
+    // ring starts at 0 and counts up to the saved strength
+    const startStrength = parseInt($('#pct').text(), 10) || 0;
+    if (!calm && startStrength) {
+        $('#ring').css('--p', 0);
+        $('#pct').text('0%');
+        setTimeout(() => setStrength(startStrength), 350);
+    } else {
+        shownPct = startStrength;
+    }
 });
