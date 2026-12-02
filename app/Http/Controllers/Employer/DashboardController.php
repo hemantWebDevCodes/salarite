@@ -54,8 +54,14 @@ class DashboardController extends Controller
             'tab'      => $tab,
             'q'        => $q,
             'status'   => $status,
-            'isSample' => app()->environment('local'),
+            'isSample' => $this->sample(),
         ]);
+    }
+
+    /** Sample data shows on local, or anywhere when SHOW_SAMPLE_DATA=true (live demo). */
+    private function sample(): bool
+    {
+        return app()->environment('local') || (bool) config('employer.show_sample');
     }
 
     /** Logged in employer: name, plan and limits. */
@@ -66,7 +72,7 @@ class DashboardController extends Controller
         $name = $draft['gst']['trade_name'] ?? $draft['data']['company_name'] ?? 'Your company';
         $logo = !empty($draft['data']['logo_path']) ? Storage::disk('public')->url($draft['data']['logo_path']) : null;
 
-        $sample = app()->environment('local');
+        $sample = $this->sample();
         $validTill = $sample ? new \DateTimeImmutable('+55 days') : null;
         $today = new \DateTimeImmutable('today');
 
@@ -89,7 +95,7 @@ class DashboardController extends Controller
      */
     private function jobs(): array
     {
-        if (!app()->environment('local')) {
+        if (!$this->sample()) {
             return [];
         }
 
