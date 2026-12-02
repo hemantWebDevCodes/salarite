@@ -35,27 +35,70 @@ class ProfileController extends Controller
         if ($step === 1) {
             $data = $request->validate([
                 'full_name' => 'required|string|max:255',
-                'phone'     => 'required|digits:10',
-                'email'     => 'required|email|max:255',
-                'city'      => 'required|string|max:100',
+                'phone' => 'required|digits:10',
+                'email' => 'required|email|max:255',
+                'whatsapp' => 'nullable|digits:10',
+                'dob' => 'nullable|date|before:today',
+                'gender' => 'nullable|in:Male,Female,Other',
+                'marital_status' => 'nullable|in:Single,Married,Divorced,Widowed',
+                'about' => 'nullable|string|max:1000',
+                'address_line1' => 'nullable|string|max:255',
+                'address_line2' => 'nullable|string|max:255',
+                'pincode' => 'nullable|digits:6',
+                'state' => 'nullable|string|max:100',
+                'city' => 'nullable|string|max:100',
+                'linkedin' => 'nullable|url|max:255',
+                'referral_code' => 'nullable|string|max:50',
             ]);
             $this->store->save('basic', $data);
         } else {
             $data = $request->validate([
-                'work_status'        => 'required|in:fresher,experienced,intern',
-                'experience_years'   => 'nullable|integer|min:0|max:60',
-                'experience_months'  => 'nullable|integer|min:0|max:11',
-                'job_role'           => 'required_if:work_status,experienced,intern|nullable|string|max:150',
-                'company'            => 'required_if:work_status,experienced,intern|nullable|string|max:150',
-                'notice_period'      => 'nullable|string|max:50',
-                'preferred_location' => 'required|string|max:255',
+                'work_status' => 'required|in:fresher,experienced,intern',
+                'currently_employed' => 'nullable|in:0,1',
+                'experience_years' => 'nullable|integer|min:0|max:60',
+                'experience_months' => 'nullable|integer|min:0|max:11',
+                'company' => 'nullable|string|max:150',
+                'industry' => 'nullable|string|max:150',
+                'job_role' => 'nullable|string|max:150',
+                'annual_salary' => 'nullable|numeric|min:0',
+                'annual_stipend' => 'nullable|numeric|min:0',
+                'functional_area' => 'nullable|string|max:150',
+                'preferred_industry' => 'nullable|string|max:150',
+                'current_location' => 'nullable|string|max:150',
+                'current_sub_location' => 'nullable|string|max:150',
+                'preferred_location' => 'nullable|string|max:150',
+                'preferred_salary' => 'nullable|numeric|min:0',
+                'preferred_stipend' => 'nullable|numeric|min:0',
+                'notice_period' => 'nullable|string|max:50',
+                'current_employment_status' => 'nullable|string|max:50',
+                'current_job_type' => 'nullable|string|max:50',
+                'desired_employment_status' => 'nullable|string|max:50',
+                'desired_job_type' => 'nullable|string|max:50',
+                'preferred_internship_role' => 'nullable|string|max:150',
+                'preferred_department' => 'nullable|string|max:150',
+                'internship_duration' => 'nullable|string|max:50',
+                'availability' => 'nullable|string|max:50',
+                'has_previous_experience' => 'nullable|boolean',
+                'employment' => 'nullable|array',
+                'employment.*.company' => 'nullable|string|max:150',
+                'employment.*.industry' => 'nullable|string|max:150',
+                'employment.*.role' => 'nullable|string|max:150',
+                'employment.*.location' => 'nullable|string|max:150',
+                'employment.*.start_date' => 'nullable|date',
+                'employment.*.end_date' => 'nullable|date',
+                'employment.*.is_current' => 'nullable|boolean',
             ]);
+            $data['currently_employed'] = $data['currently_employed'] ?? '0';
+            if (empty($data['has_previous_experience'])) {
+                $data['employment'] = [];
+            } else {
+                $data['employment'] = array_values(array_filter($data['employment'] ?? [], fn ($e) => !empty($e['company'])));
+            }
             if ($data['work_status'] === 'fresher') {
-                // a fresher must never keep old experience values
-                $data = array_merge($data, [
-                    'experience_years' => 0, 'experience_months' => 0,
-                    'job_role' => null, 'company' => null, 'notice_period' => null,
-                ]);
+                $data['currently_employed'] = '0';
+                $data['company'] = null;
+                $data['job_role'] = null;
+                $data['annual_salary'] = null;
             }
             $this->store->save('work', $data);
         }

@@ -12,7 +12,7 @@
     $suggestCities = ['Jaipur', 'Delhi NCR', 'Remote', 'Bengaluru', 'Mumbai', 'Pune', 'Hyderabad'];
 
     // "Find your Dream Job" button: apne jobs page ka link yahan daaliye, e.g. route('jobs.index')
-    $jobsUrl = '#';
+    $jobsUrl = url('/jobs');
 
     // value helper: old input first, then saved draft
     $v = fn ($key, $default = '') => old($key, $profile[$key] ?? $default);

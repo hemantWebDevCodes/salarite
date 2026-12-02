@@ -410,19 +410,18 @@ $(function () {
 
     $(document).on('click', '#doneJobsBtn, .js-finish', function () {
         if (launching || busy) return;
-        launching = true;
-        launchRocket(this, function () {
-            launching = false;
-            showFinish();
-        });
+        showFinish();
     });
 
-    // until a jobs page link is set, the button only closes the popup
+    // The user sees the completion popup first. Rocket launches only after Show Jobs.
     $('#dreamJobBtn').on('click', function (e) {
-        if ($(this).attr('href') === '#') {
-            e.preventDefault();
-            $('#modal-finish [data-bs-dismiss="modal"]').first().trigger('click');
-        }
+        e.preventDefault();
+        if (launching) return;
+        launching = true;
+        const destination = $(this).attr('href') || '/jobs';
+        const modal = bootstrap.Modal.getInstance(document.getElementById('modal-finish'));
+        if (modal) modal.hide();
+        launchRocket(this, function () { window.location.href = destination; });
     });
 
     // soft light that follows the mouse over a module
@@ -498,19 +497,36 @@ $(function () {
     }
 
     function applyWork(e) {
-        const status = $('input[name=work_status]').val();
-        const fresher = status === 'fresher';
+        const status = $('input[name=work_status]').val() || 'experienced';
+        const employed = $('#currently_employed').val() === '1';
+        const isFresher = status === 'fresher';
+        const isIntern = status === 'intern';
 
-        // interns see internship wording on the same fields
-        $('#s2 .js-label').each(function () {
-            const $l = $(this);
-            if (!$l.data('default')) $l.data('default', $l.text());
-            $l.text(status === 'intern' ? $l.data('intern') : $l.data('default'));
-        });
-        // Values are kept (disabled fields are not sent), so a wrong tap on "Fresher" loses nothing.
-        setEnabled($('.exp-only'), !fresher, !!e);
+        $('#workDetailsHeading').text(isIntern ? 'Internship Details' : (isFresher ? 'Fresher Job Preferences' : 'Employment Details'));
+        $('#workDetailsSub').text(isIntern ? 'Tell us what kind of internship you are looking for.' : (isFresher ? 'Tell us about your preferred first job.' : 'Tell us about your current employment and job preferences.'));
+        $('.work-employed-field').toggle(!isFresher);
+        $('.experience-total').toggle(!isFresher);
+        $('.current-employed-fields').toggle(!isFresher && employed);
+        $('.preferred-salary-field').toggle(!isIntern);
+        $('#s2 label[for=currently_employed]').text(isIntern ? 'Currently doing an internship?' : 'Currently employed?');
+        $('#s2 label[for=annual_salary]').closest('.field').toggle(!isIntern);
+        $('.intern-current-only, .intern-preferred-stipend, .intern-info-fields').toggle(isIntern);
+        $('.previous-work-toggle').toggle(isFresher || isIntern);
+        if (status === 'experienced') {
+            $('.previous-work-toggle').hide();
+            $('#has_previous_experience').prop('checked', true);
+        }
+        const showPrevious = status === 'experienced' || $('#has_previous_experience').is(':checked');
+        $('.previous-employment-fields').toggle(showPrevious);
+        $('#previousEmploymentHeading').text(isIntern ? 'Previous Internship Details' : 'Previous Employment Details');
+        // Hidden groups are disabled so their required fields cannot block or be submitted.
+        $('#s2 .current-employed-fields :input').prop('disabled', isFresher || !employed);
+        $('#s2 .experience-total :input, #s2 .work-employed-field :input').prop('disabled', isFresher);
+        $('.intern-info-fields :input, .intern-current-only :input, .intern-preferred-stipend :input').prop('disabled', !isIntern);
+        $('.previous-employment-fields :input').prop('disabled', !showPrevious);
         refreshFilled();
     }
+    $(document).on('change', '#currently_employed, #has_previous_experience', function () { applyWork(true); });
 
     function setChip(name, value) {
         const $g = $('input[type=hidden][name="' + name + '"]').closest('.chip-group');
@@ -532,8 +548,13 @@ $(function () {
         }
     });
 
-    $(document).on('click', '.chip-group .chip[data-value]', function () {
+    $(document).on('click', '.chip-group .chip[data-value]', function (e) {
         const $g = $(this).closest('.chip-group');
+        if ($g.hasClass('work-status-group')) {
+            const previous = $g.find('input[type=hidden]').val();
+            const next = String($(this).data('value'));
+            if (previous && previous !== next && !window.confirm('Are you sure you want to change your work status? The fields shown in the next step will change. Your saved details will remain in your draft.')) return;
+        }
         $g.find('.chip').removeClass('on');
         $(this).addClass('on');
         $g.find('input[type=hidden]').val($(this).data('value')).trigger('change');
