@@ -406,9 +406,9 @@ textarea.form-control {
 }
 
 .topbar-inner {
-    max-width: 1248px;
+    max-width: none;
     margin: 0 auto;
-    padding: 0 24px;
+    padding: 0 16px;
     height: 100%;
     display: flex;
     align-items: center;
@@ -572,9 +572,9 @@ textarea.form-control {
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
     gap: var(--gap);
     width: 100%;
-    max-width: 1248px;
+    max-width: none;
     margin: 0 auto;
-    padding: 20px 24px;
+    padding: 16px;
 }
 
 /* the sidebar is its own card; it starts and ends on the same lines as the main section */
@@ -2524,10 +2524,10 @@ body::before {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    max-width: 1248px;
+    max-width: none;
     min-height: 56px;
     margin: auto auto 0;
-    padding: 0 24px;
+    padding: 0 16px;
     font-size: .83rem;
     color: var(--muted);
 }
@@ -2554,9 +2554,39 @@ body::before {
 
     .side-card.card {
         min-height: 0;
+        max-height: inherit;
+        overflow-x: hidden;
+        overflow-y: auto;
     }
+}
 
-    /* overflow-y: auto; */
+/* neat thin scrollbar for the sidebar (candidate + employer) */
+.side-card.card,
+.sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: #cfc9ea transparent;
+}
+
+.side-card.card::-webkit-scrollbar,
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.side-card.card::-webkit-scrollbar-track,
+.sidebar::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 10px 0;
+}
+
+.side-card.card::-webkit-scrollbar-thumb,
+.sidebar::-webkit-scrollbar-thumb {
+    background: #cfc9ea;
+    border-radius: 999px;
+}
+
+.side-card.card::-webkit-scrollbar-thumb:hover,
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
 }
 
 @media (min-width: 992px) and (max-height: 760px) {
@@ -2596,7 +2626,7 @@ body::before {
 @media (max-width: 991.98px) {
     .app-shell {
         grid-template-columns: minmax(0, 1fr);
-        padding: 18px 16px;
+        padding: 14px 12px;
     }
 
     .sidebar {
@@ -2738,3 +2768,7 @@ body::before {
         transition: none !important;
     }
 }
+/* the big desert picture (scene.svg) is not wanted on any page */
+img[src*="scene.svg"],
+.scene-img,
+.page-scene { display: none !important; }

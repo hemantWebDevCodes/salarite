@@ -11,3 +11,9 @@ Route::post('/profile/section/{section}', [ProfileController::class, 'section'])
 Route::post('/profile/parse-resume', [ProfileController::class, 'parseResume'])
     ->middleware('throttle:10,1')
     ->name('profile.parse-resume');
+
+Route::get('/employer/registration', function () {
+    return view('employer.registration.index');
+})->name('employer.registration');
+
+require __DIR__.'/employer.php';
