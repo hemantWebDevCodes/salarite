@@ -102,11 +102,15 @@ class OnboardingController extends Controller
 
         if ($step === 1) {
             $data = array_merge($data, $request->validate([
-                'company_name' => 'required|string|max:150',
-                'contact_name' => 'required|string|max:150',
-                'designation'  => 'nullable|string|max:100',
-                'email'        => 'required|email|max:255',
-                'phone'        => 'required|digits:10',
+                'employer_type' => 'required|in:Sole Proprietorship,Partnership,Limited Liability Partnership,Private Limited Companies,Public Limited Companies,One-Person Companies,Section 8 Company,Joint-Venture Company,Non-Government Organization (NGO)',
+                'website'       => 'nullable|url|max:255',
+                'company_name'  => 'required|string|max:150',
+                'contact_name'  => 'required|string|max:150',
+                'phone'         => 'required|digits:10',
+                'pincode'       => 'required|in:302017',
+                'locality'      => 'required|in:Dantli,MREC Jaipur,Malviya Nagar (Jaipur),Jagatpura',
+                'city'          => 'required|string|max:100',
+                'email'         => 'required|email|max:255',
             ]));
         }
 
@@ -118,18 +122,27 @@ class OnboardingController extends Controller
                 if ($number === '' || ($draft['gst']['gst_number'] ?? null) !== $number) {
                     return $this->invalid('gst_number', 'Please verify your GST number first.');
                 }
-            } else {
-                $request->validate([
-                    'pan_file' => (empty($data['pan_path']) ? 'required' : 'nullable').'|file|mimes:jpg,jpeg,png,pdf|max:2048',
+                $gstFields = $request->validate([
+                    'legal_name'    => 'required|string|max:180',
+                    'trade_name'    => 'nullable|string|max:180',
+                    'address_line1' => 'required|string|max:255',
+                    'address_line2' => 'nullable|string|max:255',
                 ]);
-                if ($request->hasFile('pan_file')) {
-                    if (!empty($data['pan_path'])) {
-                        Storage::disk('local')->delete($data['pan_path']);
-                    }
-                    // PAN is private: stored outside the public folder
-                    $data['pan_path'] = $request->file('pan_file')->store('employer/pan', 'local');
-                    $data['pan_name'] = $request->file('pan_file')->getClientOriginalName();
-                }
+                $data = array_merge($data, $gstFields, ['gst_number' => $number]);
+            } else {
+                $request->merge([
+                    'pan_number' => strtoupper(trim((string) $request->input('pan_number'))),
+                    'tan_number' => strtoupper(trim((string) $request->input('tan_number'))),
+                ]);
+                $panFields = $request->validate([
+                    'pan_number'  => ['required', 'regex:/^[A-Z]{5}[0-9]{4}[A-Z]$/'],
+                    'tan_number'  => ['nullable', 'regex:/^[A-Z]{4}[0-9]{5}[A-Z]$/'],
+                    'udyog_aadhar'=> 'nullable|string|max:30',
+                ], [
+                    'pan_number.regex' => 'Enter a valid 10 character PAN number.',
+                    'tan_number.regex' => 'Enter a valid TAN number.',
+                ]);
+                $data = array_merge($data, $panFields);
             }
             $data['reg_type'] = $type;
         }

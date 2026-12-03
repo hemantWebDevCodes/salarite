@@ -13,12 +13,10 @@ class ProfileStore
 {
     /** Profile strength weights (total 100). */
     public const WEIGHTS = [
-        'basic'        => 40,
-        'work'         => 15,
+        'basic'        => 45,
+        'work'         => 20,
         'skills'       => 15,
-        'education'    => 10,
-        'personal'     => 10,
-        'workextra'    => 5,
+        'education'    => 15,
         'certificates' => 5,
     ];
 

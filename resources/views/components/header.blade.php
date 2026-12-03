@@ -6,8 +6,8 @@
         </div>
 
         <nav class="top-nav nav nav-pills flex-nowrap d-none d-lg-flex" aria-label="Main">
-            <a class="nav-link" href="#"><i class="bi bi-house-door"></i><span>Home</span></a>
-            <a class="nav-link" href="#"><i class="bi bi-briefcase"></i><span>Jobs</span></a>
+            <a class="nav-link" href="{{ route('profile.show') }}"><i class="bi bi-house-door"></i><span>Home</span></a>
+            <a class="nav-link {{ request()->routeIs('jobs.*') ? 'active' : '' }}" href="{{ route('jobs.index') }}"><i class="bi bi-briefcase"></i><span>Jobs</span></a>
             <a class="nav-link" href="#"><i class="bi bi-buildings"></i><span>Services</span></a>
             <a class="nav-link" href="#"><i class="bi bi-bookmark"></i><span>Applications</span></a>
         </nav>

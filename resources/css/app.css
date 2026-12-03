@@ -1,6 +1,7 @@
 /* @import hamesha sabse upar rahega */
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "bootstrap-icons/font/bootstrap-icons.css";
+@import "./jobs-listing.css";
 
 /* =========================================================
    1. Theme tokens (colour, radius, shadow) + Bootstrap variables
@@ -408,7 +409,7 @@ textarea.form-control {
 .topbar-inner {
     max-width: none;
     margin: 0 auto;
-    padding: 0 16px;
+    padding: 0 40px;
     height: 100%;
     display: flex;
     align-items: center;
@@ -887,11 +888,11 @@ textarea.form-control {
 }
 
 .wizard-hero .hero-actions,
-.wizard-hero[data-step="3"] .mini-eta {
+.wizard-hero[data-step="4"] .mini-eta {
     visibility: hidden;
 }
 
-.wizard-hero[data-step="3"] .hero-actions {
+.wizard-hero[data-step="4"] .hero-actions {
     visibility: visible;
 }
 
@@ -1036,11 +1037,11 @@ textarea.form-control {
         display: none;
     }
 
-    .wizard-hero[data-step="3"] .hero-top {
+    .wizard-hero[data-step="4"] .hero-top {
         display: none;
     }
 
-    .wizard-hero[data-step="3"] .hero-actions {
+    .wizard-hero[data-step="4"] .hero-actions {
         display: flex;
         margin-top: 12px;
     }
@@ -1155,7 +1156,7 @@ textarea.form-control {
     display: block;
 }
 
-#s3.show {
+#s4.show {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -1167,7 +1168,7 @@ textarea.form-control {
     gap: var(--gap);
 }
 
-#s3 .screen-body {
+#s4 .screen-body {
     flex: 1;
     gap: 0;
 }
@@ -2772,3 +2773,568 @@ body::before {
 img[src*="scene.svg"],
 .scene-img,
 .page-scene { display: none !important; }
+
+
+/* Profile wizard refinements: compact, calm and responsive form controls */
+.profile-page .form-control,
+.profile-page .form-select {
+    min-height: 42px;
+    height: 42px;
+    padding: .55rem .8rem;
+    font-size: .875rem;
+    border-radius: 9px;
+}
+.profile-page textarea.form-control {
+    min-height: 88px;
+    height: auto;
+}
+.profile-page .form-label {
+    margin-bottom: .38rem;
+    font-size: .82rem;
+    font-weight: 600;
+    color: #383747;
+}
+.profile-page .module-head h2,
+.profile-page .module h2 {
+    font-size: 1.05rem;
+    font-weight: 650;
+    margin-bottom: .2rem;
+}
+.profile-page .module-head p,
+.profile-page .form-text {
+    font-size: .8rem;
+    font-weight: 400;
+    color: #777688;
+}
+.profile-page .module {
+    padding: 20px;
+    border-radius: 14px;
+}
+.profile-page .row.g-3 {
+    --bs-gutter-y: .85rem;
+}
+.profile-page .form-check-label {
+    font-size: .84rem;
+    font-weight: 500;
+}
+@media (max-width: 767.98px) {
+    .profile-page .module { padding: 15px; }
+    .profile-page .form-control,
+    .profile-page .form-select { min-height: 40px; height: 40px; }
+}
+
+/* =========================================================
+   Profile wizard – compact, balanced and responsive refinement
+   Overrides are intentionally scoped to the profile wizard.
+========================================================= */
+.profile-page {
+    width: 100%;
+    max-width: 1480px;
+    margin-inline: auto;
+    padding-inline: clamp(12px, 2.1vw, 32px);
+    box-sizing: border-box;
+}
+
+.profile-page .wizard-hero,
+.profile-page .wizard-card {
+    width: 100%;
+}
+
+/* Compact controls: consistent height, padding and type scale */
+.profile-page .form-control,
+.profile-page .form-select,
+.profile-page .input-group-text {
+    min-height: 38px;
+    height: 38px;
+    padding: .42rem .68rem;
+    font-size: .82rem;
+    line-height: 1.35;
+    border-radius: 8px;
+}
+.profile-page .input-group .form-control {
+    height: 38px;
+    min-height: 38px;
+}
+.profile-page textarea.form-control {
+    min-height: 82px;
+    height: auto;
+    padding: .6rem .72rem;
+}
+.profile-page .form-label {
+    display: block;
+    margin-bottom: .32rem;
+    color: #424151;
+    font-size: .78rem;
+    font-weight: 550;
+    line-height: 1.4;
+}
+.profile-page .form-text,
+.profile-page .module-head p,
+.profile-page .section-title-row p {
+    color: #777688;
+    font-size: .76rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+.profile-page .module-head h2,
+.profile-page .module h2,
+.profile-page .section-title-row h3 {
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+.profile-page .module-head {
+    margin-bottom: 17px;
+}
+.profile-page .module {
+    padding: 19px;
+    border-radius: 13px;
+    box-shadow: 0 2px 8px rgba(35, 28, 80, .045);
+}
+.profile-page .module:focus-within {
+    box-shadow: 0 3px 12px rgba(35, 28, 80, .07);
+}
+.profile-page .row.g-3 {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: .78rem;
+}
+.profile-page .form-check-label {
+    color: #484757;
+    font-size: .8rem;
+    font-weight: 500;
+}
+.profile-page .form-check-input {
+    width: .95rem;
+    height: .95rem;
+    margin-top: .2rem;
+    box-shadow: none;
+}
+
+/* Previous experience checkbox panel should be flat and quiet */
+.profile-page .previous-work-toggle,
+.profile-page .previous-employment-fields {
+    border: 1px solid #e7e6f0;
+    background: #fff;
+    box-shadow: none;
+}
+.profile-page .previous-work-toggle:focus-within,
+.profile-page .previous-employment-fields:focus-within {
+    border-color: #d8d4e8;
+    box-shadow: none;
+}
+.profile-page .previous-work-toggle {
+    padding: 13px 16px;
+    border-radius: 10px;
+}
+.profile-page .previous-employment-fields {
+    padding: 18px;
+    border-radius: 12px;
+}
+.profile-page .previous-work-toggle .form-text {
+    margin: 4px 0 0 1.55rem;
+}
+
+/* Two employment cards per row on desktop/tablet; single column on phones */
+.profile-page #employmentList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+.profile-page #employmentList .employment-entry {
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid #e7e6f0;
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: none;
+}
+.profile-page #employmentList .entry-top {
+    margin-bottom: 11px;
+}
+.profile-page #employmentList .entry-number {
+    color: #51477f;
+    font-size: .84rem;
+    font-weight: 650;
+}
+.profile-page #employmentList .row.g-3 {
+    --bs-gutter-x: .75rem;
+    --bs-gutter-y: .65rem;
+}
+.profile-page #employmentList .form-label {
+    font-size: .75rem;
+}
+.profile-page #employmentList .form-control,
+.profile-page #employmentList .form-select {
+    min-height: 36px;
+    height: 36px;
+    padding: .38rem .58rem;
+    font-size: .79rem;
+}
+.profile-page .section-title-row {
+    align-items: center;
+    margin-bottom: 14px;
+}
+.profile-page .section-title-row h3 {
+    margin: 0 0 3px;
+    font-size: .98rem;
+    font-weight: 650;
+}
+.profile-page .section-title-row .btn {
+    min-height: 36px;
+    padding: .4rem .8rem;
+    font-size: .79rem;
+}
+
+/* Better breathing room between sidebar and content / page edges */
+@media (min-width: 992px) {
+    .app-shell {
+        gap: clamp(20px, 2vw, 30px);
+        padding: 20px clamp(18px, 2vw, 30px);
+    }
+    .profile-page {
+        padding-inline: clamp(14px, 1.4vw, 22px);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .profile-page {
+        padding-inline: 4px;
+    }
+    .profile-page .module {
+        padding: 15px;
+    }
+    .profile-page .module-head {
+        margin: -15px -15px 14px;
+        padding: 12px 15px;
+    }
+    .profile-page .form-control,
+    .profile-page .form-select,
+    .profile-page .input-group-text {
+        min-height: 40px;
+        height: 40px;
+        font-size: .84rem;
+    }
+    .profile-page #employmentList {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 11px;
+    }
+    .profile-page .previous-employment-fields {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .profile-page .section-title-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .profile-page .section-title-row .btn {
+        width: 100%;
+    }
+    .profile-page .wizard-hero {
+        padding-inline: 2px;
+    }
+}
+
+
+/* =========================================================
+   Round 3: side gaps, two cards in a row, smaller inputs, lighter text
+========================================================= */
+:root {
+    /* space on the left and right of the header and the page. Same value everywhere, so the edges line up. */
+    --page-gutter: clamp(16px, 3.4vw, 56px);
+}
+
+/* ---- header + page: more space on both sides ---- */
+.topbar-inner {
+    padding-inline: var(--page-gutter);
+}
+
+.app-shell {
+    padding-inline: var(--page-gutter);
+}
+
+.app-footer {
+    padding-inline: var(--page-gutter);
+}
+
+@media (min-width: 992px) {
+    .app-shell {
+        padding-inline: var(--page-gutter);
+    }
+
+    .profile-page {
+        padding-inline: 0;
+    }
+}
+
+/* the big purple header card of the wizard: more space inside, both sides */
+.profile-page .wizard-hero {
+    padding: 20px clamp(20px, 3vw, 44px) 14px;
+}
+
+/* ---- two cards in one row ---- */
+.screen-body {
+    container-type: inline-size;
+}
+
+.pair-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+    align-items: start;
+}
+
+@container (min-width: 860px) {
+    .pair-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pair-row.single {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* half-width card: no 3 or 4 column fields inside */
+    .pair-row .row>.col-md-3,
+    .pair-row .row>.col-md-4 {
+        flex: 0 0 auto;
+        width: 50%;
+    }
+}
+
+.pair-row>.module {
+    margin: 0;
+    height: auto;
+}
+
+.skills-stack {
+    display: flex;
+    flex-direction: column;
+    gap: .85rem;
+}
+
+.skills-stack .tag-input {
+    min-height: 62px;
+    align-items: flex-start;
+}
+
+.whatsapp-field .form-check {
+    margin-bottom: 0;
+}
+
+/* previous work cards: one card is full width, two cards sit in one row */
+.profile-page #employmentList .employment-entry:only-child {
+    grid-column: 1 / -1;
+}
+
+/* education: fields appear only after the level's checkbox is ticked */
+.edu-toggle-row {
+    margin-bottom: .2rem;
+}
+
+.edu-fields {
+    margin-top: .85rem;
+}
+
+.edu-fields .edu-block {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.edu-fields .edu-block .row>.col-md-4 {
+    flex: 0 0 auto;
+    width: 50%;
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+    .edu-fields .edu-block .row>.col-md-4 {
+        width: 33.3333%;
+    }
+}
+
+/* ---- smaller inputs ---- */
+.profile-page .form-control,
+.profile-page .form-select,
+.profile-page .input-group-text {
+    min-height: 34px;
+    height: 34px;
+    padding: .3rem .65rem;
+    font-size: .78rem;
+    font-weight: 400;
+    border-radius: 8px;
+}
+
+.profile-page .form-select {
+    padding-right: 1.9rem;
+    background-size: 12px 10px;
+}
+
+.profile-page textarea.form-control {
+    min-height: 70px;
+    height: auto;
+}
+
+.profile-page .tag-input {
+    min-height: 34px;
+    padding: 3px 7px;
+    border-radius: 8px;
+}
+
+.profile-page .tag-text,
+.profile-page .tag-input input {
+    font-size: .78rem;
+}
+
+.profile-page .skills-stack .tag-input {
+    min-height: 56px;
+}
+
+.profile-page .chip {
+    min-height: 34px;
+    padding: .25rem .9rem;
+    font-size: .78rem;
+    font-weight: 500;
+}
+
+.profile-page #employmentList .form-control,
+.profile-page #employmentList .form-select {
+    min-height: 34px;
+    height: 34px;
+    font-size: .77rem;
+}
+
+/* ---- smaller, lighter text ---- */
+.profile-page .form-label {
+    margin-bottom: .25rem;
+    font-size: .74rem;
+    font-weight: 500;
+    color: #4a4958;
+}
+
+.profile-page .form-check-label {
+    font-size: .78rem;
+    font-weight: 400;
+}
+
+.profile-page .form-text,
+.profile-page .module-head p,
+.profile-page .section-title-row p {
+    font-size: .72rem;
+}
+
+.profile-page .module-head h2,
+.profile-page .module h2,
+.profile-page .section-title-row h3 {
+    font-size: .92rem;
+    font-weight: 600;
+}
+
+.profile-page .module-head {
+    padding-block: 11px;
+    margin-bottom: 14px;
+}
+
+.profile-page .module-ic {
+    width: 32px;
+    height: 32px;
+    font-size: .95rem;
+}
+
+.profile-page .module {
+    padding: 17px;
+}
+
+.profile-page .row.g-3 {
+    --bs-gutter-x: .8rem;
+    --bs-gutter-y: .65rem;
+}
+
+.profile-page .wizard-hero #heroTitle {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.profile-page .wizard-hero #heroSub {
+    font-size: .8rem;
+}
+
+.profile-page .wizard-hero .mini-label {
+    font-size: .74rem;
+    font-weight: 500;
+}
+
+.profile-page .wizard-hero .mini-eta {
+    font-size: .72rem;
+    font-weight: 600;
+}
+
+.profile-page .btn {
+    --bs-btn-font-size: .8rem;
+    --bs-btn-font-weight: 500;
+    min-height: 38px;
+}
+
+.profile-page .tip-card strong {
+    font-size: .92rem;
+    font-weight: 600;
+}
+
+.profile-page .tip-card p,
+.profile-page .tip-points li {
+    font-size: .78rem;
+    font-weight: 400;
+}
+
+.profile-page .boost-head h2,
+.profile-page .finish-text h2 {
+    font-size: 1.05rem;
+    font-weight: 650;
+}
+
+@media (max-width: 767.98px) {
+
+    .profile-page .form-control,
+    .profile-page .form-select,
+    .profile-page .tag-text {
+        font-size: 1rem;
+        /* 16px: stops iPhone zooming into fields */
+    }
+
+    .profile-page .form-control,
+    .profile-page .form-select {
+        min-height: 40px;
+        height: 40px;
+    }
+
+    .profile-page .wizard-hero {
+        padding-inline: 16px;
+    }
+}
+
+
+/* Candidate profile wizard: compact step header with clear labels */
+.profile-page .wizard-hero {
+    padding: 14px clamp(20px, 3vw, 40px) 9px;
+    row-gap: 0;
+}
+.profile-page .wizard-hero .score-ring { width: 54px; height: 54px; }
+.profile-page .wizard-hero .score-ring > div { width: 42px; height: 42px; }
+.profile-page .wizard-hero .mini-steps { margin-top: 9px; padding-top: 7px; }
+.profile-page .wizard-hero .mini-step { min-height: 28px; gap: 7px; font-size: .72rem; }
+.profile-page .wizard-hero .mini-step .dot { flex-basis: 22px; width: 22px; height: 22px; font-size: 10px; }
+.profile-page .wizard-hero .mini-step:not(:last-child)::after { margin-inline: 9px; }
+.profile-page .wizard-hero #heroTitle { font-size: 1.08rem; line-height: 1.2; }
+.profile-page .wizard-hero #heroSub { font-size: .76rem; line-height: 1.35; }
+.profile-page .wizard-hero .mini-label { font-size: .7rem; }
+@media (max-width: 767.98px) {
+    .profile-page .wizard-hero { padding: 12px 14px 8px; }
+    .profile-page .wizard-hero .mini-steps { overflow-x: auto; padding-bottom: 3px; }
+    .profile-page .wizard-hero .mini-step { flex: 0 0 auto; }
+    .profile-page .wizard-hero .mini-label { white-space: nowrap; }
+}

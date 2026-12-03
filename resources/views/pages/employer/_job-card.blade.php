@@ -1,155 +1,88 @@
 @php
     // Apne job pages ke link yahan daaliye ($job['id'] ke saath)
     $viewUrl = '#';
-    $applicationsUrl = '#';
     $editUrl = '#';
+    $responsesUrl = '#';
+    $leadsUrl = '#';
+    $candidatesUrl = '#';
     $duplicateUrl = '#';
-    $repostUrl = '#';
-    $closeUrl = '#';
+    $hideUrl = '#';
 
     $status = $job['status'];
     $isDraft = $status === 'draft';
-    $isLive = $status === 'live';
-    $isExpired = $status === 'expired';
-    $count = (int) $job['applications'];
+    $labels = ['active' => 'Activated', 'inactive' => 'Not Active', 'review' => 'Under Review', 'rejected' => 'Rejected', 'hidden' => 'Hidden', 'draft' => 'Draft'];
 
-    // optional numbers: the card hides them when your data does not have them
-    $views = $job['views'] ?? null;
-    $daysLeft = $job['days_left'] ?? null;
-    $isNew = ! empty($job['is_new']);
-
-    // "1,00,000 - 3,00,000"  ->  "₹1,00,000 – ₹3,00,000"
-    $salary = trim((string) $job['salary']) !== '' ? '₹'.str_replace(' - ', ' – ₹', $job['salary']) : null;
-
-    // first 3 skills, the rest become "+N"
-    $skills = array_values($job['skills']);
-    $shownSkills = array_slice($skills, 0, 3);
-    $moreSkills = max(0, count($skills) - 3);
-
-    $statusText = ['live' => 'Live', 'expired' => 'Expired', 'draft' => 'Draft'][$status] ?? ucfirst($status);
-
-    // closing soon = 7 days or less
-    $closingSoon = $isLive && $daysLeft !== null && $daysLeft <= 7;
-    $daysPercent = $daysLeft !== null ? max(6, min(100, round($daysLeft / 30 * 100))) : 0;
+    // "₹30000 - ₹50000 per month"
+    $salary = '₹'.$job['salary_min'].' - ₹'.$job['salary_max'].' per month';
+    // line under the title: experience | education | english | salary | type
+    $meta = array_filter([$job['experience'], $job['education'], $job['english'], $salary, $job['job_type']]);
 @endphp
-<article class="module emp-job is-{{ $status }}" style="--i: {{ $i ?? 0 }}">
-    <header class="emp-job-head">
-        <span class="emp-job-logo">
-            @if ($account['logo_url'])
-                <img src="{{ $account['logo_url'] }}" alt="">
-            @else
-                <img class="is-default" src="{{ asset('images/company-default-'.(((int) ($job['id'] ?? 0)) % 6 + 1).'.svg') }}" alt="">
-            @endif
-        </span>
-        <div class="emp-job-title">
-            <h2>
-                <a href="{{ $isDraft ? $editUrl : $viewUrl }}">{{ $job['title'] }}</a>
-                @if ($isNew)
-                    <span class="emp-new">New</span>
-                @endif
-            </h2>
-            <p class="emp-job-company">{{ $account['company_name'] }}</p>
+<article class="emp-listing is-{{ $status }}" style="--i: {{ $i ?? 0 }}">
+    <div class="el-top">
+        <div class="el-title">
+            <h2><a href="{{ $isDraft ? $editUrl : $viewUrl }}">{{ $job['title'] }}</a></h2>
+            <span class="el-badge {{ $status }}">{{ $labels[$status] ?? ucfirst($status) }}</span>
         </div>
-        <span class="emp-job-time">{{ $job['posted'] }}</span>
-    </header>
-
-    <ul class="emp-tags" aria-label="Job details">
-        <li class="emp-tag status {{ $status }}">{{ $statusText }}</li>
-        <li class="emp-tag type">{{ $job['job_type'] }}</li>
-        <li class="emp-tag exp">{{ $job['experience'] }}</li>
-    </ul>
-
-    <div class="emp-info">
-        <p class="emp-info-row">
-            <span class="emp-info-ic"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
-            <span>{{ $job['location'] !== '' ? $job['location'] : 'Location not added' }}</span>
-        </p>
-        <p class="emp-info-row">
-            <span class="emp-info-ic"><i class="bi bi-currency-rupee" aria-hidden="true"></i></span>
-            <span>{{ $salary ?? 'Salary not added' }}@if ($salary) <small>/ year</small>@endif</span>
-        </p>
-
-        @if (count($skills) > 0)
-            <ul class="emp-skills" aria-label="Skills">
-                @foreach ($shownSkills as $skill)
-                    <li>{{ $skill }}</li>
-                @endforeach
-                @if ($moreSkills > 0)
-                    <li class="more">+{{ $moreSkills }}</li>
-                @endif
-            </ul>
-        @endif
-
-        <div class="emp-metrics">
-            <div class="emp-metric">
-                <span>Openings</span>
-                <strong>{{ $job['vacancies'] }}</strong>
-            </div>
-            @if ($views !== null)
-                <div class="emp-metric">
-                    <span>Views</span>
-                    <strong>{{ number_format($views) }}</strong>
-                </div>
-            @endif
-            @if (! $isDraft)
-                <div class="emp-metric">
-                    <span>Applicants</span>
-                    @if ($count > 0)
-                        <strong class="emp-people">
-                            <span class="emp-avatars" aria-hidden="true">
-                                @for ($a = 0; $a < min(3, $count); $a++)
-                                    <i class="av{{ $a + 1 }}"><span class="bi bi-person-fill"></span></i>
-                                @endfor
-                            </span>
-                            {{ $count }}
-                        </strong>
-                    @else
-                        <strong class="emp-none">None yet</strong>
-                    @endif
-                </div>
-            @endif
-        </div>
-
-        @if ($isLive && $daysLeft !== null)
-            <div class="emp-closing {{ $closingSoon ? 'soon' : '' }}">
-                <span><i class="bi bi-hourglass-split" aria-hidden="true"></i> {{ $daysLeft === 0 ? 'Closes today' : 'Closes in '.$daysLeft.($daysLeft === 1 ? ' day' : ' days') }}</span>
-                <div class="emp-bar" role="img" aria-label="{{ $daysLeft }} days left"><i style="width: {{ $daysPercent }}%"></i></div>
-            </div>
-        @endif
+        <a class="el-edit" href="{{ $editUrl }}"><i class="bi bi-pencil-fill" aria-hidden="true"></i> Edit Job</a>
     </div>
 
-    <footer class="emp-job-foot">
+    <p class="el-company">{{ $job['company'] }} <i class="el-dot" aria-hidden="true"></i> {{ $job['location'] }} <i class="el-dot" aria-hidden="true"></i> {{ $job['phone'] }}</p>
+
+    <ul class="el-meta" aria-label="Job details">
+        @foreach ($meta as $m)
+            <li>{{ $m }}</li>
+        @endforeach
+    </ul>
+
+    @if ($isDraft)
+        <div class="el-draft">
+            <span><i class="bi bi-pencil-square" aria-hidden="true"></i> This job is saved as a draft. Finish it to start getting candidates.</span>
+            <a class="btn btn-outline-primary" href="{{ $editUrl }}">Continue editing <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+    @else
+        <div class="el-stats">
+            <a class="el-stat s-resp" href="{{ $responsesUrl }}">
+                <span class="el-stat-ic"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i></span>
+                <span class="el-stat-text"><strong>{{ number_format($job['responses']) }} Responses</strong><small>From Candidates</small></span>
+                <i class="bi bi-arrow-right el-arrow" aria-hidden="true"></i>
+            </a>
+            <a class="el-stat s-hot" href="{{ $leadsUrl }}">
+                <span class="el-stat-ic"><i class="bi bi-fire" aria-hidden="true"></i></span>
+                <span class="el-stat-text"><strong>{{ number_format($job['hot_leads']) }} Hot Leads</strong><small>Match your job post</small></span>
+                <i class="bi bi-arrow-right el-arrow" aria-hidden="true"></i>
+            </a>
+            <a class="el-stat s-db" href="{{ $candidatesUrl }}">
+                <span class="el-stat-ic"><i class="bi bi-lock-fill" aria-hidden="true"></i></span>
+                <span class="el-stat-text"><strong>{{ number_format($job['candidates']) }} Candidates @if ($job['candidates'] > 0)<i class="el-live" aria-label="New"></i>@endif</strong><small>Available in Database</small></span>
+                <i class="bi bi-arrow-right el-arrow" aria-hidden="true"></i>
+            </a>
+        </div>
+    @endif
+
+    <div class="el-foot">
+        <div class="el-posted">
+            <p>Posted on: {{ date('jS F y', strtotime($job['posted_at'])) }}</p>
+            <p>Posted by: {{ $job['posted_by'] }}</p>
+        </div>
         <div class="dropdown dropup">
-            <button class="emp-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions for {{ $job['title'] }}">
-                <i class="bi bi-three-dots" aria-hidden="true"></i>
+            <button class="el-more" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions for {{ $job['title'] }}">
+                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
             </button>
-            <ul class="dropdown-menu emp-actions-list">
+            <ul class="dropdown-menu dropdown-menu-end emp-actions-list">
                 @if ($isDraft)
                     <li><a class="dropdown-item" href="{{ $editUrl }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Continue editing</a></li>
                     <li><a class="dropdown-item" href="{{ $duplicateUrl }}"><i class="bi bi-files" aria-hidden="true"></i> Duplicate</a></li>
                 @else
                     <li><a class="dropdown-item" href="{{ $viewUrl }}"><i class="bi bi-eye" aria-hidden="true"></i> View details</a></li>
-                    @if ($isExpired)
-                        <li><a class="dropdown-item" href="{{ $repostUrl }}"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Repost job</a></li>
-                    @else
-                        <li><a class="dropdown-item" href="{{ $editUrl }}"><i class="bi bi-pencil" aria-hidden="true"></i> Edit job</a></li>
-                    @endif
+                    <li><a class="dropdown-item" href="{{ $editUrl }}"><i class="bi bi-pencil" aria-hidden="true"></i> Edit job</a></li>
                     <li><a class="dropdown-item" href="{{ $duplicateUrl }}"><i class="bi bi-files" aria-hidden="true"></i> Duplicate</a></li>
                     <li><button class="dropdown-item js-copy-link" type="button" data-url="{{ $viewUrl }}"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span>Copy job link</span></button></li>
-                    @if ($isLive)
+                    @if ($status !== 'hidden' && $status !== 'rejected')
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item danger" href="{{ $closeUrl }}"><i class="bi bi-x-circle" aria-hidden="true"></i> Close job</a></li>
+                        <li><a class="dropdown-item danger" href="{{ $hideUrl }}"><i class="bi bi-eye-slash" aria-hidden="true"></i> Hide job</a></li>
                     @endif
                 @endif
             </ul>
         </div>
-
-        @if ($isDraft)
-            <a class="btn emp-cta" href="{{ $editUrl }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Continue editing <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-        @elseif ($count > 0)
-            <a class="btn emp-cta" href="{{ $applicationsUrl }}"><i class="bi bi-people" aria-hidden="true"></i> View Applications <span class="emp-cta-count">{{ $count }}</span></a>
-        @else
-            <a class="btn emp-cta" href="{{ $viewUrl }}"><i class="bi bi-eye" aria-hidden="true"></i> View Details <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-        @endif
-    </footer>
+    </div>
 </article>

@@ -15,9 +15,10 @@
 
         {{-- Links --}}
         <nav class="side-links nav nav-pills flex-column">
-            <a class="side-link nav-link active" href="{{ route('profile.show') }}"><i class="bi bi-person-fill"></i><span>My Profile</span></a>
-            <a class="side-link nav-link" href="#"><i class="bi bi-clipboard-check"></i><span>Applied Jobs</span></a>
+            <a class="side-link nav-link {{ request()->routeIs('jobs.*') ? 'active' : '' }}" href="{{ route('jobs.index') }}"><i class="bi bi-briefcase-fill"></i><span>Job Listings</span></a>
+            <a class="side-link nav-link" href="#"><i class="bi bi-clipboard-check"></i><span>My Applications</span></a>
             <a class="side-link nav-link" href="#"><i class="bi bi-bookmark"></i><span>Saved Jobs</span></a>
+            <a class="side-link nav-link {{ request()->routeIs('profile.show') ? 'active' : '' }}" href="{{ route('profile.show') }}"><i class="bi bi-person-fill"></i><span>My Profile</span></a>
             <a class="side-link nav-link" href="#"><i class="bi bi-bell"></i><span>Notifications</span></a>
             <a class="side-link nav-link" href="#"><i class="bi bi-gear"></i><span>Settings</span></a>
             <a class="side-link nav-link logout" href="#"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>

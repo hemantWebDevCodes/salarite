@@ -4,7 +4,7 @@ window.$ = window.jQuery = $;
 
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
-/* Dashboard: menu on phone / tablet, status filter */
+/* Dashboard: menu on phone / tablet, sort + filter */
 $(function () {
     const $sidebar = $('#empSidebar');
     if (!$sidebar.length) return;
@@ -19,7 +19,8 @@ $(function () {
     $('#empBackdrop').on('click', () => menu(false));
     $(document).on('keydown', (e) => { if (e.key === 'Escape') menu(false); });
 
-    $('#empStatus').on('change', function () { this.form.submit(); });
+    // sort and job type apply as soon as they are changed
+    $(document).on('change', '.js-auto-submit', function () { this.form.submit(); });
 });
 
 /* Job cards: "Copy job link" in the three dots menu */
@@ -141,6 +142,9 @@ $(function () {
         if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
         this.value = digits.slice(0, 10);
     });
+    $('#pan_number, #tan_number').on('input', function () {
+        this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    });
 
     $page.on('input change', '.emp-screen .form-control', function () {
         if ($(this).hasClass('is-invalid') && this.checkValidity()) markField(this, true);
@@ -151,7 +155,7 @@ $(function () {
     /* =========================================================
        GST / PAN
     ========================================================= */
-    let verified = $('#gstResult').hasClass('show') ? $('#gst_number').val() : '';
+    let verified = $('#gstFields').hasClass('show') ? $('#gst_number').val() : '';
 
     function regType() { return $('[name=reg_type]:checked').val(); }
 
@@ -167,7 +171,7 @@ $(function () {
 
     function resetGst() {
         verified = '';
-        $('#gstResult').removeClass('show').find('[data-gst]').text('');
+        $('#gstFields').removeClass('show').find('input').val('');
         $('#verifyGst').removeClass('is-verified').prop('disabled', false).text('Verify');
         gstMessage('15 characters, as printed on your GST certificate.');
         paintPreview();
@@ -209,8 +213,11 @@ $(function () {
         $.ajax({ url: $button.data('url'), method: 'POST', data: { gst_number: value } })
             .done(function (res) {
                 verified = value;
-                $('#gstResult [data-gst]').each(function () { $(this).text(res[$(this).data('gst')] || '-'); });
-                $('#gstResult').addClass('show');
+                $('#gstFields').find('input[name]').each(function () {
+                    const key = this.name;
+                    $(this).val(res[key] || '');
+                });
+                $('#gstFields').addClass('show');
                 $button.addClass('is-verified').html('<i class="bi bi-check-lg"></i> Verified');
                 gstMessage('GST number verified.', 'ok');
                 showAlert($input.closest('form'));
@@ -320,14 +327,14 @@ $(function () {
 
     function paintPreview() {
         const gstOn = regType() === 'gst' && !!verified;
-        const gst = (key) => (gstOn ? $.trim($('[data-gst="' + key + '"]').text()).replace(/^-$/, '') : '');
+        const gst = (key) => (gstOn ? $.trim($('#' + key).val() || '') : '');
         const address = [gst('address_line1'), gst('address_line2')].filter(Boolean).join(', ');
-        const panOn = regType() === 'pan' && hasFile($('[data-panel=pan] .emp-upload'));
+        const panOn = regType() === 'pan' && !!$.trim($('#pan_number').val());
 
         $('#pvName').text(gst('trade_name') || $.trim($('#company_name').val()) || 'Your company name');
         $('#pvStatus').attr('class', 'emp-status' + (gstOn ? ' ok' : panOn ? ' info' : ''))
             .text(gstOn ? 'GST verified' : panOn ? 'PAN added' : 'Not verified yet');
-        setLine('#pvAddress', address, regType() === 'gst' ? 'Address comes from GST' : 'Address not added');
+        setLine('#pvAddress', address || [$('#locality').val(), $('#city').val(), $('#pincode').val()].filter(Boolean).join(', '), regType() === 'gst' ? 'Address comes from GST' : 'Address not added');
         setLine('#pvEmail', $.trim($('#email').val()), 'Official email');
         setLine('#pvPhone', $.trim($('#phone').val()), 'Mobile number');
     }
@@ -338,9 +345,10 @@ $(function () {
     function validate($form, step) {
         let ok = true;
 
-        $form.find('input.form-control[required]').each(function () {
-            const valid = this.checkValidity() && this.value.trim() !== '';
-            markField(this, valid, valid ? '' : (this.value.trim() === '' ? 'This field is required.' : messageFor(this)));
+        const $activeFields = step === 2 ? $form.find('.emp-panel.show') : $form;
+        $activeFields.find('input.form-control[required], select.form-select[required]').each(function () {
+            const valid = this.checkValidity() && String(this.value || '').trim() !== '';
+            markField(this, valid, valid ? '' : (String(this.value || '').trim() === '' ? 'This field is required.' : messageFor(this)));
             if (!valid) ok = false;
         });
 
@@ -352,8 +360,12 @@ $(function () {
                     gstMessage('Please verify your GST number first.', 'error');
                 }
             } else {
-                const $box = $form.find('[data-panel=pan] .emp-upload');
-                if (!hasFile($box)) { ok = false; uploadError($box, 'Please upload your PAN card.'); }
+                const pan = String($('#pan_number').val() || '').toUpperCase();
+                $('#pan_number').val(pan);
+                if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) {
+                    ok = false;
+                    markField($('#pan_number').get(0), false, 'Enter a valid PAN number (e.g. ABCDE1234F).');
+                }
             }
         }
 

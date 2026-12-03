@@ -36,6 +36,35 @@ $(function () {
     const $wiz = $('#wizard');
     if (!$wiz.length) return;
 
+    // UG and PG each have their own checkbox. Fields stay hidden (and are not saved) until it is ticked.
+    function applyEduToggle(box, smooth) {
+        const $f = $($(box).data('target'));
+        const on = $(box).is(':checked');
+        $f.find(':input').prop('disabled', !on);
+        $f.stop(true, true);
+        if (smooth && !calm) {
+            if (on) $f.removeClass('d-none').hide().slideDown(260);
+            else $f.slideUp(220, function () { $f.addClass('d-none'); });
+        } else {
+            $f.toggleClass('d-none', !on).css('display', '');
+        }
+    }
+    $(document).on('change', '.edu-toggle', function () { applyEduToggle(this, true); });
+    function initEduToggles() { $('.edu-toggle').each(function () { applyEduToggle(this, false); }); }
+    initEduToggles();
+
+    // WhatsApp: "same as phone" copies the phone number and hides the second field
+    function syncWhatsapp() {
+        const same = $('#whatsapp_same').is(':checked');
+        const $wa = $('#whatsapp');
+        $wa.toggleClass('d-none', same).prop('required', false);
+        if (same) $wa.val($('#phone').val()).removeClass('is-invalid');
+        $wa.closest('.whatsapp-field').find('.js-msg').remove();
+    }
+    $(document).on('change', '#whatsapp_same', syncWhatsapp);
+    $(document).on('input change', '#phone', function () { if ($('#whatsapp_same').is(':checked')) $('#whatsapp').val(this.value); });
+
+
     $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name=csrf-token]').attr('content') } });
 
     /* =========================================================
@@ -44,14 +73,16 @@ $(function () {
     let cur = 1;
     let busy = false;
     const HEADS = {
-        1: ["Let's start with you", 'Only 4 details are needed. Everything else can wait.'],
-        2: ['Your work', 'Helps us show jobs that fit you.'],
-        3: ['Your profile is ready', 'You can apply to jobs right now. Add more to get better matches.'],
+        1: ['Personal Details', 'Let recruiters know who you are.'],
+        2: ['Employment Details', 'Tell us about your current status and experience.'],
+        3: ['Education', 'Share your academic background.'],
+        4: ['Review and Complete', 'Review your profile and finish setup.'],
     };
-    const ETA = { 1: 'About 1 min', 2: '30 seconds left', 3: 'All done' };
+    const ETA = { 1: 'About 1 min', 2: 'About 2 min', 3: 'About 1 min', 4: 'Almost done' };
     const TIPS = {
         1: 'Upload your resume and we will fill most details for you.',
-        2: 'Accurate work details help us match you with the right jobs.',
+        2: 'Choose the work status that best describes your current situation.',
+        3: 'Add your high school details. UG and PG are optional.',
     };
 
     /* =========================================================
@@ -158,12 +189,13 @@ $(function () {
         $('#wizardCard').attr('data-step', n);
         refreshFilled();
         $('#eta').html('<i class="bi bi-clock"></i> ' + ETA[n]);
-        $('#wizardCard').toggleClass('d-none', n === 3);
+        $('#wizardCard').toggleClass('d-none', n === 4);
+        $('.hero-actions').toggleClass('d-none', n !== 4);
         if (TIPS[n]) $('#tipText').text(TIPS[n]);
         $('#backBtn').css('visibility', n === 1 ? 'hidden' : 'visible');
         $('#skipBtn').toggle(n === 2);
-        $('#nextBtn').html(n === 2
-            ? 'Save &amp; Continue <i class="bi bi-arrow-right"></i>'
+        $('#nextBtn').html(n === 3
+            ? 'Review Profile <i class="bi bi-arrow-right"></i>'
             : 'Continue <i class="bi bi-arrow-right"></i>');
         if (scroll) window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     }
@@ -263,7 +295,7 @@ $(function () {
                 const has = res.done.indexOf($(this).data('section')) !== -1;
                 const isNew = has && !$(this).hasClass('done');
                 $(this).toggleClass('done', has);
-                if (isNew && cur === 3) {
+                if (isNew && cur === 4) {
                     // celebrate after the popup has closed
                     const $card = $(this);
                     setTimeout(function () {
@@ -296,7 +328,7 @@ $(function () {
         const $body = $screen.find('.screen-body');
         if (!validateScope($body)) return;
         post($screen.data('save'), $screen.find(':input:not(:disabled)').serialize(), $body).done(function () {
-            if (cur !== 2 || calm) {
+            if (cur !== 3 || calm) {
                 go(cur + 1);
                 proceed(target);
                 return;
@@ -305,7 +337,7 @@ $(function () {
             $('#nextBtn').prop('disabled', true).addClass('is-saved').html('<i class="bi bi-check-lg"></i> Saved');
             finishTimer = setTimeout(function () {
                 resetNext();
-                go(3);
+                go(4);
                 confetti();
             }, 700);
         });
@@ -503,6 +535,9 @@ $(function () {
         const isIntern = status === 'intern';
 
         $('#workDetailsHeading').text(isIntern ? 'Internship Details' : (isFresher ? 'Fresher Job Preferences' : 'Employment Details'));
+        $('#employmentCommon').toggle(!isFresher);
+        $('#workPair').toggleClass('single', isFresher);
+        $('#prefHeading').text(isIntern ? 'Internship Preferences' : 'Job Preferences');
         $('#workDetailsSub').text(isIntern ? 'Tell us what kind of internship you are looking for.' : (isFresher ? 'Tell us about your preferred first job.' : 'Tell us about your current employment and job preferences.'));
         $('.work-employed-field').toggle(!isFresher);
         $('.experience-total').toggle(!isFresher);
@@ -511,12 +546,8 @@ $(function () {
         $('#s2 label[for=currently_employed]').text(isIntern ? 'Currently doing an internship?' : 'Currently employed?');
         $('#s2 label[for=annual_salary]').closest('.field').toggle(!isIntern);
         $('.intern-current-only, .intern-preferred-stipend, .intern-info-fields').toggle(isIntern);
-        $('.previous-work-toggle').toggle(isFresher || isIntern);
-        if (status === 'experienced') {
-            $('.previous-work-toggle').hide();
-            $('#has_previous_experience').prop('checked', true);
-        }
-        const showPrevious = status === 'experienced' || $('#has_previous_experience').is(':checked');
+        $('.previous-work-toggle').show();
+        const showPrevious = $('#has_previous_experience').is(':checked');
         $('.previous-employment-fields').toggle(showPrevious);
         $('#previousEmploymentHeading').text(isIntern ? 'Previous Internship Details' : 'Previous Employment Details');
         // Hidden groups are disabled so their required fields cannot block or be submitted.
@@ -796,7 +827,7 @@ $(function () {
 
     /* ---------- tag boxes (skills, languages, certificates) ---------- */
     function applyTags(d, ctx) {
-        ['key_skills', 'languages', 'certifications'].forEach(function (name) {
+        ['key_skills', 'functional_skills', 'languages', 'certifications'].forEach(function (name) {
             const $box = $('.tag-input').has('[name="' + name + '"]');
             if (!$box.length) return;
             // take away the tags an older resume added, then add the new ones
@@ -842,6 +873,7 @@ $(function () {
         }
 
         // personal card
+        n += put('#github', d.github);
         n += put('#linkedin', d.linkedin);
         n += put('#about', d.about);
         n += put('#dob', d.dob);
@@ -858,6 +890,11 @@ $(function () {
         n += put('#hs_passing_year', d.hs_passing_year);
         ['ug', 'pg'].forEach(function (k) {
             const e = d[k] || {};
+            // the level's checkbox must be ticked first, otherwise its fields are disabled
+            if (Object.keys(e).some(function (f) { return e[f]; })) {
+                $('#add_' + k).prop('checked', true);
+                applyEduToggle($('#add_' + k)[0], false);
+            }
             ['course', 'specialization', 'university', 'start_year', 'pass_year'].forEach(function (f) {
                 n += put('[name="' + k + '[' + f + ']"]', e[f]);
             });
@@ -940,7 +977,7 @@ $(function () {
         // Clear previous resume autofill before parsing the newly selected file.
         clearOldResume();
         clearOldJobs();
-        ['key_skills', 'languages', 'certifications'].forEach(function (name) {
+        ['key_skills', 'functional_skills', 'languages', 'certifications'].forEach(function (name) {
             const $box = $('.tag-input').has('[name="' + name + '"]');
             (auto['tags:' + name] || []).forEach(function (tag) { $box.trigger('tags:remove', [tag]); });
             auto['tags:' + name] = [];
@@ -1016,6 +1053,9 @@ $(function () {
             $box.trigger('tags:change');
         });
         $('input[type=checkbox], input[type=radio]').prop('checked', false).trigger('change');
+        $('#whatsapp_same').prop('checked', true);
+        syncWhatsapp();
+        initEduToggles();
         $('.chip-group .chip').removeClass('on');
         setChip('work_status', 'experienced');
         $('.boost-card').removeClass('review');
@@ -1030,6 +1070,7 @@ $(function () {
        Init
     ========================================================= */
     applyWork();
+    syncWhatsapp();
     renumber();
     syncChips();
     syncSuggestions();

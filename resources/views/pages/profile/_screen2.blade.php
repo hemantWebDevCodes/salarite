@@ -18,6 +18,7 @@
    </div></div>
   </div>
 
+  <div class="pair-row" id="workPair">
   <div class="module" id="employmentCommon">
    <div class="module-head"><span class="module-ic"><i class="bi bi-briefcase"></i></span><div><h2 id="workDetailsHeading">Employment Details</h2><p id="workDetailsSub">Tell us about your current employment and job preferences.</p></div></div>
    <div class="row g-3">
@@ -34,33 +35,47 @@
     <div class="col-md-6 field"><label class="form-label" for="current_employment_status">Current employment status</label><select class="form-select" id="current_employment_status" name="current_employment_status"><option value="">Please select</option>@foreach($empStatus as $s)<option value="{{ $s }}" @selected($v('current_employment_status')===$s)>{{ $s }}</option>@endforeach</select></div>
     <div class="col-md-6 field"><label class="form-label" for="current_job_type">Current job type</label><select class="form-select" id="current_job_type" name="current_job_type"><option value="">Please select</option>@foreach($jobTypes as $j)<option value="{{ $j }}" @selected($v('current_job_type')===$j)>{{ $j }}</option>@endforeach</select></div>
    </div>
-   <div class="row g-3 mt-1">
-    <div class="col-md-6 field"><label class="form-label" for="functional_area">Functional area</label><select class="form-select" id="functional_area" name="functional_area"><option value="">Please select</option>@foreach($functionalAreas as $f)<option value="{{ $f }}" @selected($v('functional_area')===$f)>{{ $f }}</option>@endforeach</select></div>
-    <div class="col-md-6 field"><label class="form-label" for="preferred_industry">Preferred industry</label><select class="form-select" id="preferred_industry" name="preferred_industry"><option value="">Please select</option>@foreach($industries as $ind)<option value="{{ $ind }}" @selected($v('preferred_industry')===$ind)>{{ $ind }}</option>@endforeach</select></div>
-    <div class="col-md-6 field"><label class="form-label" for="current_location">Current location</label><select class="form-select" id="current_location" name="current_location"><option value="">Please select</option>@foreach($locations as $l)<option value="{{ $l }}" @selected($v('current_location')===$l)>{{ $l }}</option>@endforeach</select></div>
-    <div class="col-md-6 field"><label class="form-label" for="current_sub_location">Current sub-location</label><input class="form-control" id="current_sub_location" name="current_sub_location" value="{{ $v('current_sub_location') }}" placeholder="Area / locality"></div>
-    <div class="col-md-6 field"><label class="form-label" for="preferred_location">Preferred location</label><select class="form-select" id="preferred_location" name="preferred_location"><option value="">Please select</option>@foreach($locations as $l)<option value="{{ $l }}" @selected($v('preferred_location')===$l)>{{ $l }}</option>@endforeach</select></div>
-    <div class="col-md-6 field preferred-salary-field"><label class="form-label" for="preferred_salary">Preferred annual salary (INR)</label><input class="form-control" type="number" min="0" id="preferred_salary" name="preferred_salary" value="{{ $v('preferred_salary') }}"></div>
-    <div class="col-md-6 field intern-preferred-stipend"><label class="form-label" for="preferred_stipend">Preferred stipend (INR)</label><input class="form-control" type="number" min="0" id="preferred_stipend" name="preferred_stipend" value="{{ $v('preferred_stipend') }}"></div>
-    <div class="col-md-6 field"><label class="form-label" for="notice_period">Notice period / Availability</label><select class="form-select" id="notice_period" name="notice_period"><option value="">Please select</option>@foreach($noticePeriods as $n)<option value="{{ $n }}" @selected($v('notice_period')===$n)>{{ $n }}</option>@endforeach</select></div>
-    <div class="col-md-6 field"><label class="form-label" for="desired_employment_status">Desired employment status</label><select class="form-select" id="desired_employment_status" name="desired_employment_status"><option value="">Please select</option>@foreach($empStatus as $s)<option value="{{ $s }}" @selected($v('desired_employment_status')===$s)>{{ $s }}</option>@endforeach</select></div>
-    <div class="col-md-6 field"><label class="form-label" for="desired_job_type">Desired job type</label><select class="form-select" id="desired_job_type" name="desired_job_type"><option value="">Please select</option>@foreach($jobTypes as $j)<option value="{{ $j }}" @selected($v('desired_job_type')===$j)>{{ $j }}</option>@endforeach</select></div>
+  </div>
+
+  <div class="module" id="workSkills">
+   <div class="module-head"><span class="module-ic"><i class="bi bi-stars"></i></span><div><h2>Skills</h2><p>Type a skill and press Enter or comma to add it.</p></div></div>
+   <div class="skills-stack">
+    <div class="field"><label class="form-label" for="key_skills_text">Key skills / tools</label><div class="tag-input"><input type="hidden" name="key_skills" value="{{ $v('key_skills') }}"><input type="text" class="tag-text" id="key_skills_text" placeholder="e.g. PHP, Laravel, React, MySQL"></div></div>
+    <div class="field"><label class="form-label" for="functional_skills_text">Additional skills</label><div class="tag-input"><input type="hidden" name="functional_skills" value="{{ $v('functional_skills') }}"><input type="text" class="tag-text" id="functional_skills_text" placeholder="e.g. API Development, Communication"></div></div>
+    <div class="field"><label class="form-label" for="languages_text">Languages</label><div class="tag-input"><input type="hidden" name="languages" value="{{ $v('languages') }}"><input type="text" class="tag-text" id="languages_text" placeholder="e.g. Hindi, English"></div></div>
+   </div>
+  </div>
+  </div>
+
+  <div class="module" id="jobPreferences">
+   <div class="module-head"><span class="module-ic"><i class="bi bi-bullseye"></i></span><div><h2 id="prefHeading">Job Preferences</h2><p>What kind of job are you looking for next?</p></div></div>
+   <div class="row g-3">
+    <div class="col-md-4 field"><label class="form-label" for="functional_area">Functional area</label><select class="form-select" id="functional_area" name="functional_area"><option value="">Please select</option>@foreach($functionalAreas as $f)<option value="{{ $f }}" @selected($v('functional_area')===$f)>{{ $f }}</option>@endforeach</select></div>
+    <div class="col-md-4 field"><label class="form-label" for="preferred_industry">Preferred industry</label><select class="form-select" id="preferred_industry" name="preferred_industry"><option value="">Please select</option>@foreach($industries as $ind)<option value="{{ $ind }}" @selected($v('preferred_industry')===$ind)>{{ $ind }}</option>@endforeach</select></div>
+    <div class="col-md-4 field"><label class="form-label" for="current_location">Current location</label><select class="form-select" id="current_location" name="current_location"><option value="">Please select</option>@foreach($locations as $l)<option value="{{ $l }}" @selected($v('current_location')===$l)>{{ $l }}</option>@endforeach</select></div>
+    <div class="col-md-4 field"><label class="form-label" for="current_sub_location">Current sub-location</label><input class="form-control" id="current_sub_location" name="current_sub_location" value="{{ $v('current_sub_location') }}" placeholder="Area / locality"></div>
+    <div class="col-md-4 field"><label class="form-label" for="preferred_location">Preferred location</label><select class="form-select" id="preferred_location" name="preferred_location"><option value="">Please select</option>@foreach($locations as $l)<option value="{{ $l }}" @selected($v('preferred_location')===$l)>{{ $l }}</option>@endforeach</select></div>
+    <div class="col-md-4 field preferred-salary-field"><label class="form-label" for="preferred_salary">Preferred annual salary (INR)</label><input class="form-control" type="number" min="0" id="preferred_salary" name="preferred_salary" value="{{ $v('preferred_salary') }}"></div>
+    <div class="col-md-4 field intern-preferred-stipend"><label class="form-label" for="preferred_stipend">Preferred stipend (INR)</label><input class="form-control" type="number" min="0" id="preferred_stipend" name="preferred_stipend" value="{{ $v('preferred_stipend') }}"></div>
+    <div class="col-md-4 field"><label class="form-label" for="notice_period">Notice period / Availability</label><select class="form-select" id="notice_period" name="notice_period"><option value="">Please select</option>@foreach($noticePeriods as $n)<option value="{{ $n }}" @selected($v('notice_period')===$n)>{{ $n }}</option>@endforeach</select></div>
+    <div class="col-md-4 field"><label class="form-label" for="desired_employment_status">Desired employment status</label><select class="form-select" id="desired_employment_status" name="desired_employment_status"><option value="">Please select</option>@foreach($empStatus as $s)<option value="{{ $s }}" @selected($v('desired_employment_status')===$s)>{{ $s }}</option>@endforeach</select></div>
+    <div class="col-md-4 field"><label class="form-label" for="desired_job_type">Desired job type</label><select class="form-select" id="desired_job_type" name="desired_job_type"><option value="">Please select</option>@foreach($jobTypes as $j)<option value="{{ $j }}" @selected($v('desired_job_type')===$j)>{{ $j }}</option>@endforeach</select></div>
    </div>
    <div class="row g-3 mt-1 intern-info-fields">
-    <div class="col-md-6 field"><label class="form-label" for="preferred_internship_role">Preferred internship role</label><input class="form-control" id="preferred_internship_role" name="preferred_internship_role" value="{{ $v('preferred_internship_role') }}"></div>
-    <div class="col-md-6 field"><label class="form-label" for="preferred_department">Preferred department</label><input class="form-control" id="preferred_department" name="preferred_department" value="{{ $v('preferred_department') }}"></div>
-    <div class="col-md-6 field"><label class="form-label" for="internship_duration">Internship duration</label><select class="form-select" id="internship_duration" name="internship_duration"><option value="">Please select</option>@foreach(['1 month','2 months','3 months','6 months','12 months','Flexible'] as $d)<option value="{{ $d }}" @selected($v('internship_duration')===$d)>{{ $d }}</option>@endforeach</select></div>
-    <div class="col-md-6 field"><label class="form-label" for="availability">Availability</label><select class="form-select" id="availability" name="availability"><option value="">Please select</option>@foreach(['Immediately','Within 15 days','Within 30 days','Flexible'] as $a)<option value="{{ $a }}" @selected($v('availability')===$a)>{{ $a }}</option>@endforeach</select></div>
+    <div class="col-md-4 field"><label class="form-label" for="preferred_internship_role">Preferred internship role</label><input class="form-control" id="preferred_internship_role" name="preferred_internship_role" value="{{ $v('preferred_internship_role') }}"></div>
+    <div class="col-md-4 field"><label class="form-label" for="preferred_department">Preferred department</label><input class="form-control" id="preferred_department" name="preferred_department" value="{{ $v('preferred_department') }}"></div>
+    <div class="col-md-4 field"><label class="form-label" for="internship_duration">Internship duration</label><select class="form-select" id="internship_duration" name="internship_duration"><option value="">Please select</option>@foreach(['1 month','2 months','3 months','6 months','12 months','Flexible'] as $d)<option value="{{ $d }}" @selected($v('internship_duration')===$d)>{{ $d }}</option>@endforeach</select></div>
+    <div class="col-md-4 field"><label class="form-label" for="availability">Availability</label><select class="form-select" id="availability" name="availability"><option value="">Please select</option>@foreach(['Immediately','Within 15 days','Within 30 days','Flexible'] as $a)<option value="{{ $a }}" @selected($v('availability')===$a)>{{ $a }}</option>@endforeach</select></div>
    </div>
   </div>
 
   <div class="module previous-work-toggle">
-   <div class="form-check"><input class="form-check-input" type="checkbox" id="has_previous_experience" name="has_previous_experience" value="1" @checked($v('has_previous_experience'))><label class="form-check-label fw-semibold" for="has_previous_experience">I have previous employment / internship experience</label></div>
+   <div class="form-check"><input class="form-check-input" type="checkbox" id="has_previous_experience" name="has_previous_experience" value="1" @checked($v('has_previous_experience'))><label class="form-check-label" for="has_previous_experience">I have previous employment / internship experience</label></div>
    <div class="form-text">Select this if you want to add earlier companies or internships.</div>
   </div>
   <div class="module previous-employment-fields" id="previousEmploymentFields">
    <div class="section-title-row"><div><h3 id="previousEmploymentHeading">Previous Employment Details</h3><p>Add your previous companies or internships. You can add more than one.</p></div><button type="button" class="btn btn-outline-primary" id="addEmployment"><i class="bi bi-plus-lg me-1"></i> Add More</button></div>
-   <div id="employmentList">@php $jobs = $profile['employment'] ?? [[]]; if (!$jobs) $jobs=[[]]; @endphp @foreach($jobs as $idx=>$job) @include('pages.profile._employment-entry',['i'=>$idx,'job'=>$job]) @endforeach</div>
+   <div id="employmentList">@php $jobs = $profile['employment'] ?? []; $jobs = array_values(array_filter($jobs, fn ($job) => collect($job)->contains(fn ($value) => filled($value)))); if (!$jobs) $jobs = [[]]; @endphp @foreach($jobs as $idx=>$job) @include('pages.profile._employment-entry',['i'=>$idx,'job'=>$job]) @endforeach</div>
    <template id="employmentTpl">@include('pages.profile._employment-entry',['i'=>'__INDEX__','job'=>[]])</template>
   </div>
  </div>

@@ -1,5 +1,4 @@
 <div class="edu-block">
-    <div class="entry-top"><span class="entry-number">{{ $title }}</span></div>
     <div class="row g-3">
         <div class="col-md-6 field">
             <label class="form-label" for="edu-{{ $key }}-course">Course</label>

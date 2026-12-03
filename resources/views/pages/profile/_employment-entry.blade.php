@@ -26,11 +26,11 @@
         </div>
         <div class="col-md-6 field">
             <label class="form-label" for="emp-{{ $i }}-start_date">Start date</label>
-            <input id="emp-{{ $i }}-start_date" class="form-control start-date" type="date" name="employment[{{ $i }}][start_date]" value="{{ $job['start_date'] ?? '' }}">
+            <input id="emp-{{ $i }}-start_date" class="form-control start-date" type="month" name="employment[{{ $i }}][start_date]" value="{{ $job['start_date'] ?? '' }}">
         </div>
         <div class="col-md-6 field">
             <label class="form-label" for="emp-{{ $i }}-end_date">End date</label>
-            <input id="emp-{{ $i }}-end_date" class="form-control end-date" type="date" name="employment[{{ $i }}][end_date]" value="{{ $job['end_date'] ?? '' }}">
+            <input id="emp-{{ $i }}-end_date" class="form-control end-date" type="month" name="employment[{{ $i }}][end_date]" value="{{ $job['end_date'] ?? '' }}">
             <div class="form-check mt-2">
                 <input class="form-check-input current-job" id="emp-{{ $i }}-current" type="checkbox" name="employment[{{ $i }}][is_current]" value="1" @checked(!empty($job['is_current']))>
                 <label class="form-check-label" for="emp-{{ $i }}-current">I currently work here</label>

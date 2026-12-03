@@ -1,13 +1,9 @@
 @php
     $cards = [
-        'skills'       => ['Add skills', '3x more job matches', 'bi-lightning-charge'],
-        'education'    => ['Add education', 'Highest qualification is enough', 'bi-mortarboard'],
-        'personal'     => ['Personal details', 'DOB, gender, address', 'bi-person-vcard'],
-        'workextra'    => ['More work details', 'Salary, industry, previous jobs', 'bi-briefcase'],
         'certificates' => ['Certificates', 'Optional', 'bi-patch-check'],
     ];
 @endphp
-<section class="screen" id="s3">
+<section class="screen" id="s4">
     <div class="screen-body">
         <div class="boost-head">
             <h2>Boost your profile</h2>

@@ -22,9 +22,10 @@
 @php
     // Hero text for each step (same list is in custom.js)
     $heads = [
-        1 => ["Let's start with you", 'Only 4 details are needed. Everything else can wait.', 'About 1 min', 25],
-        2 => ['Your work', 'Helps us show jobs that fit you.', '30 seconds left', 60],
-        3 => ['Your profile is ready', 'You can apply to jobs right now. Add more to get better matches.', 'All done', 100],
+        1 => ['Personal Details', 'Let recruiters know who you are.', 'About 1 min', 25],
+        2 => ['Employment Details', 'Tell us about your current status and experience.', 'About 2 min', 50],
+        3 => ['Education', 'Share your academic background.', 'About 1 min', 75],
+        4 => ['Review and Complete', 'Review your profile and finish setup.', 'Almost done', 100],
     ];
     [$title, $sub, $eta, $barWidth] = $heads[$start];
 @endphp
@@ -59,7 +60,7 @@
         {{-- Timeline --}}
         <nav class="mini-steps" id="miniSteps" aria-label="Profile steps">
 
-            @foreach ([1 => 'Personal Details', 2 => 'Employment Details', 3 => 'Review & Complete'] as $n => $label)
+            @foreach ([1 => 'Personal Details', 2 => 'Employment Details', 3 => 'Education', 4 => 'Review and Complete'] as $n => $label)
 
                 <button
                     type="button"
@@ -107,9 +108,10 @@
 
 </section>
 
-    <div class="wizard-card {{ $start === 3 ? 'd-none' : '' }}" id="wizardCard" data-step="{{ $start }}">
+    <div class="wizard-card {{ $start === 4 ? 'd-none' : '' }}" id="wizardCard" data-step="{{ $start }}">
         @include('pages.profile._screen1')
         @include('pages.profile._screen2')
+        @include('pages.profile._education-step')
 
         <div class="form-actions module">
             <button type="button" class="btn btn-prev" id="backBtn"><i class="bi bi-arrow-left"></i> Back</button>

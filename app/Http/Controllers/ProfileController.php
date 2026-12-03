@@ -38,6 +38,7 @@ class ProfileController extends Controller
                 'phone' => 'required|digits:10',
                 'email' => 'required|email|max:255',
                 'whatsapp' => 'nullable|digits:10',
+                'whatsapp_same' => 'nullable|boolean',
                 'dob' => 'nullable|date|before:today',
                 'gender' => 'nullable|in:Male,Female,Other',
                 'marital_status' => 'nullable|in:Single,Married,Divorced,Widowed',
@@ -47,13 +48,22 @@ class ProfileController extends Controller
                 'pincode' => 'nullable|digits:6',
                 'state' => 'nullable|string|max:100',
                 'city' => 'nullable|string|max:100',
+                'address_current_location' => 'nullable|string|max:150',
                 'linkedin' => 'nullable|url|max:255',
-                'referral_code' => 'nullable|string|max:50',
+                'github' => 'nullable|url|max:255',
             ]);
+            // "same as phone number" ticked: WhatsApp = phone
+            if (!empty($data['whatsapp_same'])) {
+                $data['whatsapp'] = $data['phone'];
+            }
+            $data['whatsapp_same'] = !empty($data['whatsapp_same']) ? '1' : '0';
             $this->store->save('basic', $data);
         } else {
             $data = $request->validate([
                 'work_status' => 'required|in:fresher,experienced,intern',
+                'key_skills' => 'nullable|string|max:1000',
+                'functional_skills' => 'nullable|string|max:1000',
+                'languages' => 'nullable|string|max:500',
                 'currently_employed' => 'nullable|in:0,1',
                 'experience_years' => 'nullable|integer|min:0|max:60',
                 'experience_months' => 'nullable|integer|min:0|max:11',
@@ -84,8 +94,8 @@ class ProfileController extends Controller
                 'employment.*.industry' => 'nullable|string|max:150',
                 'employment.*.role' => 'nullable|string|max:150',
                 'employment.*.location' => 'nullable|string|max:150',
-                'employment.*.start_date' => 'nullable|date',
-                'employment.*.end_date' => 'nullable|date',
+                'employment.*.start_date' => ['nullable', 'regex:/^\\d{4}-(0[1-9]|1[0-2])$/'],
+                'employment.*.end_date' => ['nullable', 'regex:/^\\d{4}-(0[1-9]|1[0-2])$/'],
                 'employment.*.is_current' => 'nullable|boolean',
             ]);
             $data['currently_employed'] = $data['currently_employed'] ?? '0';
@@ -100,7 +110,11 @@ class ProfileController extends Controller
                 $data['job_role'] = null;
                 $data['annual_salary'] = null;
             }
+            // skills sit on this screen, but they are stored as their own section (own score weight)
+            $skills = array_intersect_key($data, array_flip(['key_skills', 'functional_skills', 'languages']));
+            $data = array_diff_key($data, $skills);
             $this->store->save('work', $data);
+            $this->store->save('skills', $skills);
         }
 
         return $this->ok();
@@ -113,12 +127,6 @@ class ProfileController extends Controller
         abort_if($rules === null, 404);
 
         $data = $request->validate($rules);
-
-        if ($section === 'workextra') {
-            $data['employment'] = array_values(array_filter($data['employment'] ?? [], function ($e) {
-                return !empty($e['company']);
-            }));
-        }
 
         $this->store->save($section, $data);
 
@@ -140,41 +148,15 @@ class ProfileController extends Controller
                 return [
                     'hs_board'        => $txt,
                     'hs_medium'       => $txt,
-                    'hs_passing_year' => 'nullable|string|max:7',
+                    'hs_passing_year' => ['nullable', 'regex:/^\\d{4}-(0[1-9]|1[0-2])$/'],
                     'ug'              => 'nullable|array',
                     'ug.*'            => $txt,
+                    'ug.start_year'   => ['nullable', 'regex:/^\\d{4}-(0[1-9]|1[0-2])$/'],
+                    'ug.pass_year'    => ['nullable', 'regex:/^\\d{4}-(0[1-9]|1[0-2])$/'],
                     'pg'              => 'nullable|array',
                     'pg.*'            => $txt,
-                ];
-            case 'personal':
-                return [
-                    'dob'            => 'nullable|date|before:today',
-                    'gender'         => 'nullable|in:Male,Female,Other',
-                    'marital_status' => 'nullable|in:Single,Married,Divorced,Widowed',
-                    'whatsapp'       => 'nullable|digits:10',
-                    'linkedin'       => 'nullable|url|max:255',
-                    'about'          => 'nullable|string|max:1000',
-                    'address_line1'  => $txt,
-                    'address_line2'  => $txt,
-                    'pincode'        => 'nullable|digits:6',
-                    'state'          => 'nullable|string|max:100',
-                ];
-            case 'workextra':
-                return [
-                    'industry'                => $txt,
-                    'functional_area'         => $txt,
-                    'annual_salary'           => 'nullable|numeric|min:0',
-                    'preferred_salary'        => 'nullable|numeric|min:0',
-                    'job_type'                => $txt,
-                    'employment_type'         => $txt,
-                    'employment'              => 'nullable|array',
-                    'employment.*.company'    => $txt,
-                    'employment.*.role'       => $txt,
-                    'employment.*.industry'   => $txt,
-                    'employment.*.location'   => $txt,
-                    'employment.*.start_date' => 'nullable|date',
-                    'employment.*.end_date'   => 'nullable|date|after_or_equal:employment.*.start_date',
-                    'employment.*.is_current' => 'nullable|boolean',
+                    'pg.start_year'   => ['nullable', 'regex:/^\\d{4}-(0[1-9]|1[0-2])$/'],
+                    'pg.pass_year'    => ['nullable', 'regex:/^\\d{4}-(0[1-9]|1[0-2])$/'],
                 ];
             case 'certificates':
                 return ['certifications' => 'nullable|string|max:2000'];
