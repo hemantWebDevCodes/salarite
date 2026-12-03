@@ -409,7 +409,7 @@ textarea.form-control {
 .topbar-inner {
     max-width: none;
     margin: 0 auto;
-    padding: 0 40px;
+    padding: 0 16px;
     height: 100%;
     display: flex;
     align-items: center;

@@ -93,6 +93,68 @@ class DashboardController extends Controller
         ]);
     }
 
+
+    /**
+     * Job detail page ("View Details" button on every job card).
+     * Sirf wahi fields dikhte hain jo job me hain: khali field ka section view me chhup jata hai.
+     */
+    public function show(int $id)
+    {
+        $job = collect($this->jobs())->firstWhere('id', $id);
+        abort_if($job === null, 404);
+
+        // local/demo me detail ke fields (industry, vacancies, description) sample se bharte hain.
+        // Apne database se aayein to ye step hata dein.
+        if ($this->sample()) {
+            $job = array_merge($this->sampleDetail(), array_filter($job, fn ($v) => $v !== null && $v !== []));
+        }
+
+        return view('pages.employer.job-detail', [
+            'account'  => $this->account(),
+            'job'      => $job,
+            'isSample' => $this->sample(),
+        ]);
+    }
+
+    /** SAMPLE ONLY: extra detail fields. Database me: industry, vacancies, description (sections). */
+    private function sampleDetail(): array
+    {
+        return [
+            'industry'    => 'NBFC',
+            'vacancies'   => 2,
+            'description' => [
+                ['title' => 'Role Purpose', 'text' => 'To manage end-to-end loan operations for the Builder Funding portfolio - from post-sanction documentation through disbursement, security creation, escrow monitoring and post-disbursement compliance - ensuring accuracy, timeliness and adherence to policy and regulatory requirements.'],
+                ['title' => 'Key Responsibilities', 'items' => [
+                    'Manage the complete post-sanction operations cycle for builder/construction finance loans: documentation, agreement execution, security creation (mortgage, charge registration, escrow), and disbursement.',
+                    'Ensure disbursement is released strictly as per sanction terms, milestone-linked conditions, and RERA/escrow compliance requirements.',
+                    'Coordinate with Legal/Technical teams for title due diligence, valuation reports, RERA registration checks, and charge/mortgage creation (CERSAI, ROC filings, etc.).',
+                    'Monitor escrow accounts and project cash flows on an ongoing basis to track fund utilisation and milestone achievement.',
+                    'Liaise with internal Credit, Sales, Legal, Finance and external stakeholders (developers, lawyers, valuers, RTOs/sub-registrars) for smooth transaction closure.',
+                    'Maintain accurate loan data in the LOS/LMS, ensure complete and audit-ready documentation for every file.',
+                    'Track and ensure timely renewal/review of insurance, RERA registration validity, and other recurring compliance requirements for live accounts.',
+                    'Support internal, statutory and RBI audits/inspections by ensuring files and MIS are complete, accurate and readily retrievable.',
+                    'Prepare and review periodic MIS on disbursements, pending documentation, and operational TATs for management reporting.',
+                    'Identify and implement process improvements to reduce TAT and operational risk across the booking and disbursement cycle.',
+                ]],
+                ['title' => 'Desired Candidate Profile', 'items' => [
+                    'Hands-on experience in loan operations for construction finance/LRD/developer funding or large-ticket secured lending at an NBFC, HFC or Bank.',
+                    'Strong working knowledge of mortgage/charge creation, CERSAI registration, escrow mechanisms, and RERA-related documentation.',
+                    'Experience coordinating cross-functionally with Credit, Legal, Technical/Valuation and Sales teams.',
+                    'Comfortable working with LOS/LMS systems and generating operational MIS.',
+                    'Prior exposure to RBI/statutory audits from an operations standpoint will be an advantage.',
+                ]],
+                ['title' => 'Key Skills & Competencies', 'items' => [
+                    'Strong attention to detail and process discipline; low tolerance for documentation errors.',
+                    'Sound understanding of loan documentation, security creation and regulatory/compliance requirements for secured lending.',
+                    'Good coordination and stakeholder management skills across internal teams and external parties (lawyers, valuers, developers).',
+                    'Proficiency with LOS/LMS platforms, MS Excel and MIS reporting.',
+                    'Ability to manage multiple live transactions simultaneously under time pressure.',
+                ]],
+                ['title' => 'Qualification', 'text' => 'Graduate in any discipline; MBA/PGDM or professional certification in banking operations/finance preferred.'],
+            ],
+        ];
+    }
+
     private function matches(array $job, string $q, string $type): bool
     {
         if ($type !== '' && $job['job_type'] !== $type) {
@@ -129,9 +191,9 @@ class DashboardController extends Controller
     {
         return [
             'active'       => count(array_filter($jobs, fn ($j) => $j['status'] === 'active')),
-            'drafts'       => count(array_filter($jobs, fn ($j) => $j['status'] === 'draft')),
+            'candidates'   => array_sum(array_column($jobs, 'candidates')),
             'applications' => array_sum(array_column($jobs, 'responses')),
-            'interviews'   => array_sum(array_column($jobs, 'interviews')),
+            'relevant'     => array_sum(array_column($jobs, 'hot_leads')),
         ];
     }
 
@@ -200,6 +262,7 @@ class DashboardController extends Controller
                 'salary_min' => $r[7], 'salary_max' => $r[8], 'job_type' => $r[9],
                 'responses' => $r[10], 'hot_leads' => $r[11], 'candidates' => $r[12], 'interviews' => $r[13],
                 'skills' => $r[14], 'posted_by' => 'You',
+                'industry' => null, 'vacancies' => null, 'description' => [],
             ];
         }, $rows, array_keys($rows));
     }

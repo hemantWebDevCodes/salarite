@@ -17,12 +17,12 @@
         return route('employer.dashboard', array_filter($now, fn ($v) => $v !== null && $v !== ''));
     };
 
-    // stat cards: label, number, icon, colour class
+    // Employer overview cards: active jobs, candidate pool, applications and relevant applications.
     $cards = [
-        ['Active Jobs', $stats['active'], 'bi-briefcase-fill', 'c-purple'],
-        ['Drafts', $stats['drafts'], 'bi-file-earmark-text-fill', 'c-blue'],
-        ['Total Applications', $stats['applications'], 'bi-people-fill', 'c-green'],
-        ['Interviews', $stats['interviews'], 'bi-calendar-event-fill', 'c-orange'],
+        ['Active Jobs', $stats['active'], 'bi-briefcase-fill', 'kpi-active', 'Currently published openings', 'Active'],
+        ['Total Candidates', $stats['candidates'], 'bi-people-fill', 'kpi-candidates', 'Candidates in your database', 'Candidate pool'],
+        ['Total Applications', $stats['applications'], 'bi-inbox-fill', 'kpi-applications', 'Applications received on your jobs', 'Applications'],
+        ['Relevant Applications', $stats['relevant'], 'bi-stars', 'kpi-relevant', 'Potential matches for your jobs', 'Relevant matches'],
     ];
 
     // numbered pages: 1 ... 4 5 6 ... 12
@@ -50,15 +50,20 @@
         </section>
 
         {{-- Four number cards --}}
-        <section class="emp-kpis" aria-label="Summary">
+        <section class="emp-kpis emp-kpis-modern" aria-label="Employer overview">
             @foreach ($cards as $c)
-                <div class="emp-kpi {{ $c[3] }}">
-                    <span class="emp-kpi-ic"><i class="bi {{ $c[2] }}" aria-hidden="true"></i></span>
-                    <div>
-                        <span class="emp-kpi-label">{{ $c[0] }}</span>
-                        <strong>{{ str_pad((string) $c[1], 2, '0', STR_PAD_LEFT) }}</strong>
+                <article class="emp-kpi-modern {{ $c[3] }}">
+                    <div class="emp-kpi-modern-top">
+                        <span class="emp-kpi-modern-label">{{ $c[0] }}</span>
+                        <span class="emp-kpi-modern-icon"><i class="bi {{ $c[2] }}" aria-hidden="true"></i></span>
                     </div>
-                </div>
+                    <strong class="emp-kpi-modern-value">{{ number_format((int) $c[1]) }}</strong>
+                    <div class="emp-kpi-modern-bottom">
+                        <span>{{ $c[4] }}</span>
+                        <small>{{ $c[5] }}</small>
+                    </div>
+                    <span class="emp-kpi-modern-accent" aria-hidden="true"></span>
+                </article>
             @endforeach
         </section>
 
