@@ -1,12 +1,12 @@
 @php
     // Apne links yahan daaliye: [naam, icon, link]
     $menu = [
-        ['Job Posting', 'bi-briefcase', route('employer.dashboard')],
-        ['HR Strategy & Setup', 'bi-diagram-3', '#'],
-        ['Virtual HR', 'bi-headset', '#'],
-        ['Billing & Payments', 'bi-credit-card', '#'],
-        ['My Subscription', 'bi-stars', '#'],
-        ['Users', 'bi-people', '#'],
+        ['Job Posting', 'bi-briefcase', route('employer.dashboard'), 'employer.dashboard', 'employer.jobs.*'],
+        ['HR Strategy & Setup', 'bi-diagram-3', route('employer.hr-strategy'), 'employer.hr-strategy'],
+        ['Virtual HR', 'bi-headset', route('employer.virtual-hr'), 'employer.virtual-hr'],
+        ['Billing & Payments', 'bi-credit-card', route('employer.billing'), 'employer.billing*'],
+        ['My Subscription', 'bi-stars', route('employer.subscription'), 'employer.subscription', 'employer.plans'],
+        ['Users', 'bi-people', route('employer.users'), 'employer.users*'],
         ['HRMS', 'bi-grid', '#'],
     ];
 @endphp
@@ -26,14 +26,15 @@
 
         <nav class="side-links nav nav-pills flex-column" aria-label="My account">
             @foreach ($menu as $i => $item)
-                <a class="side-link nav-link {{ $i === 0 ? 'active' : '' }}" href="{{ $item[2] }}"><i class="bi {{ $item[1] }}" aria-hidden="true"></i><span>{{ $item[0] }}</span></a>
+                <a class="side-link nav-link {{ request()->routeIs(...array_slice($item, 3)) ? 'active' : '' }}" href="{{ $item[2] }}"><i class="bi {{ $item[1] }}" aria-hidden="true"></i><span>{{ $item[0] }}</span></a>
             @endforeach
         </nav>
 
-        <div class="side-promo emp-help">
-            <span class="emp-help-ic"><i class="bi bi-telephone" aria-hidden="true"></i></span>
-            <p>Contact us</p>
-            <a href="tel:{{ str_replace(' ', '', $account['support_phone']) }}">{{ $account['support_phone'] }}</a>
-        </div>
+        <section class="emp-sidebar-help" aria-label="Contact support">
+            <span class="emp-sidebar-help-icon" aria-hidden="true"><i class="bi bi-headset"></i></span>
+            <h3>Need Help?</h3>
+            <p>Our support team is here to help you.</p>
+            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $account['support_phone']) }}">Contact Support <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </section>
     </div>
 </aside>

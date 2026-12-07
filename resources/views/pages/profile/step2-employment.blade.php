@@ -58,20 +58,6 @@
                         </select>
                     </div>
                     <div class="col-lg-6">
-                        <label class="form-label" for="current_location">Current location <span class="text-danger">*</span></label>
-                        <select class="form-select" id="current_location" name="current_location" required>
-                            <option value="">Please select</option>
-                            @foreach ($locations as $l)<option value="{{ $l }}" @selected(old('current_location') === $l)>{{ $l }}</option>@endforeach
-                        </select>
-                    </div>
-                    <div class="col-lg-6">
-                        <label class="form-label" for="current_sub_location">Current sub-location</label>
-                        <select class="form-select" id="current_sub_location" name="current_sub_location">
-                            <option value="">Please select</option>
-                            @foreach ($locations as $l)<option value="{{ $l }}" @selected(old('current_sub_location') === $l)>{{ $l }}</option>@endforeach
-                        </select>
-                    </div>
-                    <div class="col-lg-6">
                         <label class="form-label" for="annual_salary">Annual salary (INR)</label>
                         <input class="form-control" type="number" min="0" id="annual_salary" name="annual_salary" value="{{ old('annual_salary') }}" placeholder="e.g. 600000">
                     </div>

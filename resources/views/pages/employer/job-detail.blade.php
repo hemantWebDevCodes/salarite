@@ -5,8 +5,6 @@
 @php
     // Apne page ke link yahan daaliye
     $editUrl = '#';
-    $responsesUrl = '#';
-    $leadsUrl = '#';
 
     $salary = '₹'.$job['salary_min'].' - ₹'.$job['salary_max'].' per month';
     $posted = \Illuminate\Support\Carbon::parse($job['posted_at'])->diffForHumans();
@@ -40,18 +38,8 @@
             </div>
 
             @unless ($isDraft)
-                <div class="jc-tiles">
-                    <a class="jc-tile t-app" href="{{ $responsesUrl }}">
-                        <span class="jc-tile-ic"><i class="bi bi-file-earmark-person-fill" aria-hidden="true"></i></span>
-                        <span class="jc-tile-text"><strong>{{ number_format($job['responses']) }}</strong><b>Applications</b><small>From Candidates</small></span>
-                        <i class="bi bi-arrow-up-right jc-tile-go" aria-hidden="true"></i>
-                    </a>
-                    <a class="jc-tile t-rel" href="{{ $leadsUrl }}">
-                        <span class="jc-tile-ic"><i class="bi bi-fire" aria-hidden="true"></i></span>
-                        <span class="jc-tile-text"><strong>{{ number_format($job['hot_leads']) }}</strong><b>Relevant</b><small>Match your job post</small></span>
-                        <i class="bi bi-arrow-up-right jc-tile-go" aria-hidden="true"></i>
-                    </a>
-                </div>
+                {{-- Same four cards as the job list: Applications | Relevant | Valid till | Shortlisted --}}
+                @include('pages.employer._job-stats', ['job' => $job])
             @endunless
         </section>
 

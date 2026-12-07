@@ -17,12 +17,12 @@
         return route('employer.dashboard', array_filter($now, fn ($v) => $v !== null && $v !== ''));
     };
 
-    // Employer overview cards: active jobs, candidate pool, applications and relevant applications.
+    // Four summary cards (same as the reference image)
     $cards = [
-        ['Active Jobs', $stats['active'], 'bi-briefcase-fill', 'kpi-active', 'Currently published openings', 'Active'],
-        ['Total Candidates', $stats['candidates'], 'bi-people-fill', 'kpi-candidates', 'Candidates in your database', 'Candidate pool'],
-        ['Total Applications', $stats['applications'], 'bi-inbox-fill', 'kpi-applications', 'Applications received on your jobs', 'Applications'],
-        ['Relevant Applications', $stats['relevant'], 'bi-stars', 'kpi-relevant', 'Potential matches for your jobs', 'Relevant matches'],
+        ['Active Jobs', $stats['active'], 'bi-briefcase-fill', 'c-purple'],
+        ['Drafts', $stats['drafts'], 'bi-file-earmark-text-fill', 'c-blue'],
+        ['Total Applications', $stats['applications'], 'bi-people-fill', 'c-green'],
+        ['Shortlist', $stats['shortlisted'], 'bi-star-fill', 'c-orange'],
     ];
 
     // numbered pages: 1 ... 4 5 6 ... 12
@@ -50,20 +50,15 @@
         </section>
 
         {{-- Four number cards --}}
-        <section class="emp-kpis emp-kpis-modern" aria-label="Employer overview">
+        <section class="emp-kpis" aria-label="Summary">
             @foreach ($cards as $c)
-                <article class="emp-kpi-modern {{ $c[3] }}">
-                    <div class="emp-kpi-modern-top">
-                        <span class="emp-kpi-modern-label">{{ $c[0] }}</span>
-                        <span class="emp-kpi-modern-icon"><i class="bi {{ $c[2] }}" aria-hidden="true"></i></span>
+                <div class="emp-kpi {{ $c[3] }}">
+                    <span class="emp-kpi-ic"><i class="bi {{ $c[2] }}" aria-hidden="true"></i></span>
+                    <div>
+                        <span class="emp-kpi-label">{{ $c[0] }}</span>
+                        <strong>{{ str_pad((string) $c[1], 2, '0', STR_PAD_LEFT) }}</strong>
                     </div>
-                    <strong class="emp-kpi-modern-value">{{ number_format((int) $c[1]) }}</strong>
-                    <div class="emp-kpi-modern-bottom">
-                        <span>{{ $c[4] }}</span>
-                        <small>{{ $c[5] }}</small>
-                    </div>
-                    <span class="emp-kpi-modern-accent" aria-hidden="true"></span>
-                </article>
+                </div>
             @endforeach
         </section>
 
@@ -107,8 +102,17 @@
             </form>
         </section>
 
+        {{-- View switch: 1 per row / 2 per row --}}
+        <div class="emp-viewbar">
+            <span class="emp-viewbar-text"><b>{{ $found }}</b> {{ $found === 1 ? 'job' : 'jobs' }}</span>
+            <div class="emp-view-toggle" role="group" aria-label="Card layout">
+                <button type="button" class="emp-view-btn" data-cols="1" aria-pressed="false" title="One card per row"><i class="bi bi-view-stacked" aria-hidden="true"></i><span>List</span></button>
+                <button type="button" class="emp-view-btn" data-cols="2" aria-pressed="true" title="Two cards per row"><i class="bi bi-grid-fill" aria-hidden="true"></i><span>Grid</span></button>
+            </div>
+        </div>
+
         {{-- Jobs --}}
-        <div class="emp-list" id="empList" aria-live="polite">
+        <div class="emp-list is-grid" id="empList" aria-live="polite">
             @foreach ($jobs as $job)
                 @include('pages.employer._job-card', ['job' => $job, 'i' => $loop->index])
             @endforeach

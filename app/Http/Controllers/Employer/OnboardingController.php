@@ -138,11 +138,17 @@ class OnboardingController extends Controller
                     'pan_number'  => ['required', 'regex:/^[A-Z]{5}[0-9]{4}[A-Z]$/'],
                     'tan_number'  => ['nullable', 'regex:/^[A-Z]{4}[0-9]{5}[A-Z]$/'],
                     'udyog_aadhar'=> 'nullable|string|max:30',
+                    'pan_document' => (empty($data['pan_document_path']) ? 'required|' : 'nullable|').'file|mimes:pdf,jpg,jpeg,png|max:2048',
                 ], [
                     'pan_number.regex' => 'Enter a valid 10 character PAN number.',
                     'tan_number.regex' => 'Enter a valid TAN number.',
                 ]);
                 $data = array_merge($data, $panFields);
+                if ($request->hasFile('pan_document')) {
+                    if (!empty($data['pan_document_path'])) Storage::disk('public')->delete($data['pan_document_path']);
+                    $data['pan_document_path'] = $request->file('pan_document')->store('employer/pan-documents', 'public');
+                    $data['pan_document_name'] = $request->file('pan_document')->getClientOriginalName();
+                }
             }
             $data['reg_type'] = $type;
         }

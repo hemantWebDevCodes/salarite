@@ -3,7 +3,7 @@
     $type = $data['reg_type'] ?? 'gst';
     $verified = !empty($gst['gst_number']);
 @endphp
-<form class="module emp-screen {{ !$submitted && $start === 2 ? 'show' : '' }}" data-step="2" action="{{ route('employer.save', 2) }}" method="post" novalidate>
+<form class="module emp-screen {{ !$submitted && $start === 2 ? 'show' : '' }}" data-step="2" action="{{ route('employer.save', 2) }}" method="post" enctype="multipart/form-data" novalidate>
     <div class="module-head">
         <span class="module-ic"><i class="bi bi-patch-check" aria-hidden="true"></i></span>
         <div><h2>Business Registration</h2><p>Select your registration type and add the required details.</p></div>
@@ -51,6 +51,23 @@
                 <div class="field"><label class="form-label" for="pan_number">PAN <span class="text-danger">*</span></label><input class="form-control" id="pan_number" name="pan_number" value="{{ $data['pan_number'] ?? '' }}" maxlength="10" placeholder="ABCDE1234F" autocomplete="off" required></div>
                 <div class="field"><label class="form-label" for="tan_number">TAN <span class="text-muted fw-normal">(Optional)</span></label><input class="form-control" id="tan_number" name="tan_number" value="{{ $data['tan_number'] ?? '' }}" maxlength="10" placeholder="Enter TAN number"></div>
                 <div class="field"><label class="form-label" for="udyog_aadhar">Udyog Aadhar <span class="text-muted fw-normal">(Optional)</span></label><input class="form-control" id="udyog_aadhar" name="udyog_aadhar" value="{{ $data['udyog_aadhar'] ?? '' }}" maxlength="30" placeholder="Enter Udyog Aadhar"></div>
+                <div class="emp-pan-upload-field">
+                    <span class="form-label d-block">Upload PAN card <span class="text-danger">*</span></span>
+                    <div class="emp-upload emp-upload-pan {{ !empty($data['pan_document_path']) ? 'has-file' : '' }}" data-types="pdf,jpg,jpeg,png" data-saved="{{ $data['pan_document_name'] ?? '' }}">
+                        <label class="emp-drop">
+                            <input type="file" class="visually-hidden" name="pan_document" accept=".pdf,.jpg,.jpeg,.png">
+                            <span class="emp-drop-ic"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i></span>
+                            <span class="emp-drop-text"><strong>Drop your PAN card here, or <u>choose a file</u></strong>
+                            <small>PDF, JPG or PNG, max 2 MB</small></span>
+                        </label>
+                        <div class="emp-file">
+                            <span class="emp-thumb"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
+                            <span class="emp-file-text"><strong class="emp-file-name">{{ $data['pan_document_name'] ?? '' }}</strong><small class="emp-file-size">Uploaded</small></span>
+                            <button type="button" class="btn btn-sm btn-light text-danger emp-file-remove"><i class="bi bi-trash"></i> Remove</button>
+                        </div>
+                        <p class="emp-msg" aria-live="polite"></p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

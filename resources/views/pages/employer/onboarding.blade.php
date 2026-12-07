@@ -14,7 +14,7 @@
 @endphp
 
 @section('content')
-<div class="emp-page" id="employer" data-start="{{ $start }}" data-done="{{ implode(',', $done) }}">
+<div id="employer" data-start="{{ $start }}" data-done="{{ implode(',', $done) }}">
 
     <section class="emp-banner">
         <span class="emp-banner-ic"><i class="bi bi-buildings" aria-hidden="true"></i></span>

@@ -366,6 +366,11 @@ $(function () {
                     ok = false;
                     markField($('#pan_number').get(0), false, 'Enter a valid PAN number (e.g. ABCDE1234F).');
                 }
+                const $panBox = $form.find('.emp-upload-pan');
+                if ($panBox.length && !hasFile($panBox)) {
+                    ok = false;
+                    uploadError($panBox, 'Please upload your PAN card.');
+                }
             }
         }
 
@@ -461,4 +466,26 @@ $(function () {
     paintSteps();
     refreshFilled();
     paintPreview();
+});
+
+// Job cards: 1 per row (List) or 2 per row (Grid); choice is remembered
+$(function () {
+    const $list = $('#empList');
+    if (!$list.length) return;
+    const KEY = 'emp-job-cols';
+    const apply = (cols) => {
+        $list.toggleClass('is-grid', cols === '2');
+        $('.emp-view-btn').each(function () {
+            const on = String($(this).data('cols')) === cols;
+            $(this).toggleClass('active', on).attr('aria-pressed', on);
+        });
+    };
+    let saved = '2';
+    try { saved = localStorage.getItem(KEY) || '2'; } catch (e) {}
+    apply(saved);
+    $(document).on('click', '.emp-view-btn', function () {
+        const cols = String($(this).data('cols'));
+        apply(cols);
+        try { localStorage.setItem(KEY, cols); } catch (e) {}
+    });
 });

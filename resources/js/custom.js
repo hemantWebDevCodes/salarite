@@ -546,6 +546,8 @@ $(function () {
         $('#s2 label[for=currently_employed]').text(isIntern ? 'Currently doing an internship?' : 'Currently employed?');
         $('#s2 label[for=annual_salary]').closest('.field').toggle(!isIntern);
         $('.intern-current-only, .intern-preferred-stipend, .intern-info-fields').toggle(isIntern);
+        $('.intern-work-status').toggle(isIntern);
+        $('#intern_work_status').prop('disabled', !isIntern).prop('required', isIntern);
         $('.previous-work-toggle').show();
         const showPrevious = $('#has_previous_experience').is(':checked');
         $('.previous-employment-fields').toggle(showPrevious);

@@ -61,6 +61,7 @@ class ProfileController extends Controller
         } else {
             $data = $request->validate([
                 'work_status' => 'required|in:fresher,experienced,intern',
+                'intern_work_status' => 'nullable|in:fresher,experienced',
                 'key_skills' => 'nullable|string|max:1000',
                 'functional_skills' => 'nullable|string|max:1000',
                 'languages' => 'nullable|string|max:500',
@@ -74,8 +75,6 @@ class ProfileController extends Controller
                 'annual_stipend' => 'nullable|numeric|min:0',
                 'functional_area' => 'nullable|string|max:150',
                 'preferred_industry' => 'nullable|string|max:150',
-                'current_location' => 'nullable|string|max:150',
-                'current_sub_location' => 'nullable|string|max:150',
                 'preferred_location' => 'nullable|string|max:150',
                 'preferred_salary' => 'nullable|numeric|min:0',
                 'preferred_stipend' => 'nullable|numeric|min:0',

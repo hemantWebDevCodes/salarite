@@ -25,6 +25,14 @@
     <div class="col-md-6 field work-employed-field"><label class="form-label" for="currently_employed">Currently employed?</label><select class="form-select" id="currently_employed" name="currently_employed"><option value="1" @selected($employed === '1')>Yes</option><option value="0" @selected($employed === '0')>No</option></select></div>
     <div class="col-md-3 field experience-total"><label class="form-label" for="experience_years">Total experience (years)</label><select class="form-select" id="experience_years" name="experience_years">@for($y=0;$y<=40;$y++)<option value="{{ $y }}" @selected((int)$v('experience_years',0)===$y)>{{ $y }} {{ $y===1?'year':'years' }}</option>@endfor</select></div>
     <div class="col-md-3 field experience-total"><label class="form-label" for="experience_months">Total experience (months)</label><select class="form-select" id="experience_months" name="experience_months">@for($m=0;$m<12;$m++)<option value="{{ $m }}" @selected((int)$v('experience_months',0)===$m)>{{ $m }} {{ $m===1?'month':'months' }}</option>@endfor</select></div>
+    <div class="col-md-6 field intern-work-status" style="{{ $ws === 'intern' ? '' : 'display:none' }}">
+     <label class="form-label" for="intern_work_status">Work status <span class="text-danger">*</span></label>
+     <select class="form-select" id="intern_work_status" name="intern_work_status" {{ $ws === 'intern' ? 'required' : 'disabled' }}>
+      <option value="">Select work status</option>
+      <option value="fresher" @selected($v('intern_work_status') === 'fresher')>Fresher</option>
+      <option value="experienced" @selected($v('intern_work_status') === 'experienced')>Experienced</option>
+     </select>
+    </div>
    </div>
    <div class="row g-3 mt-1 current-employed-fields">
     <div class="col-md-6 field"><label class="form-label" for="company">Company</label><input class="form-control" id="company" name="company" value="{{ $v('company') }}" placeholder="Current company"></div>
@@ -52,8 +60,6 @@
    <div class="row g-3">
     <div class="col-md-4 field"><label class="form-label" for="functional_area">Functional area</label><select class="form-select" id="functional_area" name="functional_area"><option value="">Please select</option>@foreach($functionalAreas as $f)<option value="{{ $f }}" @selected($v('functional_area')===$f)>{{ $f }}</option>@endforeach</select></div>
     <div class="col-md-4 field"><label class="form-label" for="preferred_industry">Preferred industry</label><select class="form-select" id="preferred_industry" name="preferred_industry"><option value="">Please select</option>@foreach($industries as $ind)<option value="{{ $ind }}" @selected($v('preferred_industry')===$ind)>{{ $ind }}</option>@endforeach</select></div>
-    <div class="col-md-4 field"><label class="form-label" for="current_location">Current location</label><select class="form-select" id="current_location" name="current_location"><option value="">Please select</option>@foreach($locations as $l)<option value="{{ $l }}" @selected($v('current_location')===$l)>{{ $l }}</option>@endforeach</select></div>
-    <div class="col-md-4 field"><label class="form-label" for="current_sub_location">Current sub-location</label><input class="form-control" id="current_sub_location" name="current_sub_location" value="{{ $v('current_sub_location') }}" placeholder="Area / locality"></div>
     <div class="col-md-4 field"><label class="form-label" for="preferred_location">Preferred location</label><select class="form-select" id="preferred_location" name="preferred_location"><option value="">Please select</option>@foreach($locations as $l)<option value="{{ $l }}" @selected($v('preferred_location')===$l)>{{ $l }}</option>@endforeach</select></div>
     <div class="col-md-4 field preferred-salary-field"><label class="form-label" for="preferred_salary">Preferred annual salary (INR)</label><input class="form-control" type="number" min="0" id="preferred_salary" name="preferred_salary" value="{{ $v('preferred_salary') }}"></div>
     <div class="col-md-4 field intern-preferred-stipend"><label class="form-label" for="preferred_stipend">Preferred stipend (INR)</label><input class="form-control" type="number" min="0" id="preferred_stipend" name="preferred_stipend" value="{{ $v('preferred_stipend') }}"></div>
