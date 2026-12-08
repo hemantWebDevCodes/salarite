@@ -489,3 +489,6 @@ $(function () {
         try { localStorage.setItem(KEY, cols); } catch (e) {}
     });
 });
+
+/* Create Job form (only runs on that page) */
+import './employer-job-form';

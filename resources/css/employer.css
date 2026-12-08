@@ -3,6 +3,7 @@
    so a colour changed there changes here too. Only employer-specific styles are below. */
 @import "./app.css";
 @import "./employer-plans.css";
+@import './employer-job-form.css';
 
 /* ---------- top bar ---------- */
 .emp .topbar-inner, .emp-footer { max-width: none; }
@@ -308,7 +309,7 @@ body:has(.emp-modal.show) .modal-backdrop.show { opacity: .28; }
 .emp-empty.module { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; text-align: center; }
 .emp-empty h2 { margin: 14px 0 4px; font-size: 1.1rem; font-weight: 800; }
 .emp-empty p { margin-bottom: 16px; font-size: .84rem; color: var(--muted); }
-.emp-pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; font-size: .82rem; font-weight: 700; color: var(--muted); }
+.emp-pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; font-size: .82rem; font-weight: 600; color: var(--muted); }
 .emp-pager > :first-child { justify-self: start; }
 .emp-pager > :last-child { justify-self: end; }
 
@@ -2253,14 +2254,14 @@ a.emp-page:hover {
 .emp-dash .emp-listing.jc { padding: 16px 18px 12px; gap: 22px; border: 1px solid #e9e6f4; border-radius: 14px; box-shadow: 0 1px 3px rgba(35,28,80,.05); transform: none; }
 .emp-dash .emp-listing.jc:hover { border-color: #dcd7f0; box-shadow: 0 2px 8px rgba(35,28,80,.07); transform: none; }
 .emp-dash .jc-logo { width: 44px; height: 44px; border-radius: 12px; font-size: 1.1rem; font-weight: 700; background: #5b49b5; box-shadow: none; }
-.emp-dash .jc-title h2 { font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+.emp-dash .jc-title h2 { font-size: 1.1rem; font-weight: 600; letter-spacing: 0; }
 .emp-dash .jc-badge { font-size: .68rem; font-weight: 600; }
-.emp-dash .jc-sub { font-size: .76rem; font-weight: 500; color: #6b6880; }
+.emp-dash .jc-sub { font-size: .76rem; font-weight: 400; color: #6b6880; }
 .emp-dash .jc-edit { min-height: 34px; padding: 0 .9rem; font-size: .76rem; font-weight: 600; border-radius: 22px; box-shadow: none; transform: none; }
 .emp-dash .jc-edit:hover { transform: none; }
 .emp-dash .jc-salary { background: #f3f2f4; border: 1px solid #eeebf9; }
 .emp-dash .jc-rs { background: #fff; color: #5b49b5; box-shadow: none; font-weight: 600; }
-.emp-dash .jc-amount strong { font-size: .9rem; font-weight: 700; }
+.emp-dash .jc-amount strong { font-size: 0.97rem; font-weight: 500; letter-spacing: 0.1ch; }
 .emp-dash .jc-tags li { font-weight: 500; background: #fff; }
 .emp-dash .jc-tile { min-height: 64px; padding: 10px 14px; border-radius: 12px; box-shadow: none; transform: none; }
 .emp-dash .jc-tile:hover { transform: none; box-shadow: none; filter: brightness(.98); }
@@ -2516,7 +2517,7 @@ a.emp-page:hover {
 .emp-dash .jc-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .emp-dash .jc-ci { width: 30px; height: 30px; font-size: .95rem; border-radius: 10px; display: grid; }
 .emp-dash .jc-k {
-    flex: 1; min-width: 0; font-size: .8rem; font-weight: 700; line-height: 1.25;
+    flex: 1; min-width: 0; font-size: 0.98rem; font-weight: 600; line-height: 1.25;
     letter-spacing: 0; text-transform: none; color: var(--ink);
 }
 .emp-dash .jc-arr {
@@ -2525,7 +2526,7 @@ a.emp-page:hover {
     transition: transform .18s;
 }
 .emp-dash a.jc-cell:hover .jc-arr { transform: translate(2px, -2px); }
-.emp-dash .jc-n { margin-top: 2px; font-size: 1.65rem; font-weight: 800; line-height: 1.05; }
+.emp-dash .jc-n { margin-top: 2px; font-size: 1.65rem; font-weight: 600; line-height: 1.04; }
 .emp-dash .jc-d { margin-top: 2px; font-size: 1rem; padding-left: 3px; font-weight: 700; line-height: 1.70; white-space: normal; }
 .emp-dash .jc-cap {
     display: flex; align-items: center; gap: 6px; min-width: 0;

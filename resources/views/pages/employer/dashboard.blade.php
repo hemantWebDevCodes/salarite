@@ -4,7 +4,7 @@
 
 @php
     // Apne page ke link yahan daaliye
-    $postJobUrl = '#';
+    $postJobUrl = route('employer.jobs.create');
 
     $filtering = $q !== '' || $type !== '' || $tab !== 'all';
 
@@ -48,6 +48,10 @@
             @endif
             <a class="btn btn-primary emp-post" href="{{ $postJobUrl }}"><i class="bi bi-plus-lg"></i> Create Job</a>
         </section>
+
+        @if (session('status'))
+            <div class="tb-flash" role="status"><i class="bi bi-check-circle-fill"></i> {{ session('status') }}</div>
+        @endif
 
         {{-- Four number cards --}}
         <section class="emp-kpis" aria-label="Summary">

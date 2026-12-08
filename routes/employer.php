@@ -10,6 +10,7 @@
 
 use App\Http\Controllers\Employer\BillingController;
 use App\Http\Controllers\Employer\DashboardController;
+use App\Http\Controllers\Employer\JobFormController;
 use App\Http\Controllers\Employer\UsersController;
 use App\Http\Controllers\Employer\OnboardingController;
 use App\Http\Controllers\Employer\PlansController;
@@ -24,6 +25,8 @@ Route::post('/all-plans/checkout', [PlansController::class, 'checkout'])->name('
 
 Route::prefix('employer')->name('employer.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/jobs/create', [JobFormController::class, 'create'])->name('jobs.create');
+    Route::post('/jobs', [JobFormController::class, 'store'])->name('jobs.store');
     Route::get('/jobs/{id}', [DashboardController::class, 'show'])->whereNumber('id')->name('jobs.show');
     Route::get('/jobs/{id}/applications', [DashboardController::class, 'applications'])->whereNumber('id')->name('jobs.applications');
     Route::post('/jobs/{id}/applications/{candidateId}/status', [DashboardController::class, 'updateApplicationStatus'])->whereNumber('id')->whereNumber('candidateId')->name('applications.status');
