@@ -183,3 +183,64 @@
 @media (prefers-reduced-motion: reduce) {
     .jf-page *, .jf-page *::before, .jf-page *::after { transition: none !important; }
 }
+
+/* =========================================================
+   Job location picker, "add any location", document upload
+========================================================= */
+
+/* ---------- job location: select + type any location ---------- */
+.jf-loc { position: relative; }
+.jf-field .jf-loc input[type="text"] { padding-left: 40px; padding-right: 42px; }
+.jf-loc-ic { position: absolute; left: 14px; top: 21px; translate: 0 -50%; color: var(--primary); font-size: 1rem; pointer-events: none; }
+.jf-loc-toggle { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; color: #7a74a0; background: transparent; border: 0; border-radius: 9px; cursor: pointer; transition: background-color .16s, color .16s; }
+.jf-loc-toggle:hover { color: var(--primary-dark); background: var(--lav); }
+.jf-loc-toggle .bi { transition: transform .2s; }
+.jf-loc.is-open .jf-loc-toggle .bi { transform: rotate(180deg); }
+.jf-loc-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); max-height: 240px; margin: 0; padding: 6px; overflow-y: auto; list-style: none; background: #fff; border: 1px solid #ddd8ec; border-radius: 14px; box-shadow: 0 16px 34px -12px rgba(35, 28, 80, .3); overscroll-behavior: contain; }
+.jf-loc-list[hidden] { display: none; }
+.jf-loc-list li { display: flex; align-items: center; gap: 8px; padding: 9px 12px; color: #39334f; border-radius: 9px; font-size: .84rem; cursor: pointer; transition: background-color .12s; }
+.jf-loc-list li:hover, .jf-loc-list li.is-active { background: var(--lav); color: var(--primary-dark); }
+.jf-loc-list li.is-picked { font-weight: 600; color: var(--primary-dark); }
+.jf-loc-list li.is-picked::after { content: "\F26E"; margin-left: auto; font-family: "bootstrap-icons"; font-weight: 400; }
+.jf-loc-list li.is-custom { color: var(--primary-dark); font-weight: 600; border-bottom: 1px dashed #e4dff5; border-radius: 9px 9px 0 0; }
+.jf-loc-list li.is-empty { color: #938ea5; cursor: default; }
+.jf-loc-list li.is-empty:hover { background: transparent; }
+.jf-field.has-error .jf-loc-ic { color: #d6455d; }
+
+/* ---------- candidate location: add any other ---------- */
+.jf-addloc { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.jf-addloc > .bi { flex: none; color: var(--primary); font-size: 1.1rem; }
+.jf-field .jf-addloc input[type="text"] { flex: 1; min-width: 0; }
+.jf-addloc .sp-btn { flex: none; min-height: 42px; border-radius: 12px; }
+.jf-chip.is-new span { animation: jf-pop .35s var(--sp-ease); }
+@keyframes jf-pop { from { transform: scale(.6); opacity: 0; } }
+
+/* ---------- document upload (fills the description) ---------- */
+.jf-upload { margin-bottom: 14px; }
+.jf-drop { display: flex; align-items: center; gap: 14px; margin: 0; padding: 14px 16px; background: var(--soft); border: 1.5px dashed #cfc7ec; border-radius: 14px; cursor: pointer; transition: border-color .18s, background-color .18s, transform .18s, box-shadow .18s; }
+.jf-drop:hover, .jf-drop:focus-visible, .jf-upload.is-over .jf-drop { border-color: var(--primary); background: #f3f0fc; outline: 0; box-shadow: var(--ring); }
+.jf-drop:hover { transform: translateY(-1px); }
+.jf-drop-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: #fff; background: var(--grad-primary); border-radius: 13px; font-size: 1.25rem; box-shadow: 0 8px 14px -6px rgba(85, 73, 148, .55); }
+.jf-drop-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.jf-drop-text b { color: #25213e; font-size: .88rem; font-weight: 600; }
+.jf-drop-text small { color: #78748e; font-size: .74rem; line-height: 1.4; }
+.jf-drop-btn { flex: none; padding: 9px 16px; color: #fff; background: var(--grad-primary); border-radius: 90px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.jf-upload.is-busy .jf-drop { opacity: .7; pointer-events: none; }
+.jf-upload.is-busy .jf-drop-ic i { animation: jf-spin 1s linear infinite; }
+@keyframes jf-spin { to { transform: rotate(360deg); } }
+.jf-doc { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-top: 10px; padding: 6px 6px 6px 12px; color: #17633e; background: #edf8f1; border: 1px solid #d5eddf; border-radius: var(--r-pill); font-size: .78rem; font-weight: 600; }
+.jf-doc[hidden] { display: none; }
+.jf-doc span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jf-doc button { flex: none; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; color: #17633e; background: transparent; border: 0; border-radius: 50%; font-size: .7rem; cursor: pointer; }
+.jf-doc button:hover { color: #fff; background: #2e9b68; }
+.jf-upload .jf-err { margin-top: 8px; }
+
+@media (max-width: 639.98px) {
+    .jf-drop { flex-wrap: wrap; }
+    .jf-drop-text { flex-basis: calc(100% - 60px); }
+    .jf-drop-btn { width: 100%; text-align: center; }
+    .jf-addloc .sp-btn { padding: 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .jf-chip.is-new span, .jf-upload.is-busy .jf-drop-ic i { animation: none; }
+}

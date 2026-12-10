@@ -1,0 +1,144 @@
+/* =========================================================
+   FX: one shared look + hover effect for EVERY button and EVERY card icon (candidate + employer).
+   Small, quick, modern. No long animations. Switched off for people who prefer reduced motion.
+
+   To change the colour of all buttons: edit --fx-grad below.
+   To give a new button / icon the effect: add its class to the lists marked  [BUTTONS]  /  [ICONS].
+   ":root:root:root" only raises the strength of these rules so older flat-colour rules cannot win.
+========================================================= */
+:root {
+    --fx-grad: linear-gradient(120deg, #7c6cf0 0%, #5a49b8 48%, #40358a 100%);
+    --fx-grad-dark: linear-gradient(120deg, #5b4fa6 0%, #40358a 55%, #2b2468 100%);
+    --fx-shine: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .42) 50%, transparent 62%);
+    --fx-glow: 0 12px 26px -10px rgba(85, 73, 148, .8), 0 3px 8px -2px rgba(85, 73, 148, .35);
+    --fx-spring: cubic-bezier(.34, 1.56, .64, 1);
+    --grad-primary: var(--fx-grad);
+    --grad-dark: var(--fx-grad-dark);
+}
+
+/* ---------------------------------------------------------
+   1. FILLED BUTTONS: gradient, light sweeps across on hover, lifts with a soft glow
+   [BUTTONS]
+--------------------------------------------------------- */
+:root:root:root :is(.btn-primary, .sp-btn-primary, .emp-app-filter-btn, .tb-btn.is-pay, .emp-dash .emp-view-btn.active, .emp-tabs a.active, .btn-finish) {
+    color: #fff;
+    border-color: transparent;
+    background-color: #554994;
+    background-image: var(--fx-shine), var(--fx-grad);
+    background-repeat: no-repeat;
+    background-size: 250% 100%, 100% 100%;
+    background-position: 100% 0, 0 0;
+    /* paint the gradient under the border too, so the rounded ends are never cut / ringed */
+    background-origin: border-box;
+    background-clip: border-box;
+    box-shadow: 0 6px 14px -6px rgba(85, 73, 148, .6);
+    transition: background-position 0s, transform .25s var(--fx-spring), box-shadow .25s ease;
+}
+:root:root:root :is(.sp-btn-dark) {
+    color: #fff;
+    border-color: transparent;
+    background-color: #2b2468;
+    background-image: var(--fx-shine), var(--fx-grad-dark);
+    background-repeat: no-repeat;
+    background-size: 250% 100%, 100% 100%;
+    background-position: 100% 0, 0 0;
+    transition: background-position 0s, transform .25s var(--fx-spring), box-shadow .25s ease;
+}
+:root:root:root :is(.btn-primary, .sp-btn-primary, .sp-btn-dark, .emp-app-filter-btn, .tb-btn.is-pay, .emp-dash .emp-view-btn.active, .emp-tabs a.active, .btn-finish):is(:hover, :focus-visible) {
+    color: #fff;
+    background-position: 0% 0, 0 0;                      /* the shine travels left to right once */
+    transform: translateY(-2px);
+    box-shadow: var(--fx-glow);
+    transition: background-position .8s ease, transform .25s var(--fx-spring), box-shadow .25s ease;
+}
+:root:root:root :is(.btn-primary, .sp-btn-primary, .sp-btn-dark, .emp-app-filter-btn, .tb-btn.is-pay, .btn-finish):active {
+    transform: translateY(0) scale(.97);
+    box-shadow: 0 3px 8px -4px rgba(85, 73, 148, .6);
+    transition-duration: 0s, .08s, .08s;
+}
+:root:root:root :is(.btn-primary, .sp-btn-primary, .sp-btn-dark):is(:disabled, .disabled, [aria-disabled="true"]) {
+    opacity: .6; transform: none; box-shadow: none; background-position: 100% 0, 0 0; pointer-events: none;
+}
+:root:root:root .btn-primary::before { content: none; }  /* the old shine, replaced by the one above */
+
+/* ---------------------------------------------------------
+   2. OUTLINE / SOFT / GHOST BUTTONS: lift, coloured border and a soft glow
+   [BUTTONS]
+--------------------------------------------------------- */
+:root:root:root :is(.btn-outline-primary, .btn-prev, .sp-btn-soft, .sp-btn-ghost, .sp-btn-white, .tb-btn.is-view, .emp-icon-btn, .emp-complete.btn):is(:hover, :focus-visible) {
+    transform: translateY(-2px);
+    border-color: #7968c4;
+    box-shadow: 0 10px 20px -12px rgba(85, 73, 148, .6);
+}
+:root:root:root :is(.btn-outline-primary, .btn-prev, .sp-btn-soft, .sp-btn-ghost, .sp-btn-white, .tb-btn.is-view, .emp-icon-btn):active { transform: scale(.97); }
+:root:root:root :is(.btn-outline-primary):is(:hover, :focus-visible) {   /* outline buttons fill with the gradient */
+    color: #fff;
+    background-image: var(--fx-grad);
+}
+
+/* icon inside any button: small pop on hover */
+:root:root:root :is(.btn, .sp-btn, .tb-btn, .emp-app-filter-btn) > .bi { transition: transform .3s var(--fx-spring); }
+:root:root:root :is(.btn, .sp-btn, .tb-btn, .emp-app-filter-btn):hover > .bi:not(.bi-arrow-right):not(.bi-arrow-left):not(.bi-arrow-up-right) { transform: scale(1.2) rotate(-8deg); }
+:root:root:root :is(.btn, .sp-btn):hover > .bi-arrow-right { transform: translateX(4px); }
+:root:root:root :is(.btn, .sp-btn):hover > .bi-arrow-left { transform: translateX(-4px); }
+
+/* ---------------------------------------------------------
+   3. CARD ICONS: on card hover the icon fills with its own colour, the symbol turns white,
+      it pops with a soft ring, and the symbol gives one quick wiggle.
+   [ICONS]  ("accent" icons: coloured symbol on a light circle / square)
+--------------------------------------------------------- */
+:root:root:root :is(.emp-kpi-ic, .emp-kpi-modern-icon, .jc-ci, .jc-tile-ic, .el-stat-ic, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .emp-choice-ic, .emp-stat-ic, .emp-help-ic, .module-ic, .bc-ic, .sp-svc-icon.is-violet, .sp-svc-icon.is-blue, .ct-card-title > i),
+:root:root:root :is(.sp-svc-icon:not(.is-violet):not(.is-blue), .ct-item-ic, .emp-banner-ic, .sp-modal-icon, .jf-drop-ic) {
+    transition: transform .35s var(--fx-spring), background-color .25s ease, color .25s ease, box-shadow .3s ease;
+}
+
+/* which cards trigger it (hover or keyboard focus) */
+:root:root:root :is(.emp-kpi, .emp-kpi-modern, .jc-cell, .jc-tile, .el-stat, .jf-card, .sp-feature, .sp-note, .emp-choice, .sp-svc, .ct-card, .emp-stat):is(:hover, :focus-within) :is(.emp-kpi-ic, .emp-kpi-modern-icon, .jc-ci, .jc-tile-ic, .el-stat-ic, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .emp-choice-ic, .emp-stat-ic, .sp-svc-icon.is-violet, .sp-svc-icon.is-blue, .ct-card-title > i) {
+    background-color: currentColor;
+    background-image: none;
+    transform: scale(1.05) rotate(-2deg);
+    /* box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 16%, transparent), 0 10px 18px -8px color-mix(in srgb, currentColor 65%, transparent); */
+}
+:root:root:root :is(.emp-kpi, .emp-kpi-modern, .jc-cell, .jc-tile, .el-stat, .jf-card, .sp-feature, .sp-note, .emp-choice, .sp-svc, .ct-card, .emp-stat):is(:hover, :focus-within) :is(.emp-kpi-ic, .emp-kpi-modern-icon, .jc-ci, .jc-tile-ic, .el-stat-ic, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .emp-choice-ic, .emp-stat-ic, .sp-svc-icon.is-violet, .sp-svc-icon.is-blue, .ct-card-title > i) > .bi,
+:root:root:root :is(.emp-kpi, .emp-kpi-modern, .jc-cell, .jc-tile, .el-stat, .jf-card, .sp-feature, .sp-note, .emp-choice, .sp-svc, .ct-card, .emp-stat):is(:hover, :focus-within) :is(.emp-kpi-ic, .emp-kpi-modern-icon, .jc-ci, .jc-tile-ic, .el-stat-ic, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .emp-choice-ic, .emp-stat-ic, .sp-svc-icon.is-violet, .sp-svc-icon.is-blue, .ct-card-title > i) > i {
+    color: #fff;
+    animation: fx-wiggle .5s ease;
+}
+
+/* icons that are already a white symbol on a gradient: same pop and ring, no colour swap */
+:root:root:root :is(.sp-svc, .ct-item, .jf-drop, .emp-banner, .sp-modal-heading):is(:hover, :focus-within) :is(.sp-svc-icon:not(.is-violet):not(.is-blue), .ct-item-ic, .emp-banner-ic, .sp-modal-icon, .jf-drop-ic) {
+    transform: scale(1.05) rotate(-2deg);
+    /* box-shadow: 0 0 0 5px rgba(124, 108, 240, .18), 0 12px 20px -8px rgba(85, 73, 148, .7); */
+}
+:root:root:root :is(.sp-svc, .ct-item, .jf-drop, .emp-banner, .sp-modal-heading):is(:hover, :focus-within) :is(.sp-svc-icon, .ct-item-ic, .emp-banner-ic, .sp-modal-icon, .jf-drop-ic) > .bi {
+    animation: fx-wiggle .5s ease;
+}
+
+@keyframes fx-wiggle {
+    0%   { transform: scale(1) rotate(0); }
+    35%  { transform: scale(1.25) rotate(10deg); }
+    70%  { transform: scale(.95) rotate(-6deg); }
+    100% { transform: scale(1) rotate(0); }
+}
+
+/* ---------------------------------------------------------
+   4. CARDS: top number cards lift a little and their corner curve grows
+--------------------------------------------------------- */
+:root:root:root .emp-kpi { transition: transform .8s var(--fx-spring), box-shadow .3s ease, border-color .3s ease; }
+:root:root:root .emp-kpi::after { transition: transform .50s ease, opacity .3s ease; transform-origin: 100% 100%; }
+:root:root:root .emp-kpi:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--ink-c) 30%, #eceaf5);
+    box-shadow: 0 16px 28px -16px color-mix(in srgb, var(--ink-c) 70%, transparent);
+}
+:root:root:root .emp-kpi:hover::after { transform: scale(1.3); opacity: 1; }
+
+/* ---------------------------------------------------------
+   Reduced motion: keep colours, drop movement
+--------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    :root:root:root :is(.btn, .sp-btn, .tb-btn, .emp-app-filter-btn, .emp-kpi, .emp-kpi::after, .emp-kpi-ic, .emp-kpi-modern-icon, .jc-ci, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .sp-svc-icon, .ct-item-ic):is(*, :hover, :active) {
+        transition: none !important; animation: none !important; transform: none !important;
+    }
+    :root:root:root * { animation: none !important; }
+}

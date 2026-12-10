@@ -160,6 +160,21 @@
                     <span class="jf-card-ic is-green"><i class="bi bi-card-text" aria-hidden="true"></i></span>
                     <div><h2 id="jfDesc">Job description</h2><p>Describe the role, responsibilities and what makes it a good place to work.</p></div>
                 </header>
+                <div class="jf-upload" id="jfUpload" data-url="{{ route('employer.jobs.parse-document') }}" data-token="{{ csrf_token() }}">
+                    <input type="file" id="jfDocFile" accept=".pdf,.docx,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+                    <label class="jf-drop" for="jfDocFile" tabindex="0">
+                        <span class="jf-drop-ic"><i class="bi bi-cloud-arrow-up-fill" aria-hidden="true"></i></span>
+                        <span class="jf-drop-text"><b>Upload a document</b><small>PDF, DOCX or TXT, up to 4 MB. Its text will appear in the description below.</small></span>
+                        <span class="jf-drop-btn">Choose file</span>
+                    </label>
+                    <div class="jf-doc" id="jfDocInfo" hidden>
+                        <i class="bi bi-file-earmark-text-fill" aria-hidden="true"></i>
+                        <span id="jfDocName"></span>
+                        <button type="button" id="jfDocClear" aria-label="Remove the uploaded document"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                    </div>
+                    <p class="jf-err" id="jfDocErr" role="alert"></p>
+                </div>
+
                 <div class="jf-field {{ $has('description') }}" data-req data-kind="editor" data-section="desc" data-msg="Write at least 30 characters about the job">
                     <div class="jf-editor" id="jfEditor">
                         <div class="jf-toolbar" role="toolbar" aria-label="Formatting">
@@ -242,8 +257,14 @@
                 <div class="jf-fields">
                     <div class="jf-field is-full {{ $has('location') }}" data-req data-section="loc" data-msg="Enter the job location">
                         <label for="jfLocation">Job location <i class="jf-req">*</i></label>
-                        <input id="jfLocation" name="location" type="text" list="jfCities" maxlength="120" value="{{ old('location') }}" placeholder="City, e.g. Jaipur" autocomplete="off">
-                        <datalist id="jfCities">@foreach (O::cities() as $o)<option value="{{ $o }}">@endforeach</datalist>
+                        <div class="jf-loc" data-loc data-options="{{ json_encode(O::cities()) }}">
+                            <i class="bi bi-geo-alt jf-loc-ic" aria-hidden="true"></i>
+                            <input id="jfLocation" name="location" type="text" role="combobox" aria-expanded="false" aria-controls="jfLocList" aria-autocomplete="list"
+                                   maxlength="120" value="{{ old('location') }}" placeholder="Select or type any location" autocomplete="off">
+                            <button type="button" class="jf-loc-toggle" aria-label="Show locations" tabindex="-1"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                            <ul class="jf-loc-list" id="jfLocList" role="listbox" hidden></ul>
+                        </div>
+                        <p class="jf-hint">Pick a city from the list, or type any other location and press Enter.</p>
                         <p class="jf-err" data-err>{{ $err('location') }}</p>
                     </div>
                     <label class="jf-switch is-full">
@@ -351,10 +372,19 @@
                                 <button type="button" id="jfLocNone">Deselect all</button>
                             </span>
                         </div>
-                        <div class="jf-chips is-small" role="group" aria-labelledby="jfCLoc">
+                        <div class="jf-chips is-small" id="jfCLocChips" role="group" aria-labelledby="jfCLoc">
                             @foreach (O::cities() as $o)
                                 <label class="jf-chip"><input type="checkbox" name="cand_locations[]" value="{{ $o }}" {{ $checked('cand_locations', $o) }}><span>{{ $o }}</span></label>
                             @endforeach
+                            {{-- locations typed by the employer that are not in the list above (kept after a failed submit) --}}
+                            @foreach (array_diff((array) old('cand_locations', []), O::cities()) as $o)
+                                <label class="jf-chip"><input type="checkbox" name="cand_locations[]" value="{{ $o }}" checked><span>{{ $o }}</span></label>
+                            @endforeach
+                        </div>
+                        <div class="jf-addloc">
+                            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                            <input type="text" id="jfCLocNew" maxlength="60" placeholder="Add any other location, e.g. Kota" autocomplete="off" aria-label="Add another candidate location">
+                            <button type="button" id="jfCLocAdd" class="sp-btn sp-btn-soft">Add</button>
                         </div>
                     </div>
                 </div>

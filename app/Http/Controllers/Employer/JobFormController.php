@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Employer\Concerns\EmployerPage;
 use App\Services\JobFormOptions as O;
 use App\Services\PlanCatalog;
+use App\Services\ResumeParser;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -26,6 +27,43 @@ class JobFormController extends Controller
             'isSample' => $this->sample(),
             'slots' => PlanCatalog::subscriptions($this->sample())['job-posting'],
         ]);
+    }
+
+    /**
+     * Upload a PDF / DOCX / TXT and return its text so the form can drop it into the Job description.
+     * Nothing is stored: the file is only read.
+     */
+    public function parseDocument(Request $request, ResumeParser $parser)
+    {
+        $request->validate(['document' => ['required', 'file', 'max:4096', 'mimes:pdf,docx,txt']], [
+            'document.max' => 'File must be 4 MB or less.',
+            'document.mimes' => 'Please upload a PDF, DOCX or TXT file.',
+            'document.uploaded' => 'Upload failed. The file may be bigger than the server limit (check upload_max_filesize in php.ini).',
+        ]);
+
+        $file = $request->file('document');
+        $ext = strtolower($file->getClientOriginalExtension());
+
+        if ($ext === 'pdf' && !class_exists(\Smalot\PdfParser\Parser::class)) {
+            return response()->json(['success' => false, 'message' => 'PDF reader is not installed on the server. Run: composer require smalot/pdfparser'], 422);
+        }
+
+        try {
+            $text = $ext === 'txt'
+                ? trim((string) file_get_contents($file->getRealPath()))
+                : $parser->extractText($file);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json(['success' => false, 'message' => 'We could not read this file. Please try another one or type the description.'], 422);
+        }
+
+        $text = mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+        if (mb_strlen($text) < 20) {
+            return response()->json(['success' => false, 'message' => 'No readable text found. It may be a scanned image. Please type the description.'], 422);
+        }
+
+        return response()->json(['success' => true, 'text' => mb_substr($text, 0, 8000), 'name' => $file->getClientOriginalName()]);
     }
 
     public function store(Request $request)
@@ -69,7 +107,7 @@ class JobFormController extends Controller
             'cand_salary_min' => ['nullable', 'integer', 'min:0'],
             'cand_salary_max' => ['nullable', 'integer', 'gte:cand_salary_min'],
             'cand_locations' => ['nullable', 'array'],
-            'cand_locations.*' => [$in(O::cities())],
+            'cand_locations.*' => ['string', 'max:60'],   // any location, not only the suggested cities
             'show_contact' => ['nullable', 'boolean'],
             'show_salary' => ['nullable', 'boolean'],
         ], [

@@ -1,13 +1,11 @@
 import $ from 'jquery';
+import SalariteUI from './common-ui';
 
 $(function () {
     /* =========================================================
        Mobile sidebar
     ========================================================= */
-    $('#sidebarToggle, #sidebarBackdrop').on('click', function () {
-        $('#appSidebar').toggleClass('open');
-        $('#sidebarBackdrop').toggleClass('show', $('#appSidebar').hasClass('open'));
-    });
+    SalariteUI.bindSidebar({ toggle: '#sidebarToggle', sidebar: '#appSidebar', backdrop: '#sidebarBackdrop' });
 
     /* =========================================================
        Sidebar profile photo (preview saved in this browser)

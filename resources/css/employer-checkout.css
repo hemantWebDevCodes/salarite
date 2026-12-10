@@ -1,0 +1,89 @@
+/* =========================================================
+   Cart / checkout page. Every class starts with "ct-".
+   Uses the theme tokens (--primary, --lav, --sp-grad ...) so a colour changed in app.css changes here too.
+========================================================= */
+.ct-wrap { width: 100%; max-width: 1140px; margin: 0 auto; padding: 22px clamp(16px, 3vw, 32px) 40px; }
+.ct-head { margin-bottom: 20px; }
+.ct-head h1 { margin: 0; color: var(--ink); font-size: clamp(1.4rem, 2.3vw, 1.9rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.15; }
+.ct-head p { margin: 6px 0 0; color: #77728e; font-size: .88rem; }
+.ct-page .sp-flash { margin-bottom: 16px; }
+
+.ct-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; align-items: start; }
+.ct-main { display: grid; gap: 16px; min-width: 0; }
+.ct-side { position: sticky; top: 90px; display: grid; gap: 16px; min-width: 0; }
+
+/* ---------- plan in cart ---------- */
+.ct-item { position: relative; display: flex; gap: 18px; padding: 22px; background: #fff; border: 1px solid var(--sp-line); border-radius: 18px; box-shadow: 0 3px 14px rgba(39, 31, 91, .05); overflow: hidden; transition: box-shadow .2s, transform .2s, border-color .2s; }
+.ct-item::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--sp-grad); }
+.ct-item:hover { transform: translateY(-2px); border-color: #d8d0f0; box-shadow: 0 14px 28px -14px rgba(75, 58, 148, .35); }
+.ct-item-ic { flex: none; display: grid; place-items: center; width: 54px; height: 54px; color: #fff; background: var(--sp-grad); border-radius: 16px; font-size: 1.4rem; box-shadow: 0 8px 16px -6px rgba(85, 73, 148, .5); }
+.ct-item-body { flex: 1; min-width: 0; }
+.ct-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.ct-item h2 { margin: 0 0 6px; color: #25213e; font-size: 1.2rem; font-weight: 600; letter-spacing: -.02em; }
+.ct-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; color: var(--primary-dark); background: var(--lav); border-radius: var(--r-pill); font-size: .7rem; font-weight: 700; }
+.ct-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.ct-price strong { color: #25213e; font-size: 1.45rem; font-weight: 700; letter-spacing: -.02em; }
+.ct-price s { color: #9a96ad; font-size: .9rem; }
+.ct-off { padding: 3px 9px; color: #b3261e; background: #fdecec; border-radius: var(--r-pill); font-size: .72rem; font-style: normal; font-weight: 800; }
+
+.ct-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.ct-specs li { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 10px 12px; color: #6d6985; background: var(--soft); border: 1px solid #eeeaf8; border-radius: 12px; font-size: .78rem; }
+.ct-specs i { flex: none; color: var(--primary); font-size: 1rem; }
+.ct-specs span { flex: 1; min-width: 0; }
+.ct-specs b { color: #302b48; font-weight: 600; text-align: right; }
+
+.ct-item-actions { margin: 16px 0 0; padding-top: 14px; border-top: 1px dashed #e6e1f3; }
+.ct-remove { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 16px; color: #c0283f; background: #fff1f2; border: 1px solid #f4d6da; border-radius: 90px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; transition: background-color .18s, color .18s, transform .18s, box-shadow .18s; }
+.ct-remove:hover { color: #fff; background: linear-gradient(135deg, #ee5b70, #d6314b); border-color: transparent; transform: translateY(-1px); box-shadow: 0 8px 16px -8px rgba(214, 49, 75, .6); }
+.ct-remove .bi { transition: transform .3s; }
+.ct-remove:hover .bi { transform: rotate(-14deg) scale(1.12); }
+.ct-back { justify-self: start; }
+
+/* ---------- side cards ---------- */
+.ct-card { padding: 20px; background: #fff; border: 1px solid var(--sp-line); border-radius: 18px; box-shadow: 0 3px 14px rgba(39, 31, 91, .05); }
+.ct-card-title { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; color: #25213e; font-size: .98rem; font-weight: 600; letter-spacing: -.01em; }
+.ct-card-title i { display: grid; place-items: center; width: 30px; height: 30px; color: var(--primary); background: var(--lav); border-radius: 9px; font-size: .95rem; }
+.ct-coupon-row { display: flex; gap: 8px; }
+.ct-coupon-row input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; color: #302b48; background: #fff; border: 1px solid #ddd8ec; border-radius: 12px; font: inherit; font-size: .86rem; text-transform: uppercase; letter-spacing: .06em; outline: 0; transition: border-color .18s, box-shadow .18s; }
+.ct-coupon-row input::placeholder { color: #aaa5ba; letter-spacing: .1em; }
+.ct-coupon-row input:focus { border-color: #7968c4; box-shadow: 0 0 0 3px rgba(91, 73, 181, .14); }
+.ct-coupon-row input.is-invalid { border-color: #e0889a; }
+.ct-coupon-row .sp-btn { min-height: 44px; border-radius: 12px; }
+.ct-coupon-err { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: #c0283f; font-size: .76rem; font-weight: 700; }
+
+.ct-bill { display: grid; gap: 0; margin: 0; }
+.ct-bill > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; color: #5d5877; font-size: .88rem; }
+.ct-bill dt, .ct-bill dd { margin: 0; font-weight: 500; }
+.ct-bill dd { color: #302b48; font-variant-numeric: tabular-nums; }
+.ct-bill .is-save dd { color: #187348; }
+.ct-bill .is-total { margin-top: 4px; padding-top: 15px; border-top: 1px solid #ece8f6; }
+.ct-bill .is-total dt, .ct-bill .is-total dd { color: #25213e; font-size: 1.08rem; font-weight: 700; }
+.ct-saving { display: flex; align-items: center; gap: 8px; margin: 10px 0 16px; padding: 10px 12px; color: #17633e; background: #edf8f1; border: 1px solid #d5eddf; border-radius: 12px; font-size: .76rem; font-weight: 600; }
+.ct-pay { width: 100%; }
+.ct-secure { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0; color: #8a859e; font-size: .72rem; }
+.ct-secure i { color: #2e9b68; }
+
+/* ---------- empty cart ---------- */
+.ct-empty { display: grid; justify-items: center; gap: 8px; padding: 54px 20px; text-align: center; background: #fff; border: 1px dashed #d8d0f0; border-radius: 20px; }
+.ct-empty-ic { display: grid; place-items: center; width: 74px; height: 74px; margin-bottom: 6px; color: var(--primary); background: var(--lav); border-radius: 50%; font-size: 2rem; animation: ct-bob 3s ease-in-out infinite; }
+.ct-empty h2 { margin: 0; color: #25213e; font-size: 1.2rem; font-weight: 600; }
+.ct-empty p { margin: 0 0 12px; color: #77728e; font-size: .86rem; }
+@keyframes ct-bob { 50% { transform: translateY(-6px); } }
+
+/* ---------- responsive ---------- */
+@media (max-width: 991.98px) {
+    .ct-grid { grid-template-columns: minmax(0, 1fr); }
+    .ct-side { position: static; }
+}
+@media (max-width: 575.98px) {
+    .ct-item { flex-direction: column; gap: 14px; padding: 18px 16px; }
+    .ct-specs { grid-template-columns: minmax(0, 1fr); }
+    .ct-card { padding: 16px; }
+    .ct-back { width: 100%; }
+    .ct-coupon-row { flex-wrap: wrap; }
+    .ct-coupon-row input { flex-basis: 100%; }
+    .ct-coupon-row .sp-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ct-page *, .ct-page *::before, .ct-page *::after { animation: none !important; transition: none !important; }
+}

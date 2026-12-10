@@ -3,24 +3,14 @@ import $ from 'jquery';
 window.$ = window.jQuery = $;
 
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+import SalariteUI from './common-ui';
 
-/* Dashboard: menu on phone / tablet, sort + filter */
+/* Dashboard: menu on phone / tablet (shared common-ui.js), sort + filter */
 $(function () {
-    const $sidebar = $('#empSidebar');
-    if (!$sidebar.length) return;
-
-    function menu(open) {
-        $sidebar.toggleClass('open', open);
-        $('#empBackdrop').toggleClass('show', open);
-        $('#empMenu').attr('aria-expanded', open);
-    }
-
-    $('#empMenu').on('click', () => menu(!$sidebar.hasClass('open')));
-    $('#empBackdrop').on('click', () => menu(false));
-    $(document).on('keydown', (e) => { if (e.key === 'Escape') menu(false); });
+    SalariteUI.bindSidebar({ toggle: '#empMenu', sidebar: '#empSidebar', backdrop: '#empBackdrop' });
 
     // sort and job type apply as soon as they are changed
-    $(document).on('change', '.js-auto-submit', function () { this.form.submit(); });
+    SalariteUI.bindAutoSubmit('.js-auto-submit');
 });
 
 /* Job cards: "Copy job link" in the three dots menu */

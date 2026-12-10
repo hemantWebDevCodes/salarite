@@ -46,9 +46,57 @@ class PlansController extends Controller
 
         abort_if(collect(PlanCatalog::jobPlans($this->sample()))->firstWhere('id', (int) $data['plan_id']) === null, 404);
 
-        // TODO: cart me daalein / payment gateway par redirect karein.
-        return back()->with('status', $data['action'] === 'buy'
-            ? 'Payment gateway yahan connect karein.'
-            : 'Cart yahan connect karein.');
+        // Add To Cart: remember the plan and open the cart page.
+        if ($data['action'] === 'cart') {
+            $request->session()->put('employer_cart_plan', (int) $data['plan_id']);
+
+            return redirect()->route('employer.cart');
+        }
+
+        // TODO: payment gateway par redirect karein.
+        return back()->with('status', 'Payment gateway yahan connect karein.');
+    }
+
+    /** Cart page: the plan added with "Add To Cart", price breakup and coupon box. */
+    public function cart(Request $request)
+    {
+        $plan = collect(PlanCatalog::jobPlans($this->sample()))
+            ->firstWhere('id', (int) $request->session()->get('employer_cart_plan'));
+
+        $bill = null;
+        if ($plan) {
+            $price = (float) $plan['price'];
+            $mrp = max((float) $plan['mrp'], $price);
+            $gst = round($price * 0.18, 2);   // GST 18% on the selling price
+            $bill = [
+                'sub_total' => $mrp,
+                'discount' => $mrp - $price,
+                'gst' => $gst,
+                'total' => $price + $gst,
+                'percent' => PlanCatalog::discount($plan),
+            ];
+        }
+
+        return view('pages.employer.cart', [
+            'account' => $this->account(),
+            'plan' => $plan,
+            'bill' => $bill,
+        ]);
+    }
+
+    /** Remove the plan from the cart. */
+    public function cartRemove(Request $request)
+    {
+        $request->session()->forget('employer_cart_plan');
+
+        return redirect()->route('employer.cart')->with('status', 'Plan removed from your cart.');
+    }
+
+    /** Coupon box. TODO: coupon ko apne database se check karein. */
+    public function cartCoupon(Request $request)
+    {
+        $request->validate(['coupon' => ['required', 'string', 'max:30']], ['coupon.required' => 'Enter a coupon code.']);
+
+        return back()->withInput()->withErrors(['coupon' => 'This coupon is not valid.']);
     }
 }

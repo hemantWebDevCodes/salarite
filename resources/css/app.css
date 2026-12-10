@@ -2,6 +2,8 @@
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "bootstrap-icons/font/bootstrap-icons.css";
 @import "./jobs-listing.css";
+@import "./animations.css";
+@import "./common.css";
 
 /* =========================================================
    1. Theme tokens (colour, radius, shadow) + Bootstrap variables
@@ -686,6 +688,15 @@ textarea.form-control {
     color: #fff;
     background: var(--primary);
     box-shadow: var(--shadow-primary);
+     background-image: var(--fx-shine), var(--fx-grad);
+    background-repeat: no-repeat;
+    background-size: 250% 100%, 100% 100%;
+    background-position: 100% 0, 0 0;
+    /* paint the gradient under the border too, so the rounded ends are never cut / ringed */
+    background-origin: border-box;
+    background-clip: border-box;
+    box-shadow: 0 6px 14px -6px rgba(85, 73, 148, .6);
+    /* transition: background-position 3s, transform .25s var(--fx-spring), box-shadow .25s ease; */
 }
 
 .side-link.logout.nav-link:hover {
@@ -3338,3 +3349,4 @@ img[src*="scene.svg"],
     .profile-page .wizard-hero .mini-step { flex: 0 0 auto; }
     .profile-page .wizard-hero .mini-label { white-space: nowrap; }
 }
+

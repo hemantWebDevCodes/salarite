@@ -23,10 +23,15 @@ Route::post('/billing-subscription/callback', [SubscriptionController::class, 'c
 Route::get('/all-plans', [PlansController::class, 'index'])->name('employer.plans');
 Route::post('/all-plans/checkout', [PlansController::class, 'checkout'])->name('employer.plans.checkout');
 
+Route::get('/cart-page', [PlansController::class, 'cart'])->name('employer.cart');
+Route::post('/cart-page/remove', [PlansController::class, 'cartRemove'])->name('employer.cart.remove');
+Route::post('/cart-page/coupon', [PlansController::class, 'cartCoupon'])->name('employer.cart.coupon');
+
 Route::prefix('employer')->name('employer.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/jobs/create', [JobFormController::class, 'create'])->name('jobs.create');
     Route::post('/jobs', [JobFormController::class, 'store'])->name('jobs.store');
+    Route::post('/jobs/parse-document', [JobFormController::class, 'parseDocument'])->middleware('throttle:20,1')->name('jobs.parse-document');
     Route::get('/jobs/{id}', [DashboardController::class, 'show'])->whereNumber('id')->name('jobs.show');
     Route::get('/jobs/{id}/applications', [DashboardController::class, 'applications'])->whereNumber('id')->name('jobs.applications');
     Route::post('/jobs/{id}/applications/{candidateId}/status', [DashboardController::class, 'updateApplicationStatus'])->whereNumber('id')->whereNumber('candidateId')->name('applications.status');

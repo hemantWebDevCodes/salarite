@@ -32,21 +32,27 @@
         @endif
 
         {{-- summary --}}
-        <section class="sp-kpis" aria-label="Summary">
-            <div class="sp-kpi">
-                <span class="sp-kpi-ic"><i class="bi bi-patch-check-fill" aria-hidden="true"></i></span>
-                <div><small>Active services</small><strong>{{ $activeCount }} <em>of {{ count($subs) }}</em></strong></div>
-            </div>
-            <div class="sp-kpi is-green">
-                <span class="sp-kpi-ic"><i class="bi bi-briefcase-fill" aria-hidden="true"></i></span>
-                <div><small>Job slots left</small><strong>{{ $job['remaining'] ?? '—' }} @if ($job['total'] !== null)<em>of {{ $job['total'] }}</em>@endif</strong></div>
-            </div>
-            <div class="sp-kpi {{ $expiring ? 'is-orange' : 'is-blue' }}">
-                <span class="sp-kpi-ic"><i class="bi bi-calendar-check-fill" aria-hidden="true"></i></span>
+        <section class="emp-kpis sp-kpis" aria-label="Summary">
+            <div class="emp-kpi c-purple">
+                <span class="emp-kpi-ic"><i class="bi bi-patch-check-fill" aria-hidden="true"></i></span>
                 <div>
-                    <small>Job plan valid until</small>
-                    <strong>{{ $job['valid_label'] ?? '—' }}</strong>
-                    @if ($job['days_left'] !== null)<span class="sp-kpi-note">{{ $job['days_left'] }} days left</span>@endif
+                    <span class="emp-kpi-label">Active services</span>
+                    <strong>{{ str_pad((string) $activeCount, 2, '0', STR_PAD_LEFT) }} <small>of {{ count($subs) }}</small></strong>
+                </div>
+            </div>
+            <div class="emp-kpi c-green">
+                <span class="emp-kpi-ic"><i class="bi bi-briefcase-fill" aria-hidden="true"></i></span>
+                <div>
+                    <span class="emp-kpi-label">Job slots left</span>
+                    <strong>{{ $job['remaining'] !== null ? str_pad((string) $job['remaining'], 2, '0', STR_PAD_LEFT) : '—' }} @if ($job['total'] !== null)<small>of {{ $job['total'] }}</small>@endif</strong>
+                </div>
+            </div>
+            <div class="emp-kpi {{ $expiring ? 'c-orange' : 'c-blue' }}">
+                <span class="emp-kpi-ic"><i class="bi bi-calendar-check-fill" aria-hidden="true"></i></span>
+                <div>
+                    <span class="emp-kpi-label">Job plan valid until</span>
+                    <strong class="is-date">{{ $job['valid_label'] ?? '—' }}</strong>
+                    @if ($job['days_left'] !== null)<span class="emp-kpi-note">{{ $job['days_left'] }} days left</span>@endif
                 </div>
             </div>
         </section>

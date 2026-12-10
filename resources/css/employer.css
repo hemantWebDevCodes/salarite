@@ -4,6 +4,7 @@
 @import "./app.css";
 @import "./employer-plans.css";
 @import './employer-job-form.css';
+@import './employer-checkout.css';
 
 /* ---------- top bar ---------- */
 .emp .topbar-inner, .emp-footer { max-width: none; }
@@ -162,9 +163,7 @@ body:has(.emp-modal.show) .modal-backdrop.show { opacity: .28; }
 .emp-board { gap: var(--gap); }
 .emp-board .module:focus-within { border-color: var(--border); box-shadow: var(--shadow); }
 
-/* sidebar */
-/* sidebar stays in view; if the screen is short, only the card scrolls inside (thin scrollbar from app.css) */
-.emp-dash .side-card.card { flex-shrink: 1; }
+/* sidebar: position + scroll behaviour ab common.css me hai (candidate jaisa hi) */
 .emp-account { align-items: center; gap: 8px; }
 .emp-account.account-top { padding: 18px 16px; }
 .emp-account-logo { width: 68px; height: 68px; display: grid; place-items: center; overflow: hidden; font-size: 1.6rem; font-weight: 800; color: #fff; background: var(--primary); border: 3px solid #fff; border-radius: 50%; box-shadow: var(--shadow-xs); }
@@ -198,7 +197,18 @@ body:has(.emp-modal.show) .modal-backdrop.show { opacity: .28; }
 .emp-tabs { display: flex; gap: 4px; padding: 4px; background: var(--lav); border-radius: var(--r-pill); }
 .emp-tabs a { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 1.1rem; font-size: .84rem; font-weight: 700; color: var(--primary-dark); text-decoration: none; white-space: nowrap; border-radius: var(--r-pill); transition: background-color .2s, color .2s; }
 .emp-tabs a:hover { background: #fff; }
-.emp-tabs a.active { color: #fff; background: var(--primary); box-shadow: var(--shadow-primary); }
+.emp-tabs a.active {  color: #fff;
+    border-color: transparent;
+    background-color: #554994;
+    background-image: var(--fx-shine), var(--fx-grad);
+    background-repeat: no-repeat;
+    background-size: 250% 100%, 100% 100%;
+    background-position: 100% 0, 0 0;
+    /* paint the gradient under the border too, so the rounded ends are never cut / ringed */
+    background-origin: border-box;
+    background-clip: border-box;
+    box-shadow: 0 6px 14px -6px rgba(85, 73, 148, .6);
+    transition: background-position 0s, transform .25s var(--fx-spring), box-shadow .25s ease; }
 .emp-search { display: flex; flex: 1 1 320px; justify-content: flex-end; gap: 8px; max-width: 520px; }
 .emp-search .input-icon { flex: 1; min-width: 0; }
 .emp-search .form-control, .emp-search .form-select { min-height: 44px; font-size: .85rem; }
@@ -1144,7 +1154,7 @@ a.emp-page:hover {
     max-width: 1600px;
     margin: 0 auto;
     padding: 20px clamp(24px, 3.2vw, 48px) 10px;
-    grid-template-columns: minmax(218px, 238px) minmax(0, 1fr);
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr); /* candidate wali hi width */
     align-items: start;
     gap: 22px;
 }
@@ -1154,8 +1164,6 @@ a.emp-page:hover {
 }
 .emp-dash .side-card.card {
     position: relative;
-    flex: none;
-    overflow: visible;
     gap: 0;
     border: 1px solid #e9e7f2;
     border-radius: 16px;
@@ -1279,7 +1287,7 @@ a.emp-page:hover {
 
 @media (max-width: 1199.98px) {
     .emp-dash .app-shell {
-        grid-template-columns: 218px minmax(0, 1fr);
+        grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
         gap: 18px;
     }
     .emp-dash .el-stats {
@@ -1297,9 +1305,10 @@ a.emp-page:hover {
     .emp-dash .sidebar {
         position: fixed;
         z-index: 1045;
-        top: 72px;
+        top: var(--topbar-h);
         bottom: 0;
         left: 0;
+        align-self: auto; /* align-self:start se drawer ki height content jitni ho jati thi, scroll nahi hota tha */
         width: min(290px, 86vw);
         padding: 12px;
         background: #f8f8fc;
@@ -1308,10 +1317,6 @@ a.emp-page:hover {
     }
     .emp-dash .sidebar.open {
         transform: translateX(0);
-    }
-    .emp-dash .side-card.card {
-        max-height: calc(100vh - 96px);
-        overflow-y: auto;
     }
     .emp-dash .emp-board {
         width: 100%;
@@ -2948,51 +2953,6 @@ a.emp-page:hover {
 }
 
 /* =========================================================================
-   Employer sidebar: "Need Help / Contact Support" always stays INSIDE the sidebar.
-   Menu scrolls if the screen is short; the help card is pinned at the bottom.
-   ========================================================================= */
-.emp-dash .sidebar .side-card.card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-.emp-dash .sidebar .emp-account.account-top { flex: 0 0 auto; }
-.emp-dash .sidebar .side-links {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    flex-wrap: nowrap;
-}
-.emp-dash .sidebar .emp-sidebar-help {
-    flex: 0 0 auto;
-    margin: 8px 12px 12px;
-}
-@media (min-width: 992px) {
-    .emp-dash .sidebar {
-        position: sticky;
-        top: calc(var(--topbar-h, 60px) + 14px);
-        max-height: calc(100vh - var(--topbar-h, 60px) - 28px);
-        display: flex;
-    }
-    .emp-dash .sidebar .side-card.card {
-        width: 100%;
-        max-height: 100%;
-    }
-}
-@media (max-width: 991.98px) {
-    .emp-dash .sidebar {
-        display: flex;
-        padding: 10px;
-    }
-    .emp-dash .sidebar .side-card.card {
-        width: 100%;
-        max-height: none;
-        height: 100%;
-        overflow: hidden;
-    }
-}
-
-/* =========================================================================
    Applications page – structure + responsive layout (theme colours only)
    ========================================================================= */
 .emp-app-page .emp-app-job-card { background: var(--bg-card, #fff); }
@@ -3225,31 +3185,58 @@ a.tb-pg:hover { background:#f1eefb; }
 }
 
 
-/* Employer sidebar scrollbar: match candidate sidebar and keep menu independently scrollable. */
-.emp-dash .sidebar .side-card.card {
-    min-height: 0;
-    overflow: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: #cfc9ea transparent;
-}
-.emp-dash .sidebar .side-links {
-    min-height: 0;
-    max-height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: #cfc9ea transparent;
-}
-.emp-dash .sidebar .side-links::-webkit-scrollbar,
-.emp-dash .sidebar .side-card.card::-webkit-scrollbar { width: 6px; }
-.emp-dash .sidebar .side-links::-webkit-scrollbar-track,
-.emp-dash .sidebar .side-card.card::-webkit-scrollbar-track { background: transparent; margin: 8px 0; }
-.emp-dash .sidebar .side-links::-webkit-scrollbar-thumb,
-.emp-dash .sidebar .side-card.card::-webkit-scrollbar-thumb { background: #cfc9ea; border-radius: 999px; }
-.emp-dash .sidebar .side-links::-webkit-scrollbar-thumb:hover,
-.emp-dash .sidebar .side-card.card::-webkit-scrollbar-thumb:hover { background: #5b49b5; }
+/* My Subscription: three cards in a row, stack on small screens */
+.emp-dash .sp-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 991.98px) { .emp-dash .sp-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .emp-dash .sp-kpis .emp-kpi { flex-direction: column; align-items: flex-start; gap: 10px; } }
+@media (max-width: 575.98px) { .emp-dash .sp-kpis { grid-template-columns: minmax(0, 1fr); } .emp-dash .sp-kpis .emp-kpi { flex-direction: row; align-items: center; gap: 12px; } }
 
-@media (max-width: 991.98px) {
-    .emp-dash .sidebar .side-links { flex: 1 1 auto; }
+
+/* =========================================================
+   JOB CARD LISTING - final responsive rules (320px phone -> wide desktop)
+   Class names same hain (.emp-list .emp-listing .jc-*), sirf layout theek kiya hai.
+   Isko file ke end me hi rakhna, taaki upar ke purane rules ko override kare.
+========================================================= */
+
+/* 1. Grid: jitni jagah ho utne column. Card kabhi ~420px se patla nahi hota,
+      isliye 1100px par bhi title / tiles tootte nahi (pehle fixed 2 column the). */
+.emp-dash .emp-list.is-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+@media (max-width: 991.98px) { .emp-dash .emp-view-toggle { display: none; } }
+
+/* 2. Location / phone / posted: icon pehli line ke saath rahe, lamba text neeche wrap ho */
+.emp-dash .jc-sub span { display: inline-flex; align-items: flex-start; gap: 6px; }
+.emp-dash .jc-sub .bi { flex: none; margin-top: .18em; }
+.emp-dash .jc-title { min-width: 0; }
+.emp-dash .jc-title h2 { overflow-wrap: anywhere; }
+
+/* 3. Salary + tags: tags hamesha niche poori width me, amount kabhi bahar na nikle */
+.emp-dash .jc-salary { min-width: 0; }
+.emp-dash .jc-tags { min-width: 0; flex-wrap: wrap; }
+
+/* 4. Draft note: button text card se bahar na jaye */
+.emp-dash .jc-note { min-width: 0; }
+.emp-dash .jc-note .btn { max-width: 100%; white-space: normal; }
+
+/* 5. Chhoti card (phone ya 2-column me patla card): buttons title ke NEECHE poori width me,
+      taaki title ko jagah mile (pehle title 3-4 line me tut-ta tha). Labels wapas dikhte hain. */
+@container jc (max-width: 430px) {
+    .emp-dash .emp-list .emp-listing.jc .jc-head { flex-wrap: wrap; }
+    .emp-dash .emp-list .emp-listing.jc .jc-title { flex: 1 1 calc(100% - 64px); }
+    .emp-dash .emp-list .emp-listing.jc .jc-actions { order: 3; flex: 1 1 100%; margin-left: 0; gap: 8px; }
+    .emp-dash .emp-list .emp-listing.jc .jc-actions .jc-view,
+    .emp-dash .emp-list .emp-listing.jc .jc-actions .jc-edit {
+        flex: 1 1 0; width: auto; min-height: 38px; padding: 0 12px; gap: 6px; justify-content: center;
+    }
+    .emp-dash .emp-list .emp-listing.jc .jc-actions .jc-btn-label {
+        position: static; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; font-size: .8rem; white-space: nowrap;
+    }
+    .emp-dash .emp-list .emp-listing.jc .jc-actions .el-more { width: 38px; height: 38px; flex: none; }
+}
+
+/* 6. Bahut patle phone (<=360px): card ka padding kam, 4 tiles 1 column me */
+@media (max-width: 380px) {
+    .emp-dash .emp-listing.jc { padding: 14px; }
+    .emp-dash .jc-salary { padding: 12px; }
+}
+@container jc (max-width: 250px) {
+    .emp-dash .jc-strip { grid-template-columns: minmax(0, 1fr); }
 }

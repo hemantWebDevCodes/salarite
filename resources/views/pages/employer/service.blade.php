@@ -114,7 +114,7 @@
             <div class="sp-section-head"><h2 id="spFaq">Frequently asked questions</h2></div>
             <div class="sp-faq">
                 @foreach ($service['faqs'] as $faq)
-                    <details>
+                    <details name="spFaq" @if ($loop->first) open @endif>
                         <summary><span>{{ $faq[0] }}</span><i class="bi bi-plus-lg" aria-hidden="true"></i></summary>
                         <p>{{ $faq[1] }}</p>
                     </details>

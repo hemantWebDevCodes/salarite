@@ -108,16 +108,160 @@
         });
     });
 
-    /* ---------- candidate locations: select / deselect all ---------- */
-    var locBoxes = $$('input[name="cand_locations[]"]');
+    /* ---------- candidate locations: select / deselect all + add any other location ---------- */
+    var locWrap = $('#jfCLocChips');
+    function locBoxes() { return $$('input[name="cand_locations[]"]'); }   // read live: custom chips are added later
     function locCount() {
-        var n = locBoxes.filter(function (b) { return b.checked; }).length;
+        var n = locBoxes().filter(function (b) { return b.checked; }).length;
         $('#jfCLocCount').textContent = n ? '(' + n + ' selected)' : '';
     }
-    $('#jfLocAll').addEventListener('click', function () { locBoxes.forEach(function (b) { b.checked = true; }); locCount(); changed(); });
-    $('#jfLocNone').addEventListener('click', function () { locBoxes.forEach(function (b) { b.checked = false; }); locCount(); changed(); });
-    locBoxes.forEach(function (b) { b.addEventListener('change', locCount); });
+    $('#jfLocAll').addEventListener('click', function () { locBoxes().forEach(function (b) { b.checked = true; }); locCount(); changed(); });
+    $('#jfLocNone').addEventListener('click', function () { locBoxes().forEach(function (b) { b.checked = false; }); locCount(); changed(); });
+    locWrap.addEventListener('change', locCount);
+
+    var newLoc = $('#jfCLocNew');
+    function addCandLocation() {
+        var v = newLoc.value.replace(/\s+/g, ' ').trim();
+        if (!v) return;
+        var existing = locBoxes().filter(function (b) { return b.value.toLowerCase() === v.toLowerCase(); })[0];
+        if (existing) { existing.checked = true; }           // already there: just select it
+        else {
+            var label = document.createElement('label'); label.className = 'jf-chip is-new';
+            var box = document.createElement('input'); box.type = 'checkbox'; box.name = 'cand_locations[]'; box.value = v; box.checked = true;
+            var span = document.createElement('span'); span.textContent = v;
+            label.appendChild(box); label.appendChild(span);
+            locWrap.appendChild(label);
+        }
+        newLoc.value = '';
+        locCount(); changed();
+    }
+    $('#jfCLocAdd').addEventListener('click', addCandLocation);
+    newLoc.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCandLocation(); } });
     locCount();
+
+    /* ---------- job location: pick from the list or type any location ---------- */
+    (function () {
+        var box = $('[data-loc]');
+        if (!box) return;
+        var input = $('input', box), list = $('.jf-loc-list', box), toggle = $('.jf-loc-toggle', box);
+        var options = [];
+        try { options = JSON.parse(box.getAttribute('data-options')) || []; } catch (e) {}
+        var active = -1;
+
+        function items() { return $$('li[role="option"]', list); }
+        function setActive(i) {
+            var its = items();
+            its.forEach(function (li) { li.classList.remove('is-active'); li.setAttribute('aria-selected', 'false'); });
+            active = its.length ? (i + its.length) % its.length : -1;
+            if (active >= 0) { its[active].classList.add('is-active'); its[active].setAttribute('aria-selected', 'true'); its[active].scrollIntoView({ block: 'nearest' }); }
+        }
+        function open() { list.hidden = false; box.classList.add('is-open'); input.setAttribute('aria-expanded', 'true'); }
+        function close() { list.hidden = true; box.classList.remove('is-open'); input.setAttribute('aria-expanded', 'false'); active = -1; }
+        function choose(v) { input.value = v; close(); input.dispatchEvent(new Event('change', { bubbles: true })); changed(); }
+
+        function render(filter) {
+            var q = (filter || '').trim().toLowerCase();
+            list.textContent = '';
+            var shown = options.filter(function (o) { return !q || o.toLowerCase().indexOf(q) !== -1; });
+            shown.forEach(function (o) {
+                var li = document.createElement('li'); li.setAttribute('role', 'option'); li.textContent = o;
+                if (o.toLowerCase() === input.value.trim().toLowerCase()) li.classList.add('is-picked');
+                li.addEventListener('mousedown', function (e) { e.preventDefault(); choose(o); });
+                list.appendChild(li);
+            });
+            var typed = (filter || '').trim();
+            if (typed && !options.some(function (o) { return o.toLowerCase() === typed.toLowerCase(); })) {   // any other location
+                var add = document.createElement('li'); add.setAttribute('role', 'option'); add.className = 'is-custom';
+                add.innerHTML = '<i class="bi bi-plus-circle" aria-hidden="true"></i><span></span>';
+                add.lastChild.textContent = 'Use “' + typed + '”';
+                add.addEventListener('mousedown', function (e) { e.preventDefault(); choose(typed); });
+                list.appendChild(add);
+            }
+            if (!list.children.length) { var none = document.createElement('li'); none.className = 'is-empty'; none.textContent = 'Start typing a location'; list.appendChild(none); }
+            active = -1;
+        }
+
+        input.addEventListener('focus', function () { render(''); open(); });          // show the full list on focus
+        input.addEventListener('input', function () { render(input.value); open(); });
+        input.addEventListener('blur', function () { input.value = input.value.replace(/\s+/g, ' ').trim(); close(); });
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) { render(''); open(); } setActive(active + 1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+            else if (e.key === 'Escape') { close(); }
+            else if (e.key === 'Enter') {
+                e.preventDefault();                                                   // Enter never submits the form from this box
+                var its = items();
+                if (active >= 0 && its[active]) { its[active].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); }
+                else if (input.value.trim()) { choose(input.value.trim()); }
+            }
+        });
+        toggle.addEventListener('mousedown', function (e) {
+            e.preventDefault();
+            if (list.hidden) { input.focus(); render(''); open(); } else { close(); }
+        });
+    })();
+
+    /* ---------- upload a document: its text goes into the Job description ---------- */
+    (function () {
+        var box = $('#jfUpload');
+        if (!box) return;
+        var file = $('#jfDocFile'), info = $('#jfDocInfo'), nameEl = $('#jfDocName'), err = $('#jfDocErr'), drop = $('.jf-drop', box);
+        var busy = false;
+
+        function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        // plain text -> simple HTML: blank line = new paragraph, lines starting with - * or a bullet = list
+        function toHtml(text) {
+            var out = [], list = [];
+            function flush() { if (list.length) { out.push('<ul>' + list.join('') + '</ul>'); list = []; } }
+            text.replace(/\r/g, '').split('\n').forEach(function (raw) {
+                var line = raw.trim();
+                if (!line) { flush(); return; }
+                var m = line.match(/^(?:[-*\u2022\u25CF\u25AA]|\d+[.)])\s+(.*)$/);
+                if (m) { list.push('<li>' + esc(m[1]) + '</li>'); return; }
+                flush(); out.push('<p>' + esc(line) + '</p>');
+            });
+            flush();
+            return out.join('');
+        }
+        function fail(msg) { err.textContent = msg; box.classList.add('has-error'); }
+        function reset() { err.textContent = ''; box.classList.remove('has-error'); }
+
+        function send(f) {
+            if (busy) return;
+            reset();
+            if (!/\.(pdf|docx|txt)$/i.test(f.name)) { fail('Please upload a PDF, DOCX or TXT file.'); return; }
+            if (f.size > 4 * 1024 * 1024) { fail('File must be 4 MB or less.'); return; }
+
+            // asked before overwriting what the employer already typed
+            if (editorText() && !window.confirm('This will replace the description you have written. Continue?')) { file.value = ''; return; }
+
+            busy = true; box.classList.add('is-busy'); drop.querySelector('.jf-drop-btn').textContent = 'Reading...';
+            var fd = new FormData(); fd.append('document', f);
+            fetch(box.getAttribute('data-url'), { method: 'POST', body: fd, headers: { 'X-CSRF-TOKEN': box.getAttribute('data-token'), 'Accept': 'application/json' }, credentials: 'same-origin' })
+                .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+                .then(function (res) {
+                    if (!res.ok || !res.j.success) {
+                        var m = res.j && (res.j.message || (res.j.errors && res.j.errors.document && res.j.errors.document[0]));
+                        fail(m || 'We could not read this file. Please try another one.');
+                        return;
+                    }
+                    editable.innerHTML = sanitize(toHtml(res.j.text));
+                    syncEditor(); changed();
+                    nameEl.textContent = res.j.name || f.name;
+                    info.hidden = false;
+                    var f2 = editable.closest('.jf-field'); if (f2) show(f2, '');
+                })
+                .catch(function () { fail('Upload failed. Please check your connection and try again.'); })
+                .then(function () { busy = false; box.classList.remove('is-busy'); drop.querySelector('.jf-drop-btn').textContent = 'Choose file'; file.value = ''; });
+        }
+
+        file.addEventListener('change', function () { if (file.files[0]) send(file.files[0]); });
+        drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+        ['dragenter', 'dragover'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); box.classList.add('is-over'); }); });
+        ['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); box.classList.remove('is-over'); }); });
+        drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) send(f); });
+        $('#jfDocClear').addEventListener('click', function () { info.hidden = true; nameEl.textContent = ''; reset(); });
+    })();
 
     /* ---------- experience only matters for "Experience" jobs ---------- */
     var expField = $('[data-exp]');
