@@ -60,22 +60,8 @@ class PlansController extends Controller
     /** Cart page: the plan added with "Add To Cart", price breakup and coupon box. */
     public function cart(Request $request)
     {
-        $plan = collect(PlanCatalog::jobPlans($this->sample()))
-            ->firstWhere('id', (int) $request->session()->get('employer_cart_plan'));
-
-        $bill = null;
-        if ($plan) {
-            $price = (float) $plan['price'];
-            $mrp = max((float) $plan['mrp'], $price);
-            $gst = round($price * 0.18, 2);   // GST 18% on the selling price
-            $bill = [
-                'sub_total' => $mrp,
-                'discount' => $mrp - $price,
-                'gst' => $gst,
-                'total' => $price + $gst,
-                'percent' => PlanCatalog::discount($plan),
-            ];
-        }
+        $plan = PlanCatalog::cartPlan($this->sample());
+        $bill = $plan ? PlanCatalog::cartTotals($plan) : null;
 
         return view('pages.employer.cart', [
             'account' => $this->account(),

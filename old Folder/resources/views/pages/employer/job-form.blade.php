@@ -415,7 +415,7 @@
     </form>
 </div>
 
-{{-- preview popup: filled by employer-job-form.js --}}
+{{-- preview popup: filled by the employer job-form script --}}
 <div class="modal fade sp-modal jf-preview" id="jfPreview" tabindex="-1" aria-labelledby="jfPreviewTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -436,3 +436,7 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+    @vite('resources/js/employer/job-form.js')
+@endpush

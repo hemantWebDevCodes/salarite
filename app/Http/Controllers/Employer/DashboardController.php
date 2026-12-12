@@ -343,7 +343,7 @@ class DashboardController extends Controller
         return [
             'company_name'  => $name,
             'logo_url'      => $logo,
-            'support_phone' => '+91 8905987208',
+            'support_phone' => config('employer.support_phone'),
         ];
     }
 

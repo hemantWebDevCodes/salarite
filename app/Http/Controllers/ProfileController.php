@@ -20,7 +20,7 @@ class ProfileController extends Controller
         $done = $this->store->completed();
         $start = !in_array('basic', $done, true) ? 1 : (!in_array('work', $done, true) ? 2 : 3);
 
-        return view('pages.profile', [
+        return view('pages.profile.index', [
             'profile'  => $this->store->flat(),
             'done'     => $done,
             'start'    => $start,

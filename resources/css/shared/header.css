@@ -1,0 +1,313 @@
+/* =========================================================
+   SITE HEADER (candidate + employer)
+   Markup: components/header.blade.php           (candidate links)
+           components/employer/header.blade.php  (employer links)
+   Logo:   components/brand-logo.blade.php  (public/images/logo.png)
+
+   Theme: sab colour / shadow app.css ke tokens se aate hain
+   (--soft, --lav, --ink, --primary, --shadow). Header ki shadow card ki shadow jitni hi halki rakhi hai.
+========================================================= */
+:root {
+    --hd-h: 66px;
+    --hd-gap: 10px;
+    --topbar-h: calc(var(--hd-h) + var(--hd-gap) * 2);   /* poori header strip; sidebar isi se niche start hota hai */
+    --hd-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+@media (max-width: 767.98px) {
+    :root { --hd-h: 56px; --hd-gap: 8px; }
+}
+
+/* ---------- strip: poori padding opaque theme gradient hai (scroll par content kahin se nahi dikhta) ---------- */
+.hd {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    padding: var(--hd-gap) var(--page-gutter);
+    background: linear-gradient(100deg, var(--soft) 0%, var(--lav) 50%, var(--soft) 100%);
+    box-shadow: 0 1px 0 rgba(85, 73, 148, .1), 0 8px 20px -14px rgba(42, 34, 91, .35);
+    animation: from-top .5s cubic-bezier(.22, .8, .24, 1) backwards;
+}
+
+/* ---------- floating pill ---------- */
+.hd-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 1600px;
+    height: var(--hd-h);
+    margin-inline: auto;
+    padding: 0 12px 0 20px;
+    background: linear-gradient(100deg, #fff 0%, var(--soft) 40%, var(--lav) 100%);   /* theme gradient */
+    /* border: 1px solid rgba(255, 255, 255, .95); */
+    border-radius: 28px;
+    box-shadow: 0 2px 4px rgba(35, 28, 80, .04), 0 10px 26px -12px rgba(75, 58, 148, .3);
+}
+
+/* ---------- logo ---------- */
+.hd-logo { --logo-h: 32px; }
+.hd-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    padding: 5px 11px;
+    color: var(--primary-dark);
+    background: var(--lav);
+    border-radius: var(--r-pill);
+    font-size: .72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- nav: soft tray, active link = white pill ---------- */
+.hd-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0 auto 0 10px;
+    padding: 4px;
+    list-style: none;
+    background: rgba(85, 73, 148, .08);
+    border-radius: var(--r-pill);
+}
+.hd-nav li { display: flex; }
+.hd-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 17px;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    border-radius: var(--r-pill);
+    font: inherit;
+    font-size: .88rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .2s, background-color .2s, box-shadow .2s, transform .25s var(--hd-spring);
+}
+/* underline: hover par beech se khulti hai, active par hamesha rehti hai */
+.hd-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    width: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #8a6cf6, #4b30b8);
+    transform: translateX(-50%);
+    transition: width .28s var(--hd-spring);
+}
+.hd-link:hover { color: var(--primary-dark); background: rgba(255, 255, 255, .7); }
+.hd-link:hover::after { width: 36%; }
+.hd-link.active { color: var(--primary-dark); background: #fff; box-shadow: 0 2px 8px rgba(75, 58, 148, .14); }
+.hd-link.active::after { width: 22px; }
+.hd-link:focus-visible { outline: 0; box-shadow: var(--ring); }
+
+/* ---------- dropdowns ---------- */
+.hd-menu {
+    --bs-dropdown-min-width: 210px;
+    margin-top: 14px !important;
+    padding: 8px;
+    border: 1px solid #ebe8f6;
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    animation: from-top .2s ease backwards;
+}
+.hd-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: .55rem .7rem;
+    color: var(--ink);
+    border-radius: 10px;
+    font-size: .84rem;
+    font-weight: 500;
+    transition: background-color .18s, color .18s, padding-left .2s;
+}
+.hd-menu .dropdown-item .bi { width: 18px; font-size: 1rem; text-align: center; color: var(--primary); transition: transform .2s; }
+.hd-menu .dropdown-item:hover,
+.hd-menu .dropdown-item:focus { color: var(--primary-dark); background: var(--lav); padding-left: .85rem; }
+.hd-menu .dropdown-item:hover .bi { transform: scale(1.12); }
+.hd-menu .dropdown-item.active { color: var(--primary-dark); background: var(--lav); font-weight: 600; }
+.hd-menu .dropdown-divider { margin: 6px 4px; border-color: #ece9f6; }
+.hd-only-small { display: none; }
+
+/* ---------- search ---------- */
+.hd-search {
+    position: relative;
+    flex: 0 1 clamp(150px, 17vw, 260px);
+    min-width: 0;
+    margin: 0;
+}
+.hd-search .bi {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--ink);
+    font-size: .95rem;
+    pointer-events: none;
+    transition: color .2s, transform .25s var(--hd-spring);
+}
+.hd-search input {
+    width: 100%;
+    height: 42px;
+    padding: 0 16px 0 42px;
+    color: var(--ink);
+    background: var(--lav);
+    border: 1px solid transparent;
+    border-radius: var(--r-pill);
+    font: inherit;
+    font-size: .84rem;
+    font-weight: 500;
+    outline: 0;
+    transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+.hd-search input::placeholder { color: #8b87b3; font-weight: 400; }
+.hd-search input:focus { background: #fff; border-color: var(--primary); box-shadow: var(--ring); }
+.hd-search:focus-within .bi { color: var(--primary); transform: translateY(0) scale(1.12); }
+
+/* ---------- right side ---------- */
+.hd-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.hd-nav + .hd-actions,
+.hd-search + .hd-actions { margin-left: 0; }
+
+.hd-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #e4e0f3;
+    border-radius: 50%;
+    font-size: 1.05rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, transform .25s var(--hd-spring);
+}
+.hd-icon:hover,
+.hd-icon.show,
+.hd-icon.is-active { color: var(--primary-dark); background: var(--lav); border-color: #cbc6e6; box-shadow: 0 4px 10px -6px rgba(75, 58, 148, .4); }
+.hd-icon:focus-visible { outline: 0; box-shadow: var(--ring); }
+.hd-icon .bi { line-height: 1; display: block; transform-origin: 50% 8%; }
+.hd-icon:hover .bi-bell { animation: hd-ring .7s ease; }
+.hd-icon:hover .bi-cart3 { animation: hd-nudge .5s ease; }
+.hd-icon:hover .bi-question-circle { animation: hd-spin .6s ease; }
+
+/* red dot on the bell */
+.hd-dot {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 9px;
+    height: 9px;
+    background: #e5484d;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-sizing: content-box;
+    translate: 25% -25%;
+    animation: hd-pulse 2.4s ease-out infinite;
+}
+/* number on the cart */
+.hd-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    color: #fff;
+    background: linear-gradient(135deg, #7a5cf0, #4b30b8);
+    border: 2px solid #fff;
+    border-radius: var(--r-pill);
+    box-sizing: content-box;
+    font-size: .625rem;
+    font-weight: 700;
+    line-height: 1;
+    animation: hd-pop .45s var(--hd-spring) backwards;
+}
+
+/* account / profile pill */
+.hd-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 12px 0 5px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #e4e0f3;
+    border-radius: var(--r-pill);
+    font: inherit;
+    font-size: .84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s, transform .25s var(--hd-spring);
+}
+.hd-profile:hover,
+.hd-profile.show { color: var(--primary-dark); background: var(--lav); border-color: #cbc6e6; box-shadow: 0 4px 10px -6px rgba(75, 58, 148, .4); }
+.hd-profile:focus-visible { outline: 0; box-shadow: var(--ring); }
+.hd-profile img,
+.hd-profile-ic { flex: none; width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+.hd-profile-ic { display: grid; place-items: center; color: #fff; background: var(--grad-primary); font-size: .95rem; }
+/* My Account: theme gradient sirf round icon me (photo ke liye gradient ring) */
+.hd-profile img { padding: 2px; background: var(--grad-primary); }
+.hd-profile > .bi-chevron-down { font-size: .65rem; opacity: .7; transition: transform .25s; }
+.hd-profile.show > .bi-chevron-down { transform: rotate(180deg); }
+
+/* mobile menu button */
+.hd-menu-btn { display: none; margin-left: -6px; }
+.hd-search-link { display: none; }
+
+
+@keyframes hd-ring  { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-11deg); } 60% { transform: rotate(7deg); } 80% { transform: rotate(-4deg); } }
+@keyframes hd-nudge { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(-3px); } 70% { transform: translateX(2px); } }
+@keyframes hd-spin  { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes hd-pulse { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, .4); } 70%, 100% { box-shadow: 0 0 0 6px rgba(229, 72, 77, 0); } }
+@keyframes hd-pop   { from { transform: scale(0); } to { transform: scale(1); } }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1199.98px) {
+    .hd-search { display: none; }
+    .hd-search-link { display: grid; }
+    .hd-link { padding: 0 13px; }
+    .hd-tag { display: none; }
+}
+/* tablet + phone: nav links profile / account dropdown me chale jaate hain, sidebar drawer menu button se khulta hai */
+@media (max-width: 991.98px) {
+    .hd-bar { gap: 10px; padding: 0 10px 0 14px; border-radius: 24px; }
+    .hd-nav { display: none; }
+    .hd-menu-btn { display: grid; }
+    .hd-bar .hd-actions { margin-left: auto; }
+    .hd-only-small { display: block; }
+}
+@media (max-width: 767.98px) {
+    .hd-bar { border-radius: 20px; }
+    .hd-logo { --logo-h: 34px; }
+    .hd-icon { width: 38px; height: 38px; font-size: 1rem; }
+    .hd-search-link { display: none; }
+    .hd-profile { height: 38px; }
+    .hd-profile-label { display: none; }
+    .hd-profile { padding-right: 9px; }
+}
+@media (max-width: 479.98px) {
+    .hd-bar { gap: 6px; padding-inline: 8px; }
+    .hd-actions { gap: 6px; }
+    .hd-logo { --logo-h: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hd, .hd-menu, .hd-dot, .hd-badge { animation: none; }
+    .hd-icon:hover .bi, .hd-link, .hd-icon, .hd-profile { animation: none !important; transition: none; }
+}

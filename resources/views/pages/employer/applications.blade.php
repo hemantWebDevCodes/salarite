@@ -28,7 +28,7 @@
 
         {{-- Top cards: Applications | Relevant | Valid till | Shortlisted (click to filter the list) --}}
           <section class="emp-app-strip" aria-label="Application summary">
-              @include('pages.employer._job-stats', ['job' => $job, 'current' => in_array($scope, ['all','relevant','shortlisted'], true) ? $scope : null])
+              @include('components.employer.job-summary-stats', ['job' => $job, 'current' => in_array($scope, ['all','relevant','shortlisted'], true) ? $scope : null])
           </section>
         </section>
 
@@ -61,7 +61,7 @@
                         <option value="hold" {{ $statusFilter === 'hold' ? 'selected' : '' }}>On Hold</option>
                         <option value="rejected" {{ $statusFilter === 'rejected' ? 'selected' : '' }}>Rejected</option>
                     </select>
-                    <button class="emp-app-filter-btn" type="submit"><i class="bi bi-search"></i><span>Search</span></button>
+                    <button class="btn btn-primary emp-app-filter-btn" type="submit"><i class="bi bi-search"></i><span>Search</span></button>
                 </form>
 
                 <div class="emp-app-candidate-list" id="candidateList">
@@ -83,7 +83,7 @@
                             <div class="emp-candidate-card-actions">
                                 <button type="button" class="emp-candidate-save" aria-label="Save {{ $candidate['name'] }}" title="Save candidate"><i class="bi bi-bookmark"></i></button>
                                 <button type="button" class="emp-candidate-share" aria-label="Share {{ $candidate['name'] }}" title="Share candidate"><i class="bi bi-share"></i></button>
-                                <button type="button" class="emp-candidate-view" data-open-candidate="{{ $candidate['id'] }}">View Details <i class="bi bi-arrow-right"></i></button>
+                                <button type="button" class="btn btn-primary btn-sm emp-candidate-view" data-open-candidate="{{ $candidate['id'] }}">View Details <i class="bi bi-arrow-right"></i></button>
                             </div>
                         </article>
                     @empty
@@ -106,7 +106,7 @@
                                 @foreach (['shortlisted' => ['Shortlist','bi-bookmark-check'], 'hold' => ['Hold','bi-pause-circle'], 'rejected' => ['Reject','bi-x-circle']] as $action => $meta)
                                     <form method="POST" action="{{ route('employer.applications.status', ['id' => $job['id'], 'candidateId' => $candidate['id']]) }}">
                                         @csrf<input type="hidden" name="status" value="{{ $action }}"><input type="hidden" name="scope" value="{{ $scope }}">
-                                        <button type="submit" class="emp-app-action action-{{ $action }} {{ $candidate['status'] === $action ? 'is-current' : '' }}"><i class="bi {{ $meta[1] }}"></i>{{ $meta[0] }}</button>
+                                        <button type="submit" class="btn btn-sm {{ $candidate['status'] === $action ? 'btn-primary' : 'btn-outline-primary' }} emp-app-action" @if ($candidate['status'] === $action) aria-pressed="true" @endif><i class="bi {{ $meta[1] }}"></i><span>{{ $meta[0] }}</span></button>
                                     </form>
                                 @endforeach
                             </div>
@@ -120,7 +120,7 @@
                                 <section class="emp-app-detail-section"><h4>Contact Information</h4><div class="emp-app-contact"><span><i class="bi bi-envelope"></i>{{ $candidate['email'] }}</span><span><i class="bi bi-telephone"></i>{{ $candidate['phone'] }}</span></div></section>
                                 <section class="emp-app-detail-section"><h4>Resume</h4><div class="emp-app-resume"><i class="bi bi-file-earmark-pdf"></i><span>Resume file not connected in demo data</span></div></section>
                             </div>
-                            <div class="emp-app-contact-footer"><a href="mailto:{{ $candidate['email'] }}"><i class="bi bi-envelope"></i> Contact Candidate</a></div>
+                            <div class="emp-app-contact-footer"><a class="btn btn-primary" href="mailto:{{ $candidate['email'] }}"><i class="bi bi-envelope"></i> Contact Candidate</a></div>
                         </section>
                     @endforeach
                 @else
@@ -134,5 +134,5 @@
 @endsection
 
 @push('scripts')
-    @vite(['resources/js/employer-applications.js'])
+    @vite(['resources/js/employer/applications.js'])
 @endpush

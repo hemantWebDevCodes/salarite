@@ -93,7 +93,7 @@
             @if (count($plans))
                 <div class="sp-plan-grid">
                     @foreach ($plans as $plan)
-                        @include('pages.employer._plan-card', ['plan' => $plan, 'kind' => 'consult', 'service' => $serviceName])
+                        @include('components.employer.plan-card', ['plan' => $plan, 'kind' => 'consult', 'service' => $serviceName])
                     @endforeach
                 </div>
             @else
@@ -139,5 +139,5 @@
     </div>
 </div>
 
-@include('pages.employer._callback-modal')
+@include('components.employer.purchase-callback-modal')
 @endsection

@@ -6,5 +6,4 @@ window.$ = window.jQuery = $;
 
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
-import './custom';
-import './jobs-listing';
+import './shared/footer';

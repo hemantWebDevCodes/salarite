@@ -48,6 +48,30 @@ class PlanCatalog
         return ($mrp > 0 && $mrp > $price) ? (int) round(($mrp - $price) / $mrp * 100) : 0;
     }
 
+    /** The plan added with "Add To Cart" (kept in the session), or null when the cart is empty. */
+    public static function cartPlan(bool $sample): ?array
+    {
+        $id = (int) session('employer_cart_plan');
+
+        return $id ? collect(self::jobPlans($sample))->firstWhere('id', $id) : null;
+    }
+
+    /** Price breakup of one plan: sub_total (MRP), discount, 18% GST and the total to pay. */
+    public static function cartTotals(array $plan): array
+    {
+        $price = (float) $plan['price'];
+        $mrp = max((float) $plan['mrp'], $price);
+        $gst = round($price * 0.18, 2);
+
+        return [
+            'sub_total' => $mrp,
+            'discount' => $mrp - $price,
+            'gst' => $gst,
+            'total' => $price + $gst,
+            'percent' => self::discount($plan),
+        ];
+    }
+
     /** Job posting plans (sample rows only on local; baaki jagah database se). */
     public static function jobPlans(bool $sample): array
     {

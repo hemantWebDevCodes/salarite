@@ -1,0 +1,106 @@
+{
+  "_footer-C_6twZ54.js": {
+    "file": "assets/footer-C_6twZ54.js",
+    "name": "footer"
+  },
+  "_jquery.module-A8BXTC_b.js": {
+    "file": "assets/jquery.module-A8BXTC_b.js",
+    "name": "jquery.module"
+  },
+  "_ui-C2VzPTFW.js": {
+    "file": "assets/ui-C2VzPTFW.js",
+    "name": "ui",
+    "imports": [
+      "_jquery.module-A8BXTC_b.js"
+    ]
+  },
+  "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff": {
+    "file": "assets/bootstrap-icons-BHUGvtHM.woff",
+    "src": "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff"
+  },
+  "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2": {
+    "file": "assets/bootstrap-icons-DJdhg9lH.woff2",
+    "src": "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-_5EeIOLC.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/employer/main.css": {
+    "file": "assets/main-CXOlTdeD.css",
+    "src": "resources/css/employer/main.css",
+    "isEntry": true
+  },
+  "resources/css/employer/registration.css": {
+    "file": "assets/registration-BqGmBkij.css",
+    "src": "resources/css/employer/registration.css",
+    "isEntry": true
+  },
+  "resources/css/pages/jobs-listing.css": {
+    "file": "assets/jobs-listing-DT6uLOOD.css",
+    "src": "resources/css/pages/jobs-listing.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-Bx-dEvnu.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_jquery.module-A8BXTC_b.js",
+      "_footer-C_6twZ54.js"
+    ]
+  },
+  "resources/js/employer/applications.js": {
+    "file": "assets/applications-KAjux5Wr.js",
+    "name": "applications",
+    "src": "resources/js/employer/applications.js",
+    "isEntry": true,
+    "imports": [
+      "_jquery.module-A8BXTC_b.js"
+    ]
+  },
+  "resources/js/employer/job-form.js": {
+    "file": "assets/job-form-jBVVv1U-.js",
+    "name": "job-form",
+    "src": "resources/js/employer/job-form.js",
+    "isEntry": true
+  },
+  "resources/js/employer/main.js": {
+    "file": "assets/main-CJOF-HVR.js",
+    "name": "main",
+    "src": "resources/js/employer/main.js",
+    "isEntry": true,
+    "imports": [
+      "_jquery.module-A8BXTC_b.js",
+      "_footer-C_6twZ54.js",
+      "_ui-C2VzPTFW.js"
+    ]
+  },
+  "resources/js/employer/registration.js": {
+    "file": "assets/registration-Blky7OLL.js",
+    "name": "registration",
+    "src": "resources/js/employer/registration.js",
+    "isEntry": true
+  },
+  "resources/js/pages/jobs-listing.js": {
+    "file": "assets/jobs-listing-GUNmcI79.js",
+    "name": "jobs-listing",
+    "src": "resources/js/pages/jobs-listing.js",
+    "isEntry": true,
+    "imports": [
+      "_jquery.module-A8BXTC_b.js"
+    ]
+  },
+  "resources/js/pages/profile-wizard.js": {
+    "file": "assets/profile-wizard-BMyov1bz.js",
+    "name": "profile-wizard",
+    "src": "resources/js/pages/profile-wizard.js",
+    "isEntry": true,
+    "imports": [
+      "_jquery.module-A8BXTC_b.js",
+      "_ui-C2VzPTFW.js"
+    ]
+  }
+}

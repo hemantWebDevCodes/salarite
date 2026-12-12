@@ -1,5 +1,14 @@
 @extends('layouts.app')
 @section('title', 'Job Listings | Salarite')
+
+@push('styles')
+    @vite('resources/css/pages/jobs-listing.css')
+@endpush
+
+@push('scripts')
+    @vite('resources/js/pages/jobs-listing.js')
+@endpush
+
 @section('content')
 @php
 $jobs = [

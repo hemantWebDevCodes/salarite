@@ -73,7 +73,7 @@
                 </table>
             </div>
 
-            @include('pages.employer._table-pager')
+            @include('components.employer.table-pagination')
         </section>
     </div>
 </div>

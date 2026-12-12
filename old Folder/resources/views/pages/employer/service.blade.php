@@ -93,7 +93,7 @@
             @if (count($plans))
                 <div class="sp-plan-grid">
                     @foreach ($plans as $plan)
-                        @include('pages.employer._plan-card', ['plan' => $plan, 'kind' => 'consult', 'service' => $serviceName])
+                        @include('components.employer.plan-card', ['plan' => $plan, 'kind' => 'consult', 'service' => $serviceName])
                     @endforeach
                 </div>
             @else
@@ -114,7 +114,7 @@
             <div class="sp-section-head"><h2 id="spFaq">Frequently asked questions</h2></div>
             <div class="sp-faq">
                 @foreach ($service['faqs'] as $faq)
-                    <details>
+                    <details name="spFaq" @if ($loop->first) open @endif>
                         <summary><span>{{ $faq[0] }}</span><i class="bi bi-plus-lg" aria-hidden="true"></i></summary>
                         <p>{{ $faq[1] }}</p>
                     </details>
@@ -139,5 +139,5 @@
     </div>
 </div>
 
-@include('pages.employer._callback-modal')
+@include('components.employer.purchase-callback-modal')
 @endsection

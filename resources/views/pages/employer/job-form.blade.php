@@ -43,7 +43,7 @@
         <div class="jf-grid">
 
             {{-- 1. Job basics --}}
-            <section class="jf-card" aria-labelledby="jfBasics">
+            <section class="jf-card" data-card="basics" data-weight="30" aria-labelledby="jfBasics">
                 <header class="jf-card-head">
                     <span class="jf-card-ic"><i class="bi bi-briefcase" aria-hidden="true"></i></span>
                     <div><h2 id="jfBasics">Job basics</h2><p>What are you hiring for?</p></div>
@@ -84,13 +84,13 @@
                         <p class="jf-err" data-err>{{ $err('workplace_type') }}</p>
                     </div>
 
-                    <div class="jf-field {{ $has('vacancies') }}" data-req data-section="loc" data-msg="Enter number of vacancies">
+                    <div class="jf-field {{ $has('vacancies') }}" data-req data-section="basics" data-msg="Enter number of vacancies">
                         <label for="jfVacancies">No. of vacancies <i class="jf-req">*</i></label>
                         <input id="jfVacancies" name="vacancies" type="number" min="1" max="999" inputmode="numeric" value="{{ old('vacancies') }}" placeholder="e.g. 2">
                         <p class="jf-err" data-err>{{ $err('vacancies') }}</p>
                     </div>
 
-                    <div class="jf-field {{ $has('phone') }}" data-req data-section="loc" data-msg="Enter a contact number">
+                    <div class="jf-field {{ $has('phone') }}" data-req data-section="basics" data-msg="Enter a contact number">
                         <label for="jfPhone">Contact number <i class="jf-req">*</i></label>
                         <div class="jf-affix"><span>+91</span><input id="jfPhone" name="phone" type="tel" inputmode="numeric" maxlength="10" value="{{ old('phone') }}" placeholder="10-digit mobile number" autocomplete="tel-national"></div>
                         <p class="jf-err" data-err>{{ $err('phone') }}</p>
@@ -99,7 +99,7 @@
             </section>
 
             {{-- 2. Role and skills --}}
-            <section class="jf-card" aria-labelledby="jfRole">
+            <section class="jf-card" data-card="role" data-weight="20" aria-labelledby="jfRole">
                 <header class="jf-card-head">
                     <span class="jf-card-ic is-blue"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
                     <div><h2 id="jfRole">Role and skills</h2><p>Help the right candidates find this job.</p></div>
@@ -155,7 +155,7 @@
             </section>
 
             {{-- 3. Description (full width) --}}
-            <section class="jf-card is-wide" aria-labelledby="jfDesc">
+            <section class="jf-card is-wide" data-card="desc" data-weight="20" aria-labelledby="jfDesc">
                 <header class="jf-card-head">
                     <span class="jf-card-ic is-green"><i class="bi bi-card-text" aria-hidden="true"></i></span>
                     <div><h2 id="jfDesc">Job description</h2><p>Describe the role, responsibilities and what makes it a good place to work.</p></div>
@@ -198,7 +198,7 @@
             </section>
 
             {{-- 4. Experience and salary --}}
-            <section class="jf-card" aria-labelledby="jfExp">
+            <section class="jf-card" data-card="exp" data-weight="12" aria-labelledby="jfExp">
                 <header class="jf-card-head">
                     <span class="jf-card-ic is-orange"><i class="bi bi-currency-rupee" aria-hidden="true"></i></span>
                     <div><h2 id="jfExp">Experience and salary</h2><p>Set the range you are comfortable with.</p></div>
@@ -249,7 +249,7 @@
             </section>
 
             {{-- 5. Location --}}
-            <section class="jf-card" aria-labelledby="jfLoc">
+            <section class="jf-card" data-card="loc" data-weight="10" aria-labelledby="jfLoc">
                 <header class="jf-card-head">
                     <span class="jf-card-ic is-pink"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
                     <div><h2 id="jfLoc">Location and hiring</h2><p>Where will the person work?</p></div>
@@ -286,7 +286,7 @@
             </section>
 
             {{-- 6. Desired candidate: profile --}}
-            <section class="jf-card" aria-labelledby="jfCand">
+            <section class="jf-card" data-card="cand" data-weight="4" aria-labelledby="jfCand">
                 <header class="jf-card-head">
                     <span class="jf-card-ic"><i class="bi bi-person-check" aria-hidden="true"></i></span>
                     <div><h2 id="jfCand">Desired candidate</h2><p>Optional. Helps us suggest better matches.</p></div>
@@ -331,7 +331,7 @@
             </section>
 
             {{-- 7. Desired candidate: experience, salary, location --}}
-            <section class="jf-card" aria-labelledby="jfCand2">
+            <section class="jf-card" data-card="cand2" data-weight="4" aria-labelledby="jfCand2">
                 <header class="jf-card-head">
                     <span class="jf-card-ic is-blue"><i class="bi bi-sliders" aria-hidden="true"></i></span>
                     <div><h2 id="jfCand2">Candidate range and location</h2><p>Optional. Where should candidates be from?</p></div>
@@ -406,16 +406,16 @@
                 <li data-check="loc">Location</li>
             </ul>
             <div class="jf-actions">
-                <a class="sp-btn sp-btn-ghost" href="{{ route('employer.dashboard') }}">Cancel</a>
-                <button type="submit" name="action" value="draft" class="sp-btn sp-btn-soft"><i class="bi bi-bookmark"></i> Save draft</button>
-                <button type="button" class="sp-btn sp-btn-soft" data-bs-toggle="modal" data-bs-target="#jfPreview"><i class="bi bi-eye"></i> Preview</button>
+                <a class="sp-btn sp-btn-ghost" href="{{ route('employer.dashboard') }}"><span>Cancel</span></a>
+                <button type="submit" name="action" value="draft" class="sp-btn sp-btn-soft" aria-label="Save draft"><i class="bi bi-bookmark"></i><span>Save draft</span></button>
+                <button type="button" class="sp-btn sp-btn-soft" data-bs-toggle="modal" data-bs-target="#jfPreview" aria-label="Preview"><i class="bi bi-eye"></i><span>Preview</span></button>
                 <button type="submit" name="action" value="post" class="sp-btn sp-btn-primary"><i class="bi bi-send"></i> Post job</button>
             </div>
         </div>
     </form>
 </div>
 
-{{-- preview popup: filled by employer-job-form.js --}}
+{{-- preview popup: filled by the employer job-form script --}}
 <div class="modal fade sp-modal jf-preview" id="jfPreview" tabindex="-1" aria-labelledby="jfPreviewTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -436,3 +436,7 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+    @vite('resources/js/employer/job-form.js')
+@endpush

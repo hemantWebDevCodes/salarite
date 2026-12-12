@@ -21,7 +21,7 @@ trait EmployerPage
         return [
             'company_name'  => $draft['gst']['trade_name'] ?? $draft['data']['company_name'] ?? 'Your company',
             'logo_url'      => $logo,
-            'support_phone' => '+91 8905987208',
+            'support_phone' => config('employer.support_phone'),
         ];
     }
 

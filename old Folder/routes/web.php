@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,5 +19,10 @@ Route::post('/profile/parse-resume', [ProfileController::class, 'parseResume'])
 Route::get('/employer/registration', function () {
     return view('employer.registration.index');
 })->name('employer.registration');
+
+// Footer newsletter signup (candidate + employer pages)
+Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])
+    ->middleware('throttle:6,1')
+    ->name('newsletter.subscribe');
 
 require __DIR__.'/employer.php';

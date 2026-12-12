@@ -69,9 +69,9 @@
         </aside>
 
         <div class="emp-main">
-            @include('pages.employer._company')
-            @include('pages.employer._registration')
-            @include('pages.employer._logo')
+            @include('components.employer.onboarding-company-preview')
+            @include('components.employer.onboarding-registration-fields')
+            @include('components.employer.onboarding-logo-upload')
 
             <section class="module emp-submitted {{ $submitted ? 'show' : '' }}" id="submittedCard">
                 <span class="emp-tick"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
@@ -85,6 +85,6 @@
         </div>
     </div>
 
-    @include('pages.employer._done')
+    @include('components.employer.onboarding-success-modal')
 </div>
 @endsection

@@ -1,0 +1,48 @@
+/* =========================================================
+   Salarite logo  (markup: components/brand-logo.blade.php)
+   Image ho to image, nahi to text fallback. Size sirf --logo-h / --logo-fs se badlo.
+========================================================= */
+.sl-logo { --logo-h: 40px; --logo-fs: 28px; display: inline-flex; align-items: center; flex: none; line-height: 1; text-decoration: none; }
+.sl-logo-img { display: block; height: var(--logo-h); width: auto; max-width: 100%; object-fit: contain; }
+
+.sl-logo-text {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 7px;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: var(--logo-fs);
+    font-weight: 700;
+    letter-spacing: .05em;
+    line-height: 1;
+    color: #24165f;
+}
+.sl-logo-text sup { position: relative; top: .3em; margin-left: 2px; font-size: .28em; vertical-align: top; }
+.sl-logo-text::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 10%;
+    bottom: 0;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #bfe3f2, #c9a9f0 55%, #b4d98b);
+}
+.sl-logo:hover .sl-logo-text { color: #24165f; }
+
+/* footer (dark purple background) */
+.sl-logo--light { --logo-h: 52px; --logo-fs: clamp(2rem, 3.2vw, 2.7rem); }
+.sl-logo--light .sl-logo-text,
+.sl-logo--light:hover .sl-logo-text { color: #fff; padding-bottom: 9px; }
+.sl-logo--light .sl-logo-text::after { height: 4px; }
+
+@media (max-width: 575.98px) {
+    .sl-logo { --logo-h: 32px; --logo-fs: 22px; }
+    .sl-logo--light { --logo-h: 46px; --logo-fs: 2rem; }
+}
+
+
+/* hover: sirf halka lift (shine / scale nahi) */
+.sl-logo { transition: transform .25s ease; }
+.sl-logo:hover { transform: translateY(-1px); }
+.sl-logo:focus-visible { outline: 2px solid var(--primary, #554994); outline-offset: 3px; border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { .sl-logo { transition: none; } .sl-logo:hover { transform: none; } }

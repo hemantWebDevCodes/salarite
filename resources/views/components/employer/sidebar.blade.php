@@ -6,8 +6,7 @@
         ['Virtual HR', 'bi-headset', route('employer.virtual-hr'), 'employer.virtual-hr'],
         ['Billing & Payments', 'bi-credit-card', route('employer.billing'), 'employer.billing*'],
         ['My Subscription', 'bi-stars', route('employer.subscription'), 'employer.subscription', 'employer.plans'],
-        ['Users', 'bi-people', route('employer.users'), 'employer.users*'],
-        ['HRMS', 'bi-grid', '#'],
+        ['Users', 'bi-people', route('employer.users'), 'employer.users*']
     ];
 @endphp
 <aside class="sidebar" id="empSidebar" aria-label="My account">

@@ -2,7 +2,7 @@
 
 @section('title', 'Employer Registration | Salarite')
 
-@section('employer-content')
+@section('content')
 <div class="emp-page-heading">
     <div class="emp-heading-icon"><i class="bi bi-briefcase-fill"></i></div>
     <div>
@@ -124,9 +124,9 @@
 <div class="emp-quick-tip"><span class="emp-tip-icon"><i class="bi bi-lightbulb-fill"></i></span><div><strong>Quick tip</strong><p>Complete your company profile to help candidates recognize and trust your organization.</p></div><small><i class="bi bi-check-circle-fill"></i> Better visibility to candidates</small></div>
 @endsection
 
-@push('employer-styles')
-<link rel="stylesheet" href="{{ asset('css/employer-registration.css') }}">
+@push('styles')
+@vite('resources/css/employer/registration.css')
 @endpush
-@push('employer-scripts')
-<script src="{{ asset('js/employer-registration.js') }}"></script>
+@push('scripts')
+@vite('resources/js/employer/registration.js')
 @endpush

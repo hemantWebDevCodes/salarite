@@ -105,8 +105,12 @@ class DashboardController extends Controller
         $savedStatuses = session("employer_application_statuses.{$id}", []);
         foreach ($candidates as &$candidate) {
             $candidate['status'] = $savedStatuses[$candidate['id']] ?? $candidate['status'];
+            $skillDepth = min(18, count($candidate['skills']) * 3);
+            $candidate['match_score'] = min(98, ($candidate['relevant'] ? 72 : 48) + $skillDepth);
         }
         unset($candidate);
+
+        usort($candidates, fn (array $a, array $b) => $b['match_score'] <=> $a['match_score']);
 
         $scope = $request->query('scope', 'all');
         $scope = in_array($scope, ['all', 'relevant', 'shortlisted', 'hold', 'rejected'], true) ? $scope : 'all';
@@ -343,7 +347,7 @@ class DashboardController extends Controller
         return [
             'company_name'  => $name,
             'logo_url'      => $logo,
-            'support_phone' => '+91 8905987208',
+            'support_phone' => config('employer.support_phone'),
         ];
     }
 

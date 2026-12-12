@@ -47,7 +47,7 @@
             @if (count($plans[$key]))
                 <div class="sp-plan-grid {{ $kinds[$key] === 'job' ? 'is-job' : '' }}">
                     @foreach ($plans[$key] as $plan)
-                        @include('pages.employer._plan-card', ['plan' => $plan, 'kind' => $kinds[$key], 'service' => $services[$key]])
+                        @include('components.employer.plan-card', ['plan' => $plan, 'kind' => $kinds[$key], 'service' => $services[$key]])
                     @endforeach
                 </div>
             @else
@@ -80,7 +80,7 @@
     </section>
 </div>
 
-@include('pages.employer._callback-modal')
+@include('components.employer.purchase-callback-modal')
 @endsection
 
 @push('scripts')

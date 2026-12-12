@@ -46,7 +46,7 @@
             @if ($isSample)
                 <span class="emp-sample">Sample data</span>
             @endif
-            <a class="btn btn-primary emp-post" href="{{ $postJobUrl }}"><i class="bi bi-plus-lg"></i> Create Job</a>
+            <a class="btn btn-primary emp-post" href="{{ $postJobUrl }}"><i class="bi bi-plus-lg"></i> Post a Job</a>
         </section>
 
         @if (session('status'))
@@ -74,6 +74,15 @@
                 @endforeach
             </nav>
 
+            {{-- job count + List / Grid switch (switch only shows when two cards fit in a row) --}}
+            <div class="emp-viewbar">
+                <span class="emp-viewbar-text"><b>{{ $found }}</b> {{ $found === 1 ? 'job' : 'jobs' }}</span>
+                <div class="emp-view-toggle" role="group" aria-label="Card layout">
+                    <button type="button" class="emp-view-btn" data-cols="1" aria-pressed="false" title="One card per row"><i class="bi bi-view-stacked" aria-hidden="true"></i><span>List</span></button>
+                    <button type="button" class="emp-view-btn" data-cols="2" aria-pressed="true" title="Two cards per row"><i class="bi bi-grid-fill" aria-hidden="true"></i><span>Grid</span></button>
+                </div>
+            </div>
+
             <form class="emp-find" action="{{ route('employer.dashboard') }}" method="get" role="search" id="empFind">
                 @if ($tab !== 'all')
                     <input type="hidden" name="tab" value="{{ $tab }}">
@@ -99,26 +108,17 @@
                         @endforeach
                     </select>
                 </label>
-                <button class="btn btn-primary emp-find-btn" type="submit"><i class="bi bi-search" aria-hidden="true"></i><span>Search</span></button>
+                <button class="btn btn-primary emp-find-btn" type="submit" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i><span>Search</span></button>
                 @if ($filtering)
-                    <a class="btn btn-outline-primary emp-find-clear" href="{{ route('employer.dashboard') }}"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Clear</span></a>
+                    <a class="btn btn-outline-primary emp-find-clear" href="{{ route('employer.dashboard') }}" aria-label="Clear search and filters"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Clear</span></a>
                 @endif
             </form>
         </section>
 
-        {{-- View switch: 1 per row / 2 per row --}}
-        <div class="emp-viewbar">
-            <span class="emp-viewbar-text"><b>{{ $found }}</b> {{ $found === 1 ? 'job' : 'jobs' }}</span>
-            <div class="emp-view-toggle" role="group" aria-label="Card layout">
-                <button type="button" class="emp-view-btn" data-cols="1" aria-pressed="false" title="One card per row"><i class="bi bi-view-stacked" aria-hidden="true"></i><span>List</span></button>
-                <button type="button" class="emp-view-btn" data-cols="2" aria-pressed="true" title="Two cards per row"><i class="bi bi-grid-fill" aria-hidden="true"></i><span>Grid</span></button>
-            </div>
-        </div>
-
         {{-- Jobs --}}
         <div class="emp-list is-grid" id="empList" aria-live="polite">
             @foreach ($jobs as $job)
-                @include('pages.employer._job-card', ['job' => $job, 'i' => $loop->index])
+                @include('components.employer.job-card', ['job' => $job, 'i' => $loop->index])
             @endforeach
 
             @if (count($jobs) === 0)

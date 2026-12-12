@@ -28,7 +28,7 @@
 
         {{-- Top cards: Applications | Relevant | Valid till | Shortlisted (click to filter the list) --}}
           <section class="emp-app-strip" aria-label="Application summary">
-              @include('pages.employer._job-stats', ['job' => $job, 'current' => in_array($scope, ['all','relevant','shortlisted'], true) ? $scope : null])
+              @include('components.employer.job-summary-stats', ['job' => $job, 'current' => in_array($scope, ['all','relevant','shortlisted'], true) ? $scope : null])
           </section>
         </section>
 
@@ -72,6 +72,7 @@
                                 <div class="emp-candidate-name-row"><h3>{{ $candidate['name'] }}</h3>
                                     @if ($candidate['relevant'])<span class="emp-candidate-relevant"><i class="bi bi-check-circle-fill"></i> Relevant</span>@endif
                                     <span class="emp-candidate-status status-{{ $candidate['status'] }}">{{ $statusLabels[$candidate['status']] ?? 'Applied' }}</span>
+                                    <span class="emp-candidate-match" title="Profile match"><i class="bi bi-bullseye"></i>{{ $candidate['match_score'] }}% match</span>
                                 </div>
                                 <p class="emp-candidate-role">{{ $candidate['role'] }} <span>•</span> {{ $candidate['experience'] }}</p>
                                 <div class="emp-candidate-meta"><span><i class="bi bi-geo-alt"></i>{{ $candidate['location'] }}</span><span><i class="bi bi-mortarboard"></i>{{ $candidate['education'] }}</span><span><i class="bi bi-calendar-check"></i>{{ $candidate['applied'] }}</span></div>
@@ -134,5 +135,5 @@
 @endsection
 
 @push('scripts')
-    @vite(['resources/js/employer-applications.js'])
+    @vite(['resources/js/employer/applications.js'])
 @endpush

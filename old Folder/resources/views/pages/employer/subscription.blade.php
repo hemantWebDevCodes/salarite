@@ -138,5 +138,5 @@
     </div>
 </div>
 
-@include('pages.employer._callback-modal')
+@include('components.employer.purchase-callback-modal')
 @endsection

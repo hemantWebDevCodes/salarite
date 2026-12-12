@@ -39,7 +39,7 @@
 
             @unless ($isDraft)
                 {{-- Same four cards as the job list: Applications | Relevant | Valid till | Shortlisted --}}
-                @include('pages.employer._job-stats', ['job' => $job])
+                @include('components.employer.job-summary-stats', ['job' => $job])
             @endunless
         </section>
 
