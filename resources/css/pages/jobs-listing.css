@@ -8,51 +8,18 @@
 
 .jobs-heading {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 20px;
-    margin: 4px 0 22px
-}
-
-.jobs-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    color: #6557a3;
-    font-size: .7rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-    margin-bottom: 7px
+    margin: 0 0 4px
 }
 
 .jobs-heading h1 {
-    font-size: clamp(1.65rem, 2.2vw, 2.1rem);
-    font-weight: 700;
-    letter-spacing: -.045em;
-    margin: 0 0 4px;
-    color: #19172e
-}
-
-.jobs-heading p {
+    font-size: clamp(1.60rem, 2.1vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.06rem;
     margin: 0;
-    color: #77758c;
-    font-size: .92rem
-}
-
-.jobs-heading-note {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #77758c;
-    font-size: .78rem;
-    padding: 10px 13px;
-    border: 1px solid #ebe8f7;
-    border-radius: 12px;
-    background: #fff
-}
-
-.jobs-heading-note i {
-    color: #755bd0
+    color: var(--primary)
 }
 
 .jobs-view-toggle {
@@ -83,27 +50,28 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 0 1px 12px
+    gap: 12px;
+    margin: 0 0 12px
 }
 
 .jobs-results-head h2 {
     font-size: 1.04rem;
-    font-weight: 700;
-    margin: 0 0 2px
+    font-weight: 400;
+    margin: 0;
+    color: var(--primary-dark);
 }
 
-.jobs-results-head p {
+.jobs-count {
     font-size: .76rem;
     color: #89859a;
     margin: 0
 }
 
-.job-status i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #31ad79;
-    display: inline-block
+.jobs-tools-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px
 }
 
 .jobs-grid {
@@ -116,18 +84,18 @@
 .job-card {
     min-width: 0;
     background: #fff;
-    border: 1px solid #eae7f4;
-    border-radius: 15px;
-    padding: 17px 17px 14px;
-    box-shadow: 0 3px 12px rgba(50, 38, 105, .045);
+    border: 0;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 4px 18px -8px rgba(75, 58, 148, .16);
     display: flex;
     flex-direction: column;
-    transition: border-color .18s, box-shadow .18s, transform .18s
+    gap: 14px;
+    transition: box-shadow .18s, transform .18s
 }
 
 .job-card:hover {
-    border-color: #d6cff0;
-    box-shadow: 0 8px 22px rgba(62, 48, 125, .09);
+    box-shadow: 0 10px 28px -10px rgba(75, 58, 148, .26);
     transform: translateY(-2px)
 }
 
@@ -139,43 +107,15 @@
 }
 
 .job-icon {
-    width: 52px;
-    height: 52px;
-    flex: 0 0 52px;
-    border-radius: 13px;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
-    font-size: 1.35rem
-}
-
-.job-icon.violet {
-    background: #f0edff;
-    color: #6955bd
-}
-
-.job-icon.rose {
-    background: #fff0f3;
-    color: #d95b79
-}
-
-.job-icon.cyan {
-    background: #eafaff;
-    color: #16a8c5
-}
-
-.job-icon.blue {
-    background: #edf3ff;
-    color: #4775cb
-}
-
-.job-icon.orange {
-    background: #fff4e8;
-    color: #d98a38
-}
-
-.job-icon.green {
-    background: #eaf8f0;
-    color: #27996a
+    font-size: 1.25rem;
+    background: var(--lav, #eeecf9);
+    color: var(--primary, #554994)
 }
 
 .job-main-info {
@@ -191,50 +131,63 @@
     flex-wrap: wrap
 }
 
-.job-title-line h3 {
-    font-size: .98rem;
-    line-height: 1.35;
-    font-weight: 700;
-    letter-spacing: -.025em;
-    margin: 0;
-    color: #201d3c
-}
-
 .job-status {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     color: #29966b;
     font-size: .64rem;
-    font-weight: 700;
+    font-weight: 600;
     background: #edfaf4;
     border-radius: 99px;
-    padding: 3px 7px
+    padding: 3px 8px
 }
 
 .job-status i {
     width: 5px;
-    height: 5px
+    height: 5px;
+    border-radius: 50%;
+    background: #31ad79;
+    display: inline-block
+}
+
+.job-status.is-inactive {
+    color: #8c89a6;
+    background: #f3f2f7
+}
+
+.job-status.is-inactive i {
+    background: #aaa7bd
+}
+
+.job-main-info h3 {
+    font-size: 1rem;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    margin: 0;
+    color: var(--ink, #3a3568)
 }
 
 .job-meta {
     display: flex;
-    gap: 11px;
     flex-wrap: wrap;
-    margin-top: 7px;
-    color: #77738a;
-    font-size: .7rem
-}
-
-.job-meta span {
-    display: inline-flex;
     align-items: center;
-    gap: 4px
+    margin-top: 4px;
+    color: #77738a;
+    font-size: .78rem;
+    font-weight: 400
 }
 
-.job-meta i {
-    color: #8b80b7;
-    font-size: .78rem
+.job-meta span+span::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin: 0 8px;
+    border-radius: 50%;
+    background: #b9b5cc;
+    vertical-align: middle
 }
 
 .job-actions {
@@ -244,12 +197,12 @@
 }
 
 .job-icon-btn {
-    width: 30px;
-    height: 30px;
-    border: 1px solid transparent;
-    background: #fff;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: transparent;
     color: #77718f;
-    border-radius: 8px;
+    border-radius: 9px;
     display: grid;
     place-items: center;
     font-size: .95rem
@@ -277,13 +230,13 @@
     position: absolute;
     z-index: 20;
     right: 0;
-    top: 35px;
+    top: 36px;
     width: 166px;
     padding: 5px;
     background: #fff;
-    border: 1px solid #e9e5f3;
-    border-radius: 10px;
-    box-shadow: 0 10px 28px rgba(34, 25, 75, .15)
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px -8px rgba(34, 25, 75, .25)
 }
 
 .share-menu button {
@@ -313,69 +266,87 @@
     color: #0a66c2
 }
 
-.job-description {
-    font-size: .76rem;
-    color: #77748a;
-    line-height: 1.5;
-    margin: 13px 0 10px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden
-}
-
 .job-tags {
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 14px
+    margin: 0
 }
 
-.job-tags span,
-.job-tags small {
-    font-size: .66rem;
-    font-weight: 700;
-    padding: 5px 9px;
+.job-tags span {
+    font-size: .74rem;
+    font-weight: 500;
+    padding: 5px 11px;
     border-radius: 99px;
-    background: #f3f0fc;
-    color: #62539d
+    background: #f3f1fc;
+    color: var(--primary, #554994)
 }
 
-.job-tags small {
-    background: #f7f6fa;
-    color: #88849a;
-    font-weight: 600
+.job-tags .job-tag-more {
+    background: transparent;
+    color: #8c89a6;
+    padding-inline: 4px
 }
 
 .job-card-bottom {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    gap: 12px;
     margin-top: auto;
-    padding-top: 11px;
-    border-top: 1px solid #f0eef5
+    padding-top: 14px;
+    border-top: 0;
+    background: linear-gradient(#f3f1fc, #f3f1fc) top / 100% 1px no-repeat
+}
+
+.job-figures {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px
+}
+
+.job-vacancy {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    background: none;
+    color: #77738a;
+    font-size: .78rem;
+    font-weight: 500;
+    white-space: nowrap
+}
+
+.job-vacancy i {
+    width: 3px;
+    height: 3px;
+    margin: 0 8px;
+    border-radius: 50%;
+    background: #b9b5cc
+}
+
+.job-card-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px
+}
+
+.job-card-btns .btn {
+    justify-content: center
 }
 
 .job-salary {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    color: #292543;
-    font-size: .79rem;
-    font-weight: 700
+    color: var(--primary-dark, #443a7a);
+    font-size: .95rem;
+    font-weight: 600
 }
 
-.job-salary i {
-    color: #7768b2;
-    font-size: .9rem
-}
-
-.btn-apply {
+.btn-apply,
+.btn-view {
     min-height: 36px;
-    padding: 0 14px;
-    font-size: .75rem;
-    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: .80rem;
+    border-radius: 20px;
     white-space: nowrap
 }
 
@@ -387,13 +358,18 @@
     padding: 16px 19px
 }
 
-.jobs-grid.is-list .job-description {
-    margin-left: 64px;
-    margin-top: 8px
+.jobs-grid.is-list .job-tags {
+    margin-left: 60px
 }
 
-.jobs-grid.is-list .job-tags {
-    margin-left: 64px
+.jobs-grid.is-list .job-card-bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between
+}
+
+.jobs-grid.is-list .job-card-btns {
+    min-width: 280px
 }
 
 .jobs-empty {
@@ -418,7 +394,7 @@
 
 .jobs-empty h3 {
     font-size: 1rem;
-    font-weight: 700
+    font-weight: 600
 }
 
 .jobs-empty p {
@@ -493,11 +469,7 @@
 
 @media(max-width:767.98px) {
     .jobs-heading {
-        align-items: flex-start
-    }
-
-    .jobs-heading-note {
-        display: none
+        align-items: center
     }
 
     .jobs-page {
@@ -523,13 +495,13 @@
     }
 
     .job-icon {
-        width: 45px;
-        height: 45px;
-        flex-basis: 45px
+        width: 42px;
+        height: 42px;
+        flex-basis: 42px
     }
 
-    .job-title-line h3 {
-        font-size: .9rem
+    .job-main-info h3 {
+        font-size: .92rem
     }
 
     .job-meta {
@@ -541,21 +513,23 @@
     }
 
     .job-salary {
-        font-size: .72rem
+        font-size: .88rem
     }
 
-    .btn-apply {
-        padding: 0 10px
+    .btn-apply,
+    .btn-view {
+        padding: 0 8px
     }
 }
 
 /* =========================================================
    Filter & sort sidebar (candidate jobs page)
    desktop: sticky left column | below 1200px: slide-in drawer
+   Sirf theme tokens (--primary, --primary-dark, --lav, --ink, --muted). Font weight max 600.
 ========================================================= */
 .jobs-layout {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 320px minmax(0, 1fr);
     gap: 20px;
     align-items: start
 }
@@ -568,12 +542,6 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr))
 }
 
-.jobs-head-tools {
-    display: flex;
-    align-items: center;
-    gap: 10px
-}
-
 .jobs-filter-toggle {
     display: none;
     align-items: center;
@@ -583,7 +551,7 @@
     border: 1px solid #e0dbf2;
     border-radius: 10px;
     background: #fff;
-    color: #554994;
+    color: var(--primary, #554994);
     font-size: .78rem;
     font-weight: 600;
     transition: background-color .18s, border-color .18s
@@ -601,244 +569,16 @@
     display: inline-grid;
     place-items: center;
     border-radius: 999px;
-    background: #554994;
+    background: var(--primary, #554994);
     color: #fff;
     font-size: .68rem;
     font-weight: 600
 }
 
-.jf-badge[hidden] {
-    display: none
-}
-
-.jf-panel {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: #fff;
-    border: 1px solid #e9e6f5;
-    border-radius: 22px;
-    box-shadow: 0 3px 12px rgba(50, 38, 105, .06)
-}
-
-.jf-head {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 16px 20px;
-    border-bottom: 1px solid #eeebf7
-}
-
-.jf-head h2 {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 500;
-    color: #19172e
-}
-
-.jf-clear {
-    margin-left: auto;
-    padding: 4px 0;
-    border: 0;
-    background: transparent;
-    color: #554994;
-    font-size: .82rem;
-    font-weight: 600
-}
-
-.jf-clear:hover {
-    color: #332b60;
-    text-decoration: underline;
-    text-underline-offset: 3px
-}
-
+.jf-badge[hidden],
 .jf-clear[hidden],
-.jf-note[hidden],
-.jf-chip[hidden] {
+.jf-dd-menu[hidden] {
     display: none
-}
-
-.jf-close {
-    display: none;
-    width: 32px;
-    height: 32px;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    background: #f3f1fc;
-    color: #554994
-}
-
-.jf-body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: visible;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 18px 20px;
-    scrollbar-width: none;
-    -ms-overflow-style: none
-}
-
-.jf-body::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0
-}
-
-.jf-col {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    min-width: 0
-}
-
-.jf-sort {
-    display: flex;
-    flex-direction: column;
-    gap: 9px
-}
-
-@media (min-width: 1200px) and (min-height: 940px) {
-    .jf-panel {
-        position: sticky;
-        top: calc(var(--topbar-h, 60px) + 20px)
-    }
-}
-
-.jf-group {
-    display: flex;
-    flex-direction: column;
-    gap: 9px
-}
-
-.jf-title {
-    margin: 0;
-    font-size: .84rem;
-    font-weight: 700;
-    color: #19172e
-}
-
-.jf-sort {
-    padding: 14px;
-    background: #f3f1fc;
-    border-radius: 18px
-}
-
-.jf-sort .jf-title {
-    margin-bottom: 10px
-}
-
-.jf-sort-box {
-    padding: 10px;
-    background: #fff;
-    border-radius: 14px
-}
-
-.jf-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px
-}
-
-.jf-chip {
-    padding: 6px 13px;
-    border: 1px solid #e3dff2;
-    border-radius: 999px;
-    background: #fff;
-    color: #38354f;
-    font-size: .77rem;
-    font-weight: 500;
-    line-height: 1.4;
-    transition: background-color .18s, border-color .18s, color .18s, transform .18s
-}
-
-.jf-chip:hover {
-    border-color: #b8afe0;
-    color: #443a7a;
-    transform: translateY(-1px)
-}
-
-.jf-chip.is-on {
-    background: #554994;
-    border-color: #554994;
-    color: #fff;
-    font-weight: 600
-}
-
-.jf-input {
-    width: 100%;
-    height: 40px;
-    padding: 0 13px;
-    border: 1px solid #e3dff2;
-    border-radius: 12px;
-    background-color: #f8f7fd;
-    color: #24213e;
-    font: inherit;
-    font-size: .82rem;
-    outline: none;
-    transition: border-color .15s, box-shadow .15s, background-color .15s
-}
-
-.jf-input::placeholder {
-    color: #8b87a0
-}
-
-.jf-input:focus {
-    background-color: #fff;
-    border-color: #554994;
-    box-shadow: 0 0 0 3px rgba(85, 73, 148, .14)
-}
-
-.jf-select {
-    appearance: none;
-    padding-right: 34px;
-    cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%23554994' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 13px center
-}
-
-.jf-two {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px
-}
-
-.jf-note {
-    margin: 0;
-    color: #8b87a0;
-    font-size: .76rem
-}
-
-.jf-foot {
-    flex: none;
-    display: flex;
-    gap: 10px;
-    padding: 14px 20px;
-    background: #fff;
-    border-top: 1px solid #eeebf7
-}
-
-.jf-foot .btn {
-    --bs-btn-border-radius: 14px;
-    --bs-btn-font-size: .86rem;
-    --bs-btn-font-weight: 600;
-    min-height: 44px
-}
-
-.jf-foot .btn-outline-primary {
-    --bs-btn-border-color: #554994;
-    padding-inline: 1.4rem
-}
-
-.jf-foot .btn-primary {
-    flex: 1;
-    background-image: linear-gradient(90deg, #554994, #6f5fb8)
 }
 
 .jf-backdrop {
@@ -849,231 +589,248 @@ body.jf-lock {
     overflow: hidden
 }
 
-/* =========================================================
-   Filter sidebar look: clean + flat. One soft shadow on the panel only,
-   sections split by thin lines, inputs are soft lavender fields (no shadow, no boxes inside boxes)
-========================================================= */
-.jobs-page {
-    padding-top: 4px
-}
-
-.jobs-layout {
-    align-items: start
-}
-
-.jobs-results .jobs-heading {
-    margin-top: 0
-}
-
+/* panel */
 .jf-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     background: #fff;
-    border: 1px solid #e4e0f4;
+    border : 1px solid #e0dbf2; 
     border-radius: 20px;
-    box-shadow: 0 14px 32px -20px rgba(75, 58, 148, .38)
+    box-shadow: 0 4px 18px -8px rgba(75, 58, 148, .18)
 }
 
+@media (min-width: 1200px) {
+    .jf-panel {
+        position: relative
+    }
+}
+
+/* header */
 .jf-head {
-    padding: 16px 20px;
-    background: linear-gradient(100deg, #fff 0%, var(--lav, #eeecf9) 100%);
-    border-bottom: 1px solid #ebe8f7
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid #ebe7f8;
 }
 
 .jf-head h2 {
-    color: var(--primary-dark, #443a7a);
-    font-size: 1.2rem
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--primary-dark)
 }
 
-.jf-body {
-    gap: 0;
-    padding: 4px 20px 10px
-}
-
-.jf-group,
-.jf-sort {
-    gap: 8px;
-    padding: 15px 0;
-    background: none;
-    border: 0;
-    border-bottom: 1px solid #f0eef8;
-    border-radius: 0;
-    box-shadow: none
-}
-
-.jf-body>section:last-child {
-    border-bottom: 0
-}
-
-.jf-sort .jf-title {
-    margin-bottom: 0
-}
-
-.jf-sort-box {
+.jf-clear {
+    margin-left: auto;
     padding: 0;
-    background: none
+    border: 0;
+    background: none;
+    color: var(--primary, #554994);
+    font-size: .88rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer
+}
+
+.jf-clear:hover {
+    color: var(--primary-dark, #443a7a);
+    text-decoration: underline
+}
+
+.jf-close {
+    display: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--lav, #eeecf9);
+    color: var(--primary, #554994);
+    cursor: pointer
+}
+
+/* body */
+.jf-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+    padding: 20px
+}
+
+.jf-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
 }
 
 .jf-title {
-    color: var(--muted, #595d91);
-    font-size: .78rem;
-    font-weight: 600;
-    letter-spacing: 0;
-    text-transform: none
-}
-
-.jf-field {
-    position: relative;
-    min-width: 0
-}
-
-.jf-field>.bi {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    translate: 0 -50%;
-    color: #8a7fc4;
-    font-size: .88rem;
-    pointer-events: none;
-    z-index: 1
-}
-
-.jf-field .jf-input {
-    padding-left: 38px
-}
-
-.jf-input {
-    height: 42px;
-    background-color: #f6f5fc;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    color: var(--ink, #3a3568);
+    margin: 0;
+    font-size: .9rem;
     font-weight: 500;
-    box-shadow: none
+    color: var(--ink, #3a3568)
 }
 
-.jf-input:hover {
-    background-color: #efedf9
+.jf-sort {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 16px;
+    background: #f3f1fc
 }
 
-.jf-input:focus {
-    background-color: #fff;
-    border-color: var(--primary, #554994);
-    box-shadow: 0 0 0 3px rgba(85, 73, 148, .12)
+.jf-sort-box {
+    padding: 10px 5px;
+    border-radius: 8px;
+    background: #fff
+}
+
+/* chips (sort, experience, skill tags, job type) */
+.jf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px
+}
+
+.jf-skill-tags:empty {
+    display: none
 }
 
 .jf-chip {
-    border: 1px solid transparent;
-    background: #f6f5fc;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 13px;
+    border: 0;
+    border-radius: 999px;
+    background: #f3f1fc;
     color: var(--ink, #3a3568);
-    transform: none
+    font-size: 0.80em;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s, color .15s
 }
 
 .jf-chip:hover {
-    background: #ebe8f8;
-    border-color: transparent;
-    transform: none
+    background: #e9e5fa
 }
 
 .jf-chip.is-on {
     background: var(--primary, #554994);
-    border-color: var(--primary, #554994);
-    color: #fff;
-    box-shadow: none
-}
-
-.jf-foot {
-    background: #fff;
-    border-top: 1px solid #ebe8f7
-}
-
-.jf-foot .btn-outline-primary {
-    background: #fff
-}
-
-/* ---------- theme colours + styled dropdowns ---------- */
-.jf-panel {
-    background: #fbfaff;
-    border-color: #ddd8f2
-}
-
-.jf-head {
-    /* background: linear-gradient(120deg, #554994 0%, #6a5bb5 62%, #7b6cc6 100%); */
-    background: #5b4a99;
-    border-bottom: 0
-}
-
-.jf-head h2 {
     color: #fff
 }
 
-.jf-clear {
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .18);
-    color: #fff
+.jf-sort-box .jf-chip:not(.is-on) {
+    background: #f3f1fc
 }
 
-.jf-clear:hover {
-    background: rgba(255, 255, 255, .3);
-    color: #fff;
-    text-decoration: none
+.jf-chip:focus-visible {
+    outline: 0;
+    box-shadow: var(--ring, 0 0 0 4px rgba(85, 73, 148, .18))
 }
 
-.jf-close {
-    background: rgba(255, 255, 255, .18);
-    color: #fff
+.jf-skill-tags .jf-chip::after {
+    content: "\F62A";
+    font-family: "bootstrap-icons";
+    font-size: .62rem
 }
 
-.jf-group,
-.jf-sort {
-    border-bottom-color: #ebe7f8
-}
-
-.jf-title {
-    display: flex;
-    align-items: center;
-    gap: 7px
-}
-
-.jf-title::before {
-    content: "";
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #7b6cc6, #554994)
-}
-
+/* inputs */
 .jf-input {
-    background-color: #f1effb;
-    border-color: #e6e2f6
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid #c9c4dd;
+    border-radius: 14px;
+    background: #f7f6fc;
+    color: var(--ink, #3a3568);
+    font-size: .86rem;
+    font-weight: 400;
+    outline: 0;
+    transition: border-color .15s, box-shadow .15s, background-color .15s
+}
+
+.jf-input::placeholder {
+    color: #8c89a6
 }
 
 .jf-input:hover {
-    background-color: #ebe8f9;
-    border-color: #d5cff0
+    background: #f3f1fa
 }
 
-.jf-chip {
-    background: #f1effb;
-    border-color: #e6e2f6
+.jf-input:focus {
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(85, 73, 148, .08)
 }
 
-.jf-chip.is-on {
-    background: linear-gradient(135deg, #6f5fb8, #554994);
-    border-color: #554994
+.jf-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px
 }
 
-.jf-foot {
-    background: #f4f2fc;
-    border-top-color: #e6e2f6
+/* skills: ek hi box, tags andar inline */
+.jf-tagbox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    height: auto;
+    min-height: 44px;
+    padding: 6px 10px;
+    cursor: text
 }
 
+.jf-tagbox .jf-skill-tags {
+    display: contents
+}
+
+.jf-tagbox .jf-chip {
+    padding: 4px 10px;
+    font-size: .78rem;
+    background: var(--lav, #eeecf9);
+    color: var(--primary-dark, #443a7a)
+}
+
+.jf-tagbox .jf-chip:hover {
+    background: #e3dff5
+}
+
+.jf-tagbox:focus-within {
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(85, 73, 148, .08)
+}
+
+.jf-tagbox-input {
+    flex: 1 1 90px;
+    min-width: 90px;
+    height: 30px;
+    padding: 0 4px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink, #3a3568);
+    font-size: .86rem
+}
+
+.jf-tagbox-input::placeholder {
+    color: #8c89a6
+}
+
+/* styled dropdown (JS native select ko hide karke yeh banata hai) */
 .jf-native {
     display: none !important
 }
 
 .jf-dd {
-    position: relative
+    position: relative;
+    min-width: 0
 }
 
 .jf-dd-btn {
@@ -1081,8 +838,6 @@ body.jf-lock {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    width: 100%;
-    padding-right: 12px;
     text-align: left;
     cursor: pointer
 }
@@ -1095,22 +850,14 @@ body.jf-lock {
 
 .jf-dd-btn>.bi {
     flex: none;
-    color: #7b6cc6;
     font-size: .68rem;
+    color: var(--ink, #3a3568);
     transition: transform .18s
 }
 
-.jf-dd.has-value .jf-dd-btn {
-    background-color: #e9e5fa;
-    border-color: #cfc7ee;
-    color: var(--primary-dark, #443a7a);
-    font-weight: 600
-}
-
 .jf-dd.is-open .jf-dd-btn {
-    background-color: #fff;
-    border-color: var(--primary, #554994);
-    box-shadow: 0 0 0 3px rgba(85, 73, 148, .12)
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(85, 73, 148, .08)
 }
 
 .jf-dd.is-open .jf-dd-btn>.bi {
@@ -1129,18 +876,29 @@ body.jf-lock {
     overflow-y: auto;
     list-style: none;
     background: #fff;
-    border: 1px solid #ddd8f2;
+    border: 0;
     border-radius: 14px;
-    box-shadow: 0 18px 36px -14px rgba(60, 45, 130, .38);
-    scrollbar-width: none
+    box-shadow: 0 10px 22px -12px rgba(60, 45, 130, .26);
+    scrollbar-width: thin;
+    scrollbar-color: #cfc9ea transparent
 }
 
 .jf-dd-menu::-webkit-scrollbar {
-    display: none
+    width: 6px
 }
 
-.jf-dd-menu[hidden] {
-    display: none
+.jf-dd-menu::-webkit-scrollbar-track {
+    margin: 8px 0;
+    background: transparent
+}
+
+.jf-dd-menu::-webkit-scrollbar-thumb {
+    border-radius: 99px;
+    background: #d3cdee
+}
+
+.jf-dd-menu::-webkit-scrollbar-thumb:hover {
+    background: #b8afe0
 }
 
 .jf-dd.up .jf-dd-menu {
@@ -1173,7 +931,7 @@ body.jf-lock {
 }
 
 .jf-dd-item.is-on {
-    background: linear-gradient(135deg, #6f5fb8, #554994);
+    background: var(--primary, #554994);
     color: #fff;
     font-weight: 600
 }
@@ -1184,138 +942,38 @@ body.jf-lock {
     font-size: .85rem
 }
 
-/* ---------- one input per row, consistent rounding, location suggestions, custom dates ---------- */
-.jf-two {
-    grid-template-columns: 1fr;
-    gap: 10px
-}
-
-.jf-panel {
-    border-radius: 14px
-}
-
-.jf-input,
-.jf-dd-btn {
-    border-radius: 14px
-}
-
-.jf-dd-menu {
-    border-radius: 16px
-}
-
-.jf-dd-item {
-    border-radius: 10px
+/* footer: Reset + Show jobs (theme colour only) */
+.jf-foot {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    background: #fff;
+    border-radius: 0px 0px 20px 20px;
+    border-top: 1px solid #e0dbf2;
 }
 
 .jf-foot .btn {
-    border-radius: 50px
+    --bs-btn-border-radius: 90px;
+    --bs-btn-font-size: .95rem;
+    --bs-btn-font-weight: 600;
+    min-height: 46px;
+    justify-content: center
 }
 
-.jf-foot {
-    padding: 14px 20px 16px
+.jf-foot .btn-outline-primary {
+    flex: 0 0 auto;
+    min-width: 84px;
+    --bs-btn-color: var(--primary, #554994);
+    --bs-btn-border-color: var(--primary, #554994);
+    box-shadow: none
 }
 
-.jf-body>section:last-child {
-    border-bottom: 0;
-    padding-bottom: 6px
+.jf-foot .btn-primary {
+    flex: 1;
+    background-image: linear-gradient(135deg, var(--primary, #554994), #7a67c0)
 }
 
-.jf-dates {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 2px
-}
-
-.jf-dates[hidden] {
-    display: none
-}
-
-.jf-sub {
-    display: block;
-    margin-bottom: 5px;
-    color: var(--muted, #595d91);
-    font-size: .72rem;
-    font-weight: 600
-}
-
-.jf-col {
-    gap: 0
-}
-
-.jf-input[type="date"] {
-    min-width: 0;
-    color-scheme: light
-}
-
-.jf-combo .jf-input {
-    padding-right: 38px
-}
-
-.jf-field-x {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    translate: 0 -50%;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: #e6e2f6;
-    color: var(--primary, #554994);
-    font-size: .6rem;
-    z-index: 2
-}
-
-.jf-field-x:hover {
-    background: var(--primary, #554994);
-    color: #fff
-}
-
-.jf-field-x[hidden] {
-    display: none
-}
-
-.jf-suggest .jf-dd-item {
-    justify-content: flex-start
-}
-
-.jf-suggest .jf-dd-item>.bi {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    background: #f1effb;
-    color: #7b6cc6;
-    font-size: .8rem
-}
-
-.jf-suggest .jf-dd-item:hover>.bi,
-.jf-suggest .jf-dd-item:focus>.bi {
-    background: #fff
-}
-
-.jf-suggest mark {
-    padding: 0;
-    background: none;
-    color: var(--primary, #554994);
-    font-weight: 700
-}
-
-.jf-dd-empty {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px;
-    color: var(--muted, #595d91);
-    font-size: .84rem
-}
-
+/* tablet / mobile drawer */
 @media(max-width:1199.98px) {
     .jobs-layout {
         grid-template-columns: minmax(0, 1fr)
@@ -1329,12 +987,9 @@ body.jf-lock {
         display: grid
     }
 
-    .jf-clear {
-        margin-left: auto
-    }
-
     .jf-body {
-        overflow-y: auto
+        overflow-y: auto;
+        scrollbar-width: none
     }
 
     .jf-panel {
@@ -1343,16 +998,17 @@ body.jf-lock {
         z-index: 1055;
         width: min(390px, 92vw);
         max-height: none;
+        overflow: hidden;
         border-radius: 0 22px 22px 0;
         transform: translateX(-102%);
         visibility: hidden;
-        transition: transform .25s, visibility .25s
+        transition: transform .25s, visibility .25s;
     }
 
     .jf-panel.is-open {
         transform: none;
         visibility: visible;
-        box-shadow: 0 6px 14px rgba(35, 28, 80, .10), 0 24px 56px rgba(35, 28, 80, .18)
+        box-shadow: var(--shadow-lg, 0 24px 56px rgba(35, 28, 80, .18))
     }
 
     .jf-backdrop.is-open {
