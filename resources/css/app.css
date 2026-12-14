@@ -787,6 +787,11 @@ textarea.form-control {
     display: none;
 }
 
+/* page without the candidate sidebar (jobs page): content takes the full width */
+.app-shell.app-shell--full {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 /* =========================================================
    5. Profile wizard hero + timeline
    ring | title    | time left / buttons

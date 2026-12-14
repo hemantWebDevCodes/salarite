@@ -16,9 +16,13 @@
 <body>
     @include('components.header')
 
-    <div class="app-shell">
-        @include('components.sidebar')
-        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    {{-- Jobs page: @section('hide_sidebar', '1') => candidate sidebar nahi aata, sirf us page ka filter/sort sidebar dikhta hai --}}
+    @php($showSidebar = ! $__env->hasSection('hide_sidebar'))
+    <div class="app-shell {{ $showSidebar ? '' : 'app-shell--full' }}">
+        @if ($showSidebar)
+            @include('components.sidebar')
+            <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+        @endif
         <main class="main-content">@yield('content')</main>
     </div>
 

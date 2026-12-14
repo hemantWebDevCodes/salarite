@@ -5,15 +5,19 @@
 --}}
 @php
     $nav = [
-        ['Home',         route('profile.show'), request()->routeIs('profile.show')],
-        ['Jobs',         route('jobs.index'),   request()->routeIs('jobs.*')],
-        ['Services',     '#services',           false],
-        ['Applications', '#applications',       request()->routeIs('applications.*')],
+        ['Home',         route('profile.show'), request()->routeIs('profile.show'), 'bi-house'],
+        ['Jobs',         route('jobs.index'),   request()->routeIs('jobs.*'),         'bi-briefcase'],
+        ['Services',     '#services',           false,                                'bi-tools'],
+        ['Applications', '#applications',       request()->routeIs('applications.*'), 'bi-file-earmark-text'],
     ];
+    // jobs page par candidate sidebar nahi hota, isliye wahan hamburger button bhi nahi dikhta
+    $hasSidebar = ! $__env->hasSection('hide_sidebar');
 @endphp
 <header class="hd" id="siteHeader">
     <div class="hd-bar">
+        @if ($hasSidebar)
         <button class="hd-icon hd-menu-btn" type="button" id="sidebarToggle" aria-label="Open menu"><i class="bi bi-list" aria-hidden="true"></i></button>
+        @endif
 
         <x-brand-logo class="hd-logo" variant="dark" :href="route('profile.show')" label="Salarite home" />
 
@@ -43,13 +47,14 @@
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end hd-menu" aria-labelledby="candidateProfileMenu">
                     {{-- phone / tablet par nav links yahin milte hain --}}
-                    @foreach ($nav as [$label, $href, $active])
-                        <li class="hd-only-small"><a class="dropdown-item {{ $active ? 'active' : '' }}" href="{{ $href }}"><i class="bi bi-chevron-right" aria-hidden="true"></i>{{ $label }}</a></li>
+                    @foreach ($nav as [$label, $href, $active, $icon])
+                        <li class="hd-only-small"><a class="dropdown-item {{ $active ? 'active' : '' }}" href="{{ $href }}"><i class="bi {{ $icon }}" aria-hidden="true"></i>{{ $label }}</a></li>
                     @endforeach
                     <li class="hd-only-small"><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="{{ route('profile.show') }}"><i class="bi bi-person-circle" aria-hidden="true"></i>My Profile</a></li>
-                    <li><a class="dropdown-item" href="{{ route('jobs.index') }}"><i class="bi bi-briefcase" aria-hidden="true"></i>Browse Jobs</a></li>
-                    <li><a class="dropdown-item" href="#applications"><i class="bi bi-bookmark-check" aria-hidden="true"></i>My Applications</a></li>
+                    <li><a class="dropdown-item" href="{{ route('profile.show') }}"><i class="bi bi-grid-1x2" aria-hidden="true"></i>Dashboard</a></li>
+                    <li><a class="dropdown-item" href="{{ route('profile.show') }}"><i class="bi bi-person" aria-hidden="true"></i>My Profile</a></li>
+                    <li><a class="dropdown-item" href="{{ route('jobs.index') }}"><i class="bi bi-search" aria-hidden="true"></i>Browse Jobs</a></li>
+                    <li><a class="dropdown-item" href="#applications"><i class="bi bi-clipboard-check" aria-hidden="true"></i>My Applications</a></li>
                 </ul>
             </div>
         </div>
