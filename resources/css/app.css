@@ -1,11 +1,14 @@
 /* @import hamesha sabse upar rahega */
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "bootstrap-icons/font/bootstrap-icons.css";
+@import "@splidejs/splide/css/core";
 @import "./shared/animations.css";
 @import "./shared/common.css";
 @import "./shared/logo.css";
 @import "./shared/header.css";
 @import "./shared/footer.css";
+@import "./shared/logo-slider.css";
+@import "./pages/home.css";
 
 /* =========================================================
    1. Theme tokens (colour, radius, shadow) + Bootstrap variables

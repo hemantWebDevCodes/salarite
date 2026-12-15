@@ -5,7 +5,7 @@
 --}}
 @php
     $nav = [
-        ['Home',         route('profile.show'), request()->routeIs('profile.show'), 'bi-house'],
+        ['Home',         route('home'),         request()->routeIs('home'),         'bi-house'],
         ['Jobs',         route('jobs.index'),   request()->routeIs('jobs.*'),         'bi-briefcase'],
         ['Services',     '#services',           false,                                'bi-tools'],
         ['Applications', '#applications',       request()->routeIs('applications.*'), 'bi-file-earmark-text'],
@@ -19,7 +19,7 @@
         <button class="hd-icon hd-menu-btn" type="button" id="sidebarToggle" aria-label="Open menu"><i class="bi bi-list" aria-hidden="true"></i></button>
         @endif
 
-        <x-brand-logo class="hd-logo" variant="dark" :href="route('profile.show')" label="Salarite home" />
+        <x-brand-logo class="hd-logo" variant="dark" :href="route('home')" label="Salarite home" />
 
         <ul class="hd-nav" aria-label="Main">
             @foreach ($nav as [$label, $href, $active])

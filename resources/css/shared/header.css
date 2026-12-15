@@ -28,6 +28,9 @@
     animation: from-top .5s cubic-bezier(.22, .8, .24, 1) backwards;
 }
 
+/* home page: strip has the same colour as the hero under it, so no band / shadow line between them */
+body:has(.home) .hd { background: #f8f6ff; box-shadow: none; }
+
 /* ---------- floating pill ---------- */
 .hd-bar {
     display: flex;

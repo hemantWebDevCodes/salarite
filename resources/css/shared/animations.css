@@ -20,7 +20,7 @@
    1. FILLED BUTTONS: gradient, light sweeps across on hover, lifts with a soft glow
    [BUTTONS]
 --------------------------------------------------------- */
-:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .emp-app-filter-btn, .tb-btn.is-pay, .emp-dash .emp-view-btn.active, .emp-tabs a.active, .btn-finish) {
+:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .emp-app-filter-btn, .tb-btn.is-pay, .emp-dash .emp-view-btn.active, .emp-tabs a.active, .btn-finish, .hm-search-btn) {
     color: #fff;
     border-color: transparent;
     background-color: #554994;
@@ -44,14 +44,14 @@
     background-position: 100% 0, 0 0;
     transition: background-position 0s, transform .25s var(--fx-spring), box-shadow .25s ease;
 }
-:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .sp-btn-dark, .emp-app-filter-btn, .tb-btn.is-pay, .emp-dash .emp-view-btn.active, .emp-tabs a.active, .btn-finish):is(:hover, :focus-visible) {
+:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .sp-btn-dark, .emp-app-filter-btn, .tb-btn.is-pay, .emp-dash .emp-view-btn.active, .emp-tabs a.active, .btn-finish, .hm-search-btn):is(:hover, :focus-visible) {
     color: #fff;
     background-position: 0% 0, 0 0;                      /* the shine travels left to right once */
     transform: translateY(-2px);
     box-shadow: var(--fx-glow);
     transition: background-position .8s ease, transform .25s var(--fx-spring), box-shadow .25s ease;
 }
-:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .sp-btn-dark, .emp-app-filter-btn, .tb-btn.is-pay, .btn-finish):active {
+:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .sp-btn-dark, .emp-app-filter-btn, .tb-btn.is-pay, .btn-finish, .hm-search-btn):active {
     transform: translateY(0) scale(.97);
     box-shadow: 0 3px 8px -4px rgba(85, 73, 148, .6);
     transition-duration: 0s, .08s, .08s;
@@ -93,14 +93,14 @@
 }
 
 /* which cards trigger it (hover or keyboard focus) */
-:root:root:root :is(.emp-kpi, .jc-cell, .jf-card, .sp-feature, .sp-note, .sp-empty, .emp-choice, .sp-svc, .ct-card):is(:hover, :focus-within) :is(.emp-kpi-ic, .jc-ci, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .sp-empty-ic, .emp-choice-ic, .sp-svc-icon.is-violet, .sp-svc-icon.is-blue, .ct-card-title > i) {
+:root:root:root :is(.emp-kpi, .jc-cell, .jf-card, .sp-feature, .sp-note, .sp-empty, .emp-choice, .hm-step, .hm-feature, .sp-svc, .ct-card):is(:hover, :focus-within) :is(.emp-kpi-ic, .jc-ci, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .sp-empty-ic, .emp-choice-ic, .hm-ic, .sp-svc-icon.is-violet, .sp-svc-icon.is-blue, .ct-card-title > i) {
     background-color: currentColor;
     /* background-image: none; */
     transform: scale(1.05) rotate(-2deg);
     /* box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 16%, transparent), 0 10px 18px -8px color-mix(in srgb, currentColor 65%, transparent); */
 }
-:root:root:root :is(.emp-kpi, .jc-cell, .jf-card, .sp-feature, .sp-note, .sp-empty, .emp-choice, .sp-svc, .ct-card):is(:hover, :focus-within) :is(.emp-kpi-ic, .jc-ci, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .sp-empty-ic, .emp-choice-ic, .sp-svc-icon.is-violet, .sp-svc-icon.is-blue, .ct-card-title > i) > .bi,
-:root:root:root :is(.emp-kpi, .jc-cell, .jf-card, .sp-feature, .sp-note, .sp-empty, .emp-choice, .sp-svc, .ct-card):is(:hover, :focus-within) :is(.emp-kpi-ic, .jc-ci, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .sp-empty-ic, .emp-choice-ic, .sp-svc-icon.is-violet, .sp-svc-icon.is-blue, .ct-card-title > i) > i {
+:root:root:root :is(.emp-kpi, .jc-cell, .jf-card, .sp-feature, .sp-note, .sp-empty, .emp-choice, .hm-step, .hm-feature, .sp-svc, .ct-card):is(:hover, :focus-within) :is(.emp-kpi-ic, .jc-ci, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .sp-empty-ic, .emp-choice-ic, .hm-ic, .sp-svc-icon.is-violet, .sp-svc-icon.is-blue, .ct-card-title > i) > .bi,
+:root:root:root :is(.emp-kpi, .jc-cell, .jf-card, .sp-feature, .sp-note, .sp-empty, .emp-choice, .hm-step, .hm-feature, .sp-svc, .ct-card):is(:hover, :focus-within) :is(.emp-kpi-ic, .jc-ci, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .sp-empty-ic, .emp-choice-ic, .hm-ic, .sp-svc-icon.is-violet, .sp-svc-icon.is-blue, .ct-card-title > i) > i {
     color: #fff;
     animation: fx-wiggle .5s ease;
 }
@@ -154,10 +154,32 @@
 :root:root:root .emp-kpi:hover::after { transform: scale(1.3); opacity: 1; }
 
 /* ---------------------------------------------------------
+   5. SOFT CARDS (home page pills, highlight cards, step cards): one smooth lift for all of them.
+      New card of the same kind? Just add its class to the lists below, no new CSS needed.
+--------------------------------------------------------- */
+:root {
+    --fx-soft: cubic-bezier(.22, .8, .24, 1);          /* smooth, no bounce */
+    --fx-card-shadow: 0 1px 2px rgba(60, 40, 160, .05), 0 14px 34px -16px rgba(76, 50, 200, .28);
+    --fx-card-shadow-hover: 0 22px 44px -20px rgba(76, 50, 200, .45);
+}
+:root:root:root :is(.hm-cat, .hm-feature, .hm-step) {
+    transition: transform .55s var(--fx-soft), box-shadow .55s var(--fx-soft), background-color .3s ease, color .3s ease;
+}
+:root:root:root :is(.hm-cat, .hm-feature, .hm-step):is(:hover, :focus-visible) {
+    transform: translateY(-4px);
+    box-shadow: var(--fx-card-shadow-hover);
+}
+/* icon circle inside those cards: slow gentle grow (no wiggle, no spin) */
+:root:root:root:root :is(.hm-ic) { transition: transform .55s var(--fx-soft), box-shadow .4s ease; }
+:root:root:root:root:root :is(.hm-step, .hm-feature):is(:hover, :focus-within) .hm-ic { transform: scale(1.06); }
+:root:root:root:root :is(.hm-ic) > i { display: inline-block; transition: transform .55s var(--fx-soft); }
+:root:root:root:root:root :is(.hm-step, .hm-feature):is(:hover, :focus-within) .hm-ic > i { animation: none; transform: scale(1.08); }
+
+/* ---------------------------------------------------------
    Reduced motion: keep colours, drop movement
 --------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-    :root:root:root :is(.btn, .sp-btn, .tb-btn, .emp-app-filter-btn, .emp-kpi, .emp-kpi::after, .emp-kpi-ic, .jc-ci, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .sp-svc-icon, .ct-item-ic):is(*, :hover, :active) {
+    :root:root:root :is(.btn, .sp-btn, .tb-btn, .emp-app-filter-btn, .emp-kpi, .emp-kpi::after, .hm-cat, .hm-feature, .hm-step, .hm-ic, .emp-kpi-ic, .jc-ci, .jf-card-ic, .sp-feature-ic, .sp-note-ic, .sp-svc-icon, .ct-item-ic):is(*, :hover, :active) {
         transition: none !important; animation: none !important; transform: none !important;
     }
     :root:root:root * { animation: none !important; }

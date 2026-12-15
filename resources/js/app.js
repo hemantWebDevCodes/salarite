@@ -7,3 +7,6 @@ window.$ = window.jQuery = $;
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
 import './shared/footer';
+import './shared/logo-slider';
+import './pages/home-video';
+import './pages/home-select';

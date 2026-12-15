@@ -4,7 +4,8 @@ use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('profile.show'));
+// Public home page (hero + search). Candidate dashboard is still /profile.
+Route::view('/', 'pages.home.index')->name('home');
 
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
 
