@@ -1,3 +1,11 @@
+@php
+    // Work Status (profile step 2): intern => "Internships", fresher / experienced => "Jobs"
+    $workStatus  = $sidebarProfile['work_status'] ?? ($profile['work_status'] ?? '');
+    $isIntern    = $workStatus === 'intern';
+    $appliedText = $isIntern ? 'Applied Internships' : 'Applied Jobs';
+    $savedText   = $isIntern ? 'Saved Internships'   : 'Saved Jobs';
+    $sideName    = $sidebarProfile['full_name'] ?? ($profile['full_name'] ?? 'Your name');
+@endphp
 <aside class="sidebar" id="appSidebar">
     <div class="side-card card">
         {{-- Profile --}}
@@ -8,17 +16,17 @@
                 <input type="file" id="photoInput" accept="image/*" hidden>
             </div>
             <div class="account-info">
-            <div class="account-name" id="accountName">{{ $profile['full_name'] ?? 'Your name' }}</div>
+            <div class="account-name" id="accountName">{{ $sideName }}</div>
             <span class="account-sub">Candidate</span>
             </div>
         </div>
 
         {{-- Links --}}
         <nav class="side-links nav nav-pills flex-column">
-            <a class="side-link nav-link {{ request()->routeIs('jobs.*') ? 'active' : '' }}" href="{{ route('jobs.index') }}"><i class="bi bi-briefcase-fill"></i><span>Job Listings</span></a>
-            <a class="side-link nav-link" href="#"><i class="bi bi-clipboard-check"></i><span>My Applications</span></a>
-            <a class="side-link nav-link" href="#"><i class="bi bi-bookmark"></i><span>Saved Jobs</span></a>
             <a class="side-link nav-link {{ request()->routeIs('profile.show') ? 'active' : '' }}" href="{{ route('profile.show') }}"><i class="bi bi-person-fill"></i><span>My Profile</span></a>
+            <a class="side-link nav-link {{ request()->routeIs('jobs.*') ? 'active' : '' }}" href="{{ route('jobs.index', ['from' => 'dashboard']) }}"><i class="bi bi-briefcase-fill"></i><span>All Jobs</span></a>
+            <a class="side-link nav-link" href="#"><i class="bi bi-clipboard-check"></i><span class="js-applied-label">{{ $appliedText }}</span></a>
+            <a class="side-link nav-link" href="#"><i class="bi bi-bookmark"></i><span class="js-saved-label">{{ $savedText }}</span></a>
             <a class="side-link nav-link" href="#"><i class="bi bi-bell"></i><span>Notifications</span></a>
             <a class="side-link nav-link" href="#"><i class="bi bi-gear"></i><span>Settings</span></a>
             <a class="side-link nav-link logout" href="#"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>

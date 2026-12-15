@@ -311,3 +311,19 @@
     .hd, .hd-menu, .hd-dot, .hd-badge { animation: none; }
     .hd-icon:hover .bi, .hd-link, .hd-icon, .hd-profile { animation: none !important; transition: none; }
 }
+
+
+/* mobile header: bigger logo, even spacing (menu | logo ........ bell | avatar) */
+@media (max-width: 991.98px) {
+    .hd-bar { gap: 8px; padding: 0 10px 0 10px; }
+    .hd-bar .hd-menu-btn { margin-left: 0; }
+}
+@media (max-width: 767.98px) {
+    .hd-bar .hd-logo { --logo-h: 38px; --logo-fs: 24px; }
+    .hd-bar .hd-actions { gap: 6px; }
+}
+@media (max-width: 479.98px) {
+    .hd-bar { gap: 6px; padding-inline: 8px; }
+    .hd-bar .hd-logo { --logo-h: 36px; --logo-fs: 22px; }
+    .hd-bar .hd-actions { gap: 4px; }
+}

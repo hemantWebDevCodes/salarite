@@ -269,7 +269,7 @@ h6 {
 }
 
 .form-label {
-    font-weight: 700;
+    font-weight: 500;
     margin-bottom: .4rem;
     font-size: .85rem;
     transition: color .2s;
@@ -1144,8 +1144,8 @@ textarea.form-control {
 
 .module-head h2 {
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
+    font-size: 1.08rem;
+    font-weight: 600;
 }
 
 .module-head p {

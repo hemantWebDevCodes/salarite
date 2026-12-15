@@ -532,6 +532,10 @@ $(function () {
         const isFresher = status === 'fresher';
         const isIntern = status === 'intern';
 
+        // sidebar links follow Work Status: intern => Internships, fresher / experienced => Jobs
+        $('.js-applied-label').text(isIntern ? 'Applied Internships' : 'Applied Jobs');
+        $('.js-saved-label').text(isIntern ? 'Saved Internships' : 'Saved Jobs');
+
         $('#workDetailsHeading').text(isIntern ? 'Internship Details' : (isFresher ? 'Fresher Job Preferences' : 'Employment Details'));
         $('#employmentCommon').toggle(!isFresher);
         $('#workPair').toggleClass('single', isFresher);

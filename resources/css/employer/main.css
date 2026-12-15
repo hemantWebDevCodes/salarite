@@ -11,10 +11,10 @@
 .emp-banner { display: flex; align-items: center; gap: 14px; padding: 14px 22px; background: var(--wash); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow); animation: rise .5s ease backwards .1s; }
 .emp-banner-ic { flex: none; width: 46px; height: 46px; display: grid; place-items: center; font-size: 1.25rem; color: #fff; background: var(--primary); border-radius: var(--r); box-shadow: var(--shadow-primary); }
 .emp-banner-text { flex: 1; min-width: 0; }
-.emp-banner h1 { margin: 0; font-size: 1.2rem; font-weight: 700; color: #000; }
-.emp-banner p { margin: 0; font-size: .8rem; color: #4b4c5c; }
+.emp-banner h1 { margin: 0; font-size: 1.3rem; font-weight: 600; color: var(--primary); }
+.emp-banner p { margin: 0; font-size: .8rem; color: var(--primary-dark); }
 .emp-progress { flex: none; width: 170px; text-align: right; }
-.emp-progress span { font-size: .75rem; font-weight: 700; color: var(--primary-dark); }
+.emp-progress span { font-size: .75rem; font-weight: 600; color: var(--primary-dark); }
 .emp-bar { height: 6px; margin-top: 6px; overflow: hidden; background: rgba(85, 73, 148, .16); border-radius: var(--r-pill); }
 .emp-bar i { display: block; height: 100%; background: var(--primary); border-radius: inherit; transition: width .7s cubic-bezier(.22, .8, .24, 1); }
 
@@ -45,17 +45,17 @@
 @keyframes emp-pulse { from { transform: scale(1); opacity: .8; } to { transform: scale(1.4); opacity: 0; } }
 .emp-step:not(:disabled):hover .emp-dot { transform: scale(1.08); }
 .emp-step-text { display: flex; flex-direction: column; min-width: 0; }
-.emp-step-text strong { font-size: .86rem; font-weight: 700; color: var(--muted); line-height: 1.35; }
+.emp-step-text strong { font-size: .86rem; font-weight: 500; color: var(--muted); line-height: 1.35; }
 .emp-step-text small { font-size: .74rem; color: var(--muted); }
 .emp-steps li.active strong, .emp-steps li.done strong { color: var(--ink); }
 
 /* ---------- company preview ---------- */
 .emp-preview.module { display: flex; flex: 1; flex-direction: column; align-items: center; padding: 18px; text-align: center; }
-.emp-preview-title { align-self: stretch; margin-bottom: 14px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: left; }
+.emp-preview-title { align-self: stretch; margin-bottom: 14px; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: left; }
 .emp-preview-logo { width: 76px; height: 76px; display: grid; place-items: center; overflow: hidden; margin-bottom: 10px; font-size: 1.8rem; color: var(--primary); background: var(--wash); border: 1px solid var(--border); border-radius: 50%; }
 .emp-preview-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 6px; }
-.emp-preview > strong { max-width: 100%; font-size: .98rem; font-weight: 700; overflow-wrap: anywhere; }
-.emp-status { margin-top: 6px; padding: .2rem .65rem; font-size: .72rem; font-weight: 700; color: var(--muted); background: #f1f1f6; border-radius: var(--r-pill); }
+.emp-preview > strong { max-width: 100%; font-size: .98rem; font-weight: 600; overflow-wrap: anywhere; }
+.emp-status { margin-top: 6px; padding: .2rem .65rem; font-size: .72rem; font-weight: 500; color: var(--muted); background: #f1f1f6; border-radius: var(--r-pill); }
 .emp-status.ok { color: #1f6044; background: #e3f4ea; }
 .emp-status.info { color: var(--primary-dark); background: var(--lav); }
 .emp-preview ul { align-self: stretch; margin: 14px 0 0; padding: 12px 0 0; list-style: none; text-align: left; border-top: 1px solid var(--border); }
@@ -84,7 +84,7 @@
 .emp-choice:hover { border-color: #bdb6e0; transform: translateY(-2px); }
 .emp-choice input { position: absolute; opacity: 0; }
 .emp-choice-ic { flex: none; width: 42px; height: 42px; display: grid; place-items: center; font-size: 1.15rem; color: var(--primary); background: var(--lav); border-radius: var(--r); transition: color .2s, background-color .2s; }
-.emp-choice strong { display: block; font-size: .9rem; }
+.emp-choice strong { display: block; font-size: .9rem; font-weight: 600; }
 .emp-choice small { display: block; font-size: .74rem; color: var(--muted); line-height: 1.4; }
 .emp-choice-tick { position: absolute; right: 14px; top: 50%; translate: 0 -50%; font-size: 1.15rem; color: var(--primary); opacity: 0; scale: .4; transition: opacity .2s, scale .25s cubic-bezier(.34, 1.56, .64, 1); }
 .emp-choice:has(input:checked) { border-color: var(--primary); background: var(--soft); box-shadow: var(--ring); }

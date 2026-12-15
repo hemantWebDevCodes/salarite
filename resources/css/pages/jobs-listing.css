@@ -55,7 +55,7 @@
 }
 
 .jobs-results-head h2 {
-    font-size: 1.04rem;
+    font-size: 0.90rem;
     font-weight: 400;
     margin: 0;
     color: var(--primary-dark);
@@ -100,6 +100,7 @@
 }
 
 .job-card-top {
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 12px;
@@ -122,6 +123,11 @@
     min-width: 0;
     flex: 1;
     padding-top: 1px
+}
+
+.job-title-line,
+.job-company {
+    padding-right: 72px
 }
 
 .job-title-line {
@@ -166,7 +172,17 @@
     font-weight: 600;
     letter-spacing: -.01em;
     margin: 0;
-    color: var(--ink, #3a3568)
+    color: var(--primary)
+}
+
+.job-company {
+    display: flex;
+    align-items: center;
+    margin: 3px 0 0;
+    color: #2c2756;
+    font-size: .82rem;
+    font-weight: 500;
+    line-height: 1.3
 }
 
 .job-meta {
@@ -174,7 +190,7 @@
     flex-wrap: wrap;
     align-items: center;
     margin-top: 4px;
-    color: #77738a;
+    color: #7d7a8f;
     font-size: .78rem;
     font-weight: 400
 }
@@ -190,7 +206,11 @@
     vertical-align: middle
 }
 
+/* save/share buttons top-right me float: meta line ko poori width milti hai */
 .job-actions {
+    position: absolute;
+    top: -4px;
+    right: -6px;
     display: flex;
     gap: 5px;
     align-items: center
@@ -336,7 +356,7 @@
 }
 
 .job-salary {
-    color: var(--primary-dark, #443a7a);
+    color: #393371;
     font-size: .95rem;
     font-weight: 600
 }
@@ -529,7 +549,7 @@
 ========================================================= */
 .jobs-layout {
     display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     align-items: start
 }
@@ -538,8 +558,9 @@
     min-width: 0
 }
 
+/* grid view: jitne cards comfortably fit hon utne (card kabhi 360px se patla nahi hota, isliye UI kharab nahi hota) */
 .jobs-layout .jobs-grid:not(.is-list) {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr))
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr))
 }
 
 .jobs-filter-toggle {
@@ -1023,5 +1044,321 @@ body.jf-lock {
 @media(max-width:767.98px) {
     .jobs-results-head {
         gap: 10px
+    }
+}
+
+
+/* =========================================================
+   Filters as ONE ROW (desktop >= 1200px)  +  small-screen fixes
+   - desktop: pill dropdowns in a row (no left filter sidebar)
+   - tablet / mobile: same slide-in drawer as before (Filters button)
+========================================================= */
+.jf-pop-btn,
+.jf-pop-count {
+    display: none
+}
+
+@media (min-width: 1200px) {
+    .jobs-page--dashboard .jf-group--inline .jf-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap
+    }
+
+    .jobs-page--dashboard .jf-panel {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        margin: 6px 0 16px;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none
+    }
+
+    .jobs-page--dashboard .jf-head {
+        order: 2;
+        padding: 0;
+        border: 0
+    }
+
+    .jobs-page--dashboard .jf-head h2,
+    .jobs-page--dashboard .jf-close,
+    .jobs-page--dashboard .jf-foot {
+        display: none
+    }
+
+    .jobs-page--dashboard .jf-clear {
+        margin: 0;
+        font-size: .8rem
+    }
+
+    .jobs-page--dashboard .jf-head {
+        flex: none
+    }
+
+    .jobs-page--dashboard .jf-body {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+        padding: 0;
+        order: 1;
+        flex: 1;
+        min-width: 0
+    }
+
+    .jobs-page--dashboard /* inline pills: keyword + location (they shrink so the whole row always fits on one line) */
+    .jf-group--inline {
+        flex: 1 1 150px;
+        min-width: 120px;
+        max-width: 230px
+    }
+
+    .jobs-page--dashboard .jf-group--inline .jf-input {
+        height: 42px;
+        border-radius: 999px;
+        background: #fff;
+        border-color: #e0dbf2
+    }
+
+    .jobs-page--dashboard .jf-group--inline .jf-dd-btn {
+        padding-inline: 16px
+    }
+
+    .jobs-page--dashboard .jf-group--inline .jf-dd-menu {
+        min-width: 220px
+    }
+
+    .jobs-page--dashboard /* popover pills */
+    .jf-pop {
+        position: relative;
+        flex: none
+    }
+
+    .jobs-page--dashboard .jf-pop--sort {
+        order: 99;
+        margin-left: auto
+    }
+
+    .jobs-page--dashboard .jf-pop-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 14px;
+        flex: none;
+        border: 1px solid #e0dbf2;
+        border-radius: 999px;
+        background: #fff;
+        color: var(--ink, #3a3568);
+        font-size: .85rem;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color .15s, border-color .15s, color .15s
+    }
+
+    .jobs-page--dashboard .jf-pop-btn:hover {
+        background: #f7f5fd;
+        border-color: #cbc4ea
+    }
+
+    .jobs-page--dashboard .jf-pop-btn>.bi {
+        font-size: .68rem;
+        transition: transform .18s
+    }
+
+    .jobs-page--dashboard .jf-pop.is-open .jf-pop-btn>.bi {
+        transform: rotate(180deg)
+    }
+
+    .jobs-page--dashboard .jf-pop.has-value .jf-pop-btn,
+    .jobs-page--dashboard .jf-pop.is-open .jf-pop-btn {
+        background: var(--primary, #554994);
+        border-color: var(--primary, #554994);
+        color: #fff
+    }
+
+    .jobs-page--dashboard .jf-pop-count {
+        display: inline-grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #fff;
+        color: var(--primary, #554994);
+        font-size: .68rem;
+        font-weight: 600
+    }
+
+    .jobs-page--dashboard .jf-pop-count[hidden] {
+        display: none
+    }
+
+    .jobs-page--dashboard .jf-pop-body {
+        display: none;
+        position: absolute;
+        z-index: 40;
+        top: calc(100% + 8px);
+        left: 0;
+        min-width: 260px;
+        padding: 16px;
+        background: #fff;
+        border: 1px solid #e0dbf2;
+        border-radius: 16px;
+        box-shadow: 0 14px 30px -12px rgba(60, 45, 130, .28)
+    }
+
+    .jobs-page--dashboard .jf-pop-body--wide {
+        width: 320px
+    }
+
+    .jobs-page--dashboard .jf-pop--sort .jf-pop-body {
+        left: auto;
+        right: 0;
+        min-width: 300px
+    }
+
+    .jobs-page--dashboard .jf-pop.is-open .jf-pop-body {
+        display: block
+    }
+}
+
+/* ---- tablet / mobile ---- */
+@media (max-width: 1199.98px) {
+
+    /* drawer: popover wrappers disappear, the sections show exactly as before */
+    .jf-pop,
+    .jf-pop-body {
+        display: contents
+    }
+}
+
+/* FIX: the drawer's close (X) button was sitting right next to the title; it now sits at the END of the row.
+   When "Clear all" is visible it already pushes the X to the end. */
+.jf-close {
+    margin-left: auto
+}
+
+.jf-clear:not([hidden])+.jf-close {
+    margin-left: 0
+}
+
+/* View details: the icon exists only for small list view */
+.btn-view .bi {
+    display: none
+}
+
+@media (max-width: 767.98px) {
+
+    /* list view (default): buttons must stay inside the card, so "View details" becomes an icon button */
+    .jobs-grid.is-list .job-card-bottom {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 10px
+    }
+
+    .jobs-grid.is-list .job-figures {
+        min-width: 0;
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px
+    }
+
+    .jobs-grid.is-list .job-vacancy {
+        white-space: normal
+    }
+
+    .jobs-grid.is-list .job-card-btns {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex: 0 0 auto;
+        margin-left: auto
+    }
+
+    .jobs-grid.is-list .btn-view,
+    .jobs-grid.is-list .btn-apply {
+        height: 38px;
+        min-height: 38px;
+        padding-block: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center
+    }
+
+    .jobs-grid.is-list .btn-apply {
+        padding-inline: 18px;
+        min-width: 104px
+    }
+
+    .jobs-grid.is-list .btn-view {
+        width: 38px;
+        min-width: 38px;
+        padding-inline: 0
+    }
+
+    .jobs-grid.is-list .btn-view .bi {
+        display: inline-block;
+        font-size: 1rem
+    }
+
+    .jobs-grid.is-list .btn-view .btn-txt {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap
+    }
+
+    /* tags start from the card's left edge (no 60px indent on mobile) */
+    .jobs-grid.is-list .job-tags {
+        margin-left: 0
+    }
+}
+
+
+/* =========================================================
+   Header se open (/jobs): left Filter & sort sidebar  (desktop >= 1200px)
+   Candidate sidebar se open (/jobs?from=dashboard): upar wali filter row, sidebar nahi
+   Tablet / mobile: dono modes me same slide-in drawer
+========================================================= */
+@media (min-width: 1200px) {
+    .jobs-page--browse .jobs-layout {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        column-gap: 20px;
+        row-gap: 0
+    }
+
+    /* results ke children seedhe grid items bante hain: panel col 1, baaki sab col 2 */
+    .jobs-page--browse .jobs-results {
+        display: contents
+    }
+
+    .jobs-page--browse .jobs-results > * {
+        grid-column: 2;
+        min-width: 0
+    }
+
+    .jobs-page--browse .jf-panel {
+        grid-column: 1;
+        grid-row: 1 / span 8;
+        align-self: start
+    }
+
+    /* sidebar me popover pills nahi, sections seedhe dikhte hain */
+    .jobs-page--browse .jf-pop,
+    .jobs-page--browse .jf-pop-body {
+        display: contents
     }
 }

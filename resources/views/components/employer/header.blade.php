@@ -46,6 +46,7 @@
                         <li class="hd-only-small"><a class="dropdown-item {{ $active ? 'active' : '' }}" href="{{ $href }}"><i class="bi bi-chevron-right" aria-hidden="true"></i>{{ $label }}</a></li>
                     @endforeach
                     <li class="hd-only-small"><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item {{ request()->routeIs('employer.dashboard') ? 'active' : '' }}" href="{{ route('employer.dashboard') }}"><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard</a></li>
                     <li><a class="dropdown-item" href="{{ route('employer.register') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i>Complete your profile</a></li>
                     <li><a class="dropdown-item" href="{{ route('employer.billing') }}"><i class="bi bi-credit-card" aria-hidden="true"></i>Billing &amp; Payments</a></li>
                     <li><a class="dropdown-item" href="{{ route('employer.users') }}"><i class="bi bi-people" aria-hidden="true"></i>Users</a></li>

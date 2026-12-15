@@ -162,3 +162,14 @@
     }
     :root:root:root * { animation: none !important; }
 }
+
+/* FIX: selected GST/PAN choice (employer registration step 2) must keep its primary background on hover.
+   Without this, hover sets background-color:currentColor (white on a selected card) => white box + white icon. */
+:root:root:root .emp-choice:has(input:checked):is(:hover, :focus-within) .emp-choice-ic {
+    background-color: var(--primary);
+    color: #fff;
+}
+:root:root:root .emp-choice:has(input:checked):is(:hover, :focus-within) .emp-choice-ic > .bi,
+:root:root:root .emp-choice:has(input:checked):is(:hover, :focus-within) .emp-choice-ic > i {
+    color: #fff;
+}

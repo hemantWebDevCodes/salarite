@@ -1,6 +1,9 @@
 import $ from 'jquery';
+import SalariteUI from '../shared/ui';
 $(function () {
  const $page=$('#jobsPage'); if(!$page.length)return;
+ // candidate sidebar is back on this page: same mobile drawer as the profile page
+ SalariteUI.bindSidebar({toggle:'#sidebarToggle',sidebar:'#appSidebar',backdrop:'#sidebarBackdrop'});
  const $cards=$('.job-card'),$grid=$('#jobsGrid'),$panel=$('#filterPanel'),$backdrop=$('#jfBackdrop');
  const chips=g=>$(`.jf-chips[data-group="${g}"] .jf-chip`),on=g=>chips(g).filter('.is-on'),num=(el,k)=>Number(el.getAttribute('data-'+k))||0;
  const sorters={recent:(a,b)=>num(a,'days')-num(b,'days'),salary_desc:(a,b)=>num(b,'sal-max')-num(a,'sal-max'),salary_asc:(a,b)=>num(a,'sal-min')-num(b,'sal-min'),vacancies:(a,b)=>num(b,'vac')-num(a,'vac')};
@@ -44,14 +47,46 @@ $(function () {
   $('#jobsEmpty').prop('hidden',visible!==0);$grid.toggle(visible>0);
   $('#activeCount').text(n);$('#clearAll').prop('hidden',n===0);
   $('#toolbarCount').text(n).prop('hidden',n===0);
+  syncPops();
  }
+
+ // ---- desktop filter row: each group is a pill that opens a small popover (drawer mode shows them inline) ----
+ function popCount(key){
+  if(key==='exp'||key==='type'||key==='skills')return chips(key).filter(key==='skills'?'*':'.is-on').length+(key==='skills'&&($('#skillSearch').val()||'').trim()?1:0);
+  if(key==='salary')return ($('#salaryMin').val()||$('#salaryMax').val())?1:0;
+  return 0;
+ }
+ function syncPops(){
+  $('.jf-pop').each(function(){
+   const $p=$(this),key=$p.data('pop');
+   if(key==='sort'){$('#sortLabel').text(on('sort').first().text()||'Newest first');return;}
+   const n=popCount(key);
+   $p.find('.jf-pop-count').text(n).prop('hidden',n===0);
+   $p.toggleClass('has-value',n>0);
+  });
+ }
+ function closePops(except){
+  $('.jf-pop.is-open').not(except||[]).removeClass('is-open').find('.jf-pop-btn').attr('aria-expanded','false');
+ }
+ $(document).on('click','.jf-pop-btn',function(e){
+  e.stopPropagation();
+  const $p=$(this).closest('.jf-pop'),open=!$p.hasClass('is-open');
+  closePops();closeDd();
+  $p.toggleClass('is-open',open);$(this).attr('aria-expanded',String(open));
+ });
+ $(document).on('click',e=>{if(!document.contains(e.target))return;if(!$(e.target).closest('.jf-pop').length)closePops();}); // removed skill chip is no longer in the DOM: ignore
+ $(document).on('keydown',e=>{if(e.key==='Escape')closePops();});
+ // choosing a sort option closes its popover (single choice)
+ $panel.on('click','.jf-pop--sort .jf-chip',()=>closePops());
 
  // chips: sort is single choice, experience / job type allow several, skill tag click = remove
  $panel.on('click','.jf-chip',function(){
   const $c=$(this),g=$c.closest('.jf-chips').data('group');
   if(g==='skills'){$c.remove();filterJobs();return;}
   if(g==='sort'){chips('sort').removeClass('is-on').attr('aria-pressed','false');$c.addClass('is-on').attr('aria-pressed','true');filterJobs();return;}
-  const s=!$c.hasClass('is-on');$c.toggleClass('is-on',s).attr('aria-pressed',String(s));
+  const s=!$c.hasClass('is-on');
+  if(g==='exp')chips('exp').removeClass('is-on').attr('aria-pressed','false'); // experience: sirf ek select (dobara click = hata do)
+  $c.toggleClass('is-on',s).attr('aria-pressed',String(s));
   filterJobs();
  });
  $('#jobSearch,#locationFilter').on('input change',filterJobs);
@@ -146,12 +181,14 @@ $(function () {
  $(document).on('click','.jf-dd-btn',function(e){
   e.stopPropagation();
   const $dd=$(this).closest('.jf-dd'),was=$dd.hasClass('is-open');
-  closeDd();if(was)return;
+  closeDd();closePops($dd.closest('.jf-pop'));if(was)return;
   const $m=$dd.find('.jf-dd-menu').prop('hidden',false);
   $dd.addClass('is-open');$(this).attr('aria-expanded','true');
-  const bodyR=$('.jf-body')[0].getBoundingClientRect(),btnR=this.getBoundingClientRect(),h=$m.outerHeight()+12,room=bodyR.bottom-btnR.bottom;
-  $dd.toggleClass('up',room<h&&(btnR.top-bodyR.top)>room);
-  if(room<h&&!$dd.hasClass('up'))$('.jf-body')[0].scrollBy({top:h-room+8,behavior:'smooth'});
+  if(drawer.matches){ // drawer: body scrolls, so flip / scroll to keep the menu visible
+   const bodyR=$('.jf-body')[0].getBoundingClientRect(),btnR=this.getBoundingClientRect(),h=$m.outerHeight()+12,room=bodyR.bottom-btnR.bottom;
+   $dd.toggleClass('up',room<h&&(btnR.top-bodyR.top)>room);
+   if(room<h&&!$dd.hasClass('up'))$('.jf-body')[0].scrollBy({top:h-room+8,behavior:'smooth'});
+  }
   const on=$m.find('.is-on')[0];if(on)$m.scrollTop(on.offsetTop-$m.height()/2+on.offsetHeight/2);
  });
  $(document).on('click','.jf-dd .jf-dd-item',function(){
@@ -162,7 +199,7 @@ $(function () {
  $(document).on('click',e=>{if(!$(e.target).closest('.jf-dd').length)closeDd();});
 
  filterJobs();
- $('[data-view]').on('click',function(){$('[data-view]').removeClass('is-active');$(this).addClass('is-active');$grid.toggleClass('is-list',$(this).data('view')==='list');});
+ $('[data-view]').on('click',function(){$('[data-view]').removeClass('is-active').attr('aria-pressed','false');$(this).addClass('is-active').attr('aria-pressed','true');$grid.toggleClass('is-list',$(this).data('view')==='list');});
  $(document).on('click','.save-job',function(){const saved=$(this).toggleClass('is-saved').hasClass('is-saved');$(this).attr('aria-pressed',String(saved)).attr('title',saved?'Remove saved job':'Save job');});
  $(document).on('click','.share-job',function(e){e.stopPropagation();const $m=$(this).siblings('.share-menu');$('.share-menu').not($m).prop('hidden',true);$m.prop('hidden',!$m.prop('hidden'));$(this).attr('aria-expanded',String(!$m.prop('hidden')));});
  $(document).on('click',e=>{if(!$(e.target).closest('.share-wrap').length)$('.share-menu').prop('hidden',true);});
