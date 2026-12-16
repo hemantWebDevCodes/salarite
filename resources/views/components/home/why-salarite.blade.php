@@ -1,19 +1,8 @@
 {{--
-    Home section: job category pills + "Why Salarite is the right way to find the perfect job?" + 3 step cards.
+    Home section 4: "Why Salarite is the right way to find the perfect job?" + 3 step cards (white band).
     Style: resources/css/pages/home.css  (classes start with hm-)
 --}}
 @php
-    // [label, bootstrap icon, icon colour class]
-    $categories = [
-        ['Remote',              'bi-globe2',           'is-white'],
-        ['Fresher',             'bi-mortarboard-fill', 'is-violet'],
-        ['Banking and finance', 'bi-bank2',            'is-blue'],
-        ['Sales',               'bi-briefcase-fill',   'is-indigo'],
-        ['HR',                  'bi-people-fill',      'is-teal'],
-        ['Marketing',           'bi-megaphone-fill',   'is-violet'],
-        ['Accounts',            'bi-percent',          'is-green'],
-    ];
-
     // [title, icon, text, link label, link, icon colour class]
     $steps = [
         ['Create your Profile', 'bi-person',
@@ -29,31 +18,21 @@
 @endphp
 <section class="hm-section hm-why" aria-labelledby="hmWhyTitle">
     <div class="hm-wrap">
-        <ul class="hm-cats" aria-label="Job categories">
-            @foreach ($categories as [$label, $icon, $tone])
-                <li>
-                    <a class="hm-cat {{ $loop->first ? 'is-active' : '' }}"
-                       href="{{ route('jobs.index', ['q' => $label]) }}">
-                        <i class="bi {{ $icon }} {{ $loop->first ? '' : $tone }}" aria-hidden="true"></i>
-                        <span>{{ $label }}</span>
-                    </a>
-                </li>
-            @endforeach
-        </ul>
-
-        <p class="hm-badge"><span>Why Choose Salarite</span></p>
-        <h2 class="hm-title" id="hmWhyTitle">Why <em>Salarite</em> is the right Way to find the <em>perfect Job?</em></h2>
+        <header class="hm-head">
+            <p class="hm-badge"><span>Why Choose Salarite</span></p>
+            <h2 class="hm-title" id="hmWhyTitle">Why <em>Salarite</em> is the right Way to find the <em>perfect Job?</em></h2>
+        </header>
 
         <div class="hm-steps">
             @foreach ($steps as [$title, $icon, $text, $cta, $href, $tone])
                 <article class="hm-step">
+                    <span class="hm-step-no" aria-hidden="true">0{{ $loop->iteration }}</span>
                     <header class="hm-step-head">
                         <span class="hm-ic {{ $tone }}" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
                         <h3>{{ $title }}</h3>
                     </header>
                     <p>{{ $text }}</p>
                     <a class="hm-step-cta" href="{{ $href }}">{{ $cta }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                    <span class="hm-go" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
                 </article>
             @endforeach
         </div>

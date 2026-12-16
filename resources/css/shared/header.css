@@ -7,31 +7,35 @@
    Theme: sab colour / shadow app.css ke tokens se aate hain
    (--soft, --lav, --ink, --primary, --shadow). Header ki shadow card ki shadow jitni hi halki rakhi hai.
 ========================================================= */
+/* Flat full-width bar (no floating pill): white, slightly see-through, 1px line at the bottom.
+   --hd-h = bar height. --topbar-h (used by the sidebars to stick under the header) is calculated from it, so it always stays right. */
 :root {
-    --hd-h: 66px;
-    --hd-gap: 10px;
-    --topbar-h: calc(var(--hd-h) + var(--hd-gap) * 2);   /* poori header strip; sidebar isi se niche start hota hai */
+    --hd-h: 64px;
+    --hd-gap: 0px;
+    --topbar-h: calc(var(--hd-h) + var(--hd-gap) * 2);
     --hd-spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 @media (max-width: 767.98px) {
-    :root { --hd-h: 56px; --hd-gap: 8px; }
+    :root { --hd-h: 58px; }
 }
 
-/* ---------- strip: poori padding opaque theme gradient hai (scroll par content kahin se nahi dikhta) ---------- */
+/* ---------- strip: poori width, opaque-ish white. Scroll par content peeche halka blur ho kar dikhta hai ---------- */
 .hd {
     position: sticky;
     top: 0;
     z-index: 1030;
     padding: var(--hd-gap) var(--page-gutter);
-    background: linear-gradient(100deg, var(--soft) 0%, var(--lav) 50%, var(--soft) 100%);
-    box-shadow: 0 1px 0 rgba(85, 73, 148, .1), 0 8px 20px -14px rgba(42, 34, 91, .35);
+    background: rgba(255, 255, 255, .9);
+    -webkit-backdrop-filter: saturate(1.5) blur(14px);
+            backdrop-filter: saturate(1.5) blur(14px);
+    border-bottom: 1px solid rgba(85, 73, 148, .12);
     animation: from-top .5s cubic-bezier(.22, .8, .24, 1) backwards;
 }
 
-/* home page: strip has the same colour as the hero under it, so no band / shadow line between them */
-body:has(.home) .hd { background: #f8f6ff; box-shadow: none; }
+/* home page: header content has the same width as the home sections, so logo / buttons line up with the page content */
+body:has(.home) .hd-bar { max-width: var(--hm-max, 1240px); }
 
-/* ---------- floating pill ---------- */
+/* ---------- bar (content row; no card / shadow any more) ---------- */
 .hd-bar {
     display: flex;
     align-items: center;
@@ -39,11 +43,7 @@ body:has(.home) .hd { background: #f8f6ff; box-shadow: none; }
     max-width: 1600px;
     height: var(--hd-h);
     margin-inline: auto;
-    padding: 0 12px 0 20px;
-    background: linear-gradient(100deg, #fff 0%, var(--soft) 40%, var(--lav) 100%);   /* theme gradient */
-    /* border: 1px solid rgba(255, 255, 255, .95); */
-    border-radius: 28px;
-    box-shadow: 0 2px 4px rgba(35, 28, 80, .04), 0 10px 26px -12px rgba(75, 58, 148, .3);
+    padding: 0;
 }
 
 /* ---------- logo ---------- */
@@ -62,16 +62,14 @@ body:has(.home) .hd { background: #f8f6ff; box-shadow: none; }
     white-space: nowrap;
 }
 
-/* ---------- nav: soft tray, active link = white pill ---------- */
+/* ---------- nav: plain links, active / hover = soft lavender pill ---------- */
 .hd-nav {
     display: flex;
     align-items: center;
-    gap: 2px;
-    margin: 0 auto 0 10px;
-    padding: 4px;
+    gap: 4px;
+    margin: 0 auto 0 14px;
+    padding: 0;
     list-style: none;
-    background: rgba(85, 73, 148, .08);
-    border-radius: var(--r-pill);
 }
 .hd-nav li { display: flex; }
 .hd-link {
@@ -80,42 +78,27 @@ body:has(.home) .hd { background: #f8f6ff; box-shadow: none; }
     align-items: center;
     gap: 6px;
     min-height: 38px;
-    padding: 0 17px;
+    padding: 0 15px;
     color: var(--muted);
     background: transparent;
     border: 0;
     border-radius: var(--r-pill);
     font: inherit;
-    font-size: .88rem;
+    font-size: .9rem;
     font-weight: 600;
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
-    transition: color .2s, background-color .2s, box-shadow .2s, transform .25s var(--hd-spring);
+    transition: color .2s, background-color .2s, box-shadow .2s;
 }
-/* underline: hover par beech se khulti hai, active par hamesha rehti hai */
-.hd-link::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: 5px;
-    width: 0;
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, #8a6cf6, #4b30b8);
-    transform: translateX(-50%);
-    transition: width .28s var(--hd-spring);
-}
-.hd-link:hover { color: var(--primary-dark); background: rgba(255, 255, 255, .7); }
-.hd-link:hover::after { width: 36%; }
-.hd-link.active { color: var(--primary-dark); background: #fff; box-shadow: 0 2px 8px rgba(75, 58, 148, .14); }
-.hd-link.active::after { width: 22px; }
+.hd-link:hover { color: var(--primary-dark); background: var(--lav); }
+.hd-link.active { color: var(--primary-dark); background: var(--lav); }
 .hd-link:focus-visible { outline: 0; box-shadow: var(--ring); }
 
 /* ---------- dropdowns ---------- */
 .hd-menu {
     --bs-dropdown-min-width: 210px;
-    margin-top: 14px !important;
+    margin-top: 10px !important;
     padding: 8px;
     border: 1px solid #ebe8f6;
     border-radius: 16px;
@@ -160,10 +143,10 @@ body:has(.home) .hd { background: #f8f6ff; box-shadow: none; }
 }
 .hd-search input {
     width: 100%;
-    height: 42px;
+    height: 40px;
     padding: 0 16px 0 42px;
     color: var(--ink);
-    background: var(--lav);
+    background: #f4f2fc;
     border: 1px solid transparent;
     border-radius: var(--r-pill);
     font: inherit;
@@ -186,8 +169,8 @@ body:has(.home) .hd { background: #f8f6ff; box-shadow: none; }
     display: grid;
     place-items: center;
     flex: none;
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     color: var(--ink);
     background: #fff;
@@ -247,8 +230,8 @@ body:has(.home) .hd { background: #f8f6ff; box-shadow: none; }
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 42px;
-    padding: 0 12px 0 5px;
+    height: 40px;
+    padding: 0 12px 0 4px;
     color: var(--ink);
     background: #fff;
     border: 1px solid #e4e0f3;
@@ -290,14 +273,13 @@ body:has(.home) .hd { background: #f8f6ff; box-shadow: none; }
 }
 /* tablet + phone: nav links profile / account dropdown me chale jaate hain, sidebar drawer menu button se khulta hai */
 @media (max-width: 991.98px) {
-    .hd-bar { gap: 10px; padding: 0 10px 0 14px; border-radius: 24px; }
+    .hd-bar { gap: 10px; }
     .hd-nav { display: none; }
     .hd-menu-btn { display: grid; }
     .hd-bar .hd-actions { margin-left: auto; }
     .hd-only-small { display: block; }
 }
 @media (max-width: 767.98px) {
-    .hd-bar { border-radius: 20px; }
     .hd-logo { --logo-h: 34px; }
     .hd-icon { width: 38px; height: 38px; font-size: 1rem; }
     .hd-search-link { display: none; }
@@ -306,7 +288,7 @@ body:has(.home) .hd { background: #f8f6ff; box-shadow: none; }
     .hd-profile { padding-right: 9px; }
 }
 @media (max-width: 479.98px) {
-    .hd-bar { gap: 6px; padding-inline: 8px; }
+    .hd-bar { gap: 6px; }
     .hd-actions { gap: 6px; }
     .hd-logo { --logo-h: 30px; }
 }
@@ -316,17 +298,17 @@ body:has(.home) .hd { background: #f8f6ff; box-shadow: none; }
 }
 
 
-/* mobile header: bigger logo, even spacing (menu | logo ........ bell | avatar) */
+/* mobile header: even spacing (menu | logo ........ bell | avatar) */
 @media (max-width: 991.98px) {
-    .hd-bar { gap: 8px; padding: 0 10px 0 10px; }
+    .hd-bar { gap: 8px; }
     .hd-bar .hd-menu-btn { margin-left: 0; }
 }
 @media (max-width: 767.98px) {
-    .hd-bar .hd-logo { --logo-h: 38px; --logo-fs: 24px; }
+    .hd-bar .hd-logo { --logo-h: 34px; --logo-fs: 24px; }
     .hd-bar .hd-actions { gap: 6px; }
 }
 @media (max-width: 479.98px) {
-    .hd-bar { gap: 6px; padding-inline: 8px; }
-    .hd-bar .hd-logo { --logo-h: 36px; --logo-fs: 22px; }
+    .hd-bar { gap: 6px; }
+    .hd-bar .hd-logo { --logo-h: 32px; --logo-fs: 22px; }
     .hd-bar .hd-actions { gap: 4px; }
 }
