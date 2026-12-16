@@ -51,7 +51,7 @@
                     </select>
                     <i class="bi bi-chevron-down hm-field-chev" aria-hidden="true"></i>
                 </div>
-                <button class="hm-search-btn" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Search Jobs <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                <button class="hm-search-btn" type="submit"><i class="bi bi-search" aria-hidden="true"></i></button>
             </form>
 
             <div class="hm-how">
