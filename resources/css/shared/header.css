@@ -10,7 +10,7 @@
 /* Flat full-width bar (no floating pill): white, slightly see-through, 1px line at the bottom.
    --hd-h = bar height. --topbar-h (used by the sidebars to stick under the header) is calculated from it, so it always stays right. */
 :root {
-    --hd-h: 64px;
+    --hd-h: 80px;
     --hd-gap: 0px;
     --topbar-h: calc(var(--hd-h) + var(--hd-gap) * 2);
     --hd-spring: cubic-bezier(.34, 1.56, .64, 1);
@@ -92,7 +92,7 @@ body:has(.home) .hd-bar { max-width: var(--hm-max, 1240px); }
     transition: color .2s, background-color .2s, box-shadow .2s;
 }
 .hd-link:hover { color: var(--primary-dark); background: var(--lav); }
-.hd-link.active { color: var(--primary-dark); background: var(--lav); }
+.hd-link.active { color: #4A3D9C; background: var(--lav); }
 .hd-link:focus-visible { outline: 0; box-shadow: var(--ring); }
 
 /* ---------- dropdowns ---------- */
@@ -146,7 +146,7 @@ body:has(.home) .hd-bar { max-width: var(--hm-max, 1240px); }
     height: 40px;
     padding: 0 16px 0 42px;
     color: var(--ink);
-    background: #f4f2fc;
+    background: #ffffff;
     border: 1px solid transparent;
     border-radius: var(--r-pill);
     font: inherit;

@@ -1,78 +1,90 @@
 {{--
-    Home section 1 (HERO): badge, headline, search bar, "How It Works" button, 3 recognition cards.
+    Home section 1 (HERO): headline + search + popular searches (left), vector illustration (right).
     Job title + location dropdowns have data-combo = user can type OR pick (js/pages/home-select.js).
-    Style: resources/css/pages/home.css  (classes start with hm-)   |   Logos: public/images/home/
-    Next sections: trusted-by -> job-categories -> why-salarite  (order is set in pages/home/index.blade.php)
+    Style: resources/css/pages/home.css  (classes start with hm-)
+    Order of sections: dream-job-search -> trusted-by -> job-categories -> featured-jobs -> why-salarite -> employer-cta
 --}}
 @php
-    // [small label, bootstrap icon, icon colour class, logo file, logo alt, logo width, logo height]
-    $highlights = [
-        ['Incubated at',   'bi-rocket-takeoff-fill', 'is-violet', 'incubator-istart.png',      'iSTART',               146, 48],
-        ['Top 20 Startup', 'bi-trophy-fill',         'is-gold',   'top-startup-tie-women.png', 'TiE Women',            136, 50],
-        ['Presenting at',  'bi-briefcase-fill',      'is-blue'  , 'presenting-ciie.png',       'CII Entrepreneurship Council', 82, 54],
-    ];
 
     // Intro video (opens in a modal; the file is only downloaded when the person clicks play)
     $howItWorksVideo = 'https://salarite.com/how_it_works.mp4';
 
-    $titles = ['Frontend Developer', 'Laravel Developer', 'React Developer', 'PHP Developer', 'UI/UX Designer', 'Junior Web Developer'];
-    $locations = ['Jaipur, Rajasthan', 'Remote', 'Delhi NCR', 'Mumbai', 'Bengaluru', 'Pune'];
+    $titles = ['Accountant', 'Business Development Executive', 'Field Sales Executive', 'Marketing Manager', 'Relationship Manager', 'HR Executive'];
+    $locations = ['Jaipur, Rajasthan', 'Ranchi, Jharkhand', 'Remote', 'Delhi NCR', 'Mumbai', 'Bengaluru'];
     $experience = ['Fresher', '1–3 years', '3–5 years', '5–10 years', '10+ years'];
+    // label => [Bootstrap icon, icon colour]
+    $popular = [
+        'Remote' => ['bi-lightning-charge-fill', '#f5a524'],
+        'Fresher' => ['bi-fire', '#f26b3a'],
+        'Banking and finance' => ['bi-bank', '#5b3df0'],
+        'Sales' => ['bi-gem', '#5b3df0'],
+    ];
+    // TODO: sample figures from the design. Replace with real counts before going live.
+    $stats = [
+        ['bi-people-fill', '10K+', 'Active Job Seekers'],
+        ['bi-building', '5K+', 'Trusted Employers'],
+        ['bi-graph-up-arrow', '50K+', 'Jobs Posted'],
+    ];
 @endphp
-<section class="hm-section hm-dream" aria-labelledby="hmDreamTitle">
-    <div class="hm-wrap">
-        <div class="hm-hero">
-            <p class="hm-badge"><span><svg class="hm-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12.9 8.2 15.8 11.1 22.5 12 15.8 12.9 12.9 15.8 12 22.5 11.1 15.8 8.2 12.9 1.5 12 8.2 11.1 11.1 8.2 12 1.5Z"/></svg> Spark Your Future</span></p>
+<section class="hm-section hm-dream" aria-labelledby="hmDreamTitle" style="--hm-art: url('{{ asset('images/home/hero-bg.webp') }}')">
+    <div class="hm-wrap hm-hero">
+        <div class="hm-hero-copy">
+            <div class="hm-top">
+                <p class="hm-badge"><span><svg class="hm-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12.9 8.2 15.8 11.1 22.5 12 15.8 12.9 12.9 15.8 12 22.5 11.1 15.8 8.2 12.9 1.5 12 8.2 11.1 11.1 8.2 12 1.5Z"/></svg> Spark Your Future</span></p>
+                <button type="button" class="hm-how-btn" data-bs-toggle="modal" data-bs-target="#howItWorksModal" aria-haspopup="dialog">
+                    <span class="hm-how-ic" aria-hidden="true"><i class="bi bi-play-fill"></i></span>
+                    How it works
+                </button>
+            </div>
             <h1 class="hm-title hm-title--xl" id="hmDreamTitle">Find Your <em>Dream Job</em> in Start-ups and MSMEs</h1>
             <p class="hm-lead">Where employers gain access to the best-fit talent pool, and job seekers connect with desired job opportunities.</p>
 
             <form class="hm-search" method="GET" action="{{ route('jobs.index') }}" role="search" aria-label="Search jobs">
                 <div class="hm-field">
-                    <i class="bi bi-briefcase-fill hm-field-ic" aria-hidden="true"></i>
+                    <i class="bi bi-search hm-field-ic" aria-hidden="true"></i>
                     <select name="q" aria-label="Job title" data-any="Any job title" data-combo>
-                        <option value="">Job Title</option>
+                        <option value="">Job title</option>
                         @foreach ($titles as $t)<option value="{{ $t }}">{{ $t }}</option>@endforeach
                     </select>
                     <i class="bi bi-chevron-down hm-field-chev" aria-hidden="true"></i>
                 </div>
                 <div class="hm-field">
-                    <i class="bi bi-geo-alt-fill hm-field-ic" aria-hidden="true"></i>
+                    <i class="bi bi-geo-alt hm-field-ic" aria-hidden="true"></i>
                     <select name="location" aria-label="Location" data-any="Any location" data-combo>
-                        <option value="">Location</option>
+                        <option value="">City or remote</option>
                         @foreach ($locations as $l)<option value="{{ $l }}">{{ $l }}</option>@endforeach
                     </select>
                     <i class="bi bi-chevron-down hm-field-chev" aria-hidden="true"></i>
                 </div>
                 <div class="hm-field">
-                    <i class="bi bi-star-fill hm-field-ic" aria-hidden="true"></i>
+                    <i class="bi bi-bar-chart-line hm-field-ic" aria-hidden="true"></i>
                     <select name="experience" aria-label="Experience" data-any="Any experience">
                         <option value="">Experience</option>
                         @foreach ($experience as $e)<option value="{{ $e }}">{{ $e }}</option>@endforeach
                     </select>
                     <i class="bi bi-chevron-down hm-field-chev" aria-hidden="true"></i>
                 </div>
-                <button class="hm-search-btn" type="submit"><i class="bi bi-search" aria-hidden="true"></i></button>
+                <button class="hm-search-btn" type="submit">Find Jobs <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
             </form>
 
-            <div class="hm-how">
-                <button type="button" class="hm-how-btn" data-bs-toggle="modal" data-bs-target="#howItWorksModal" aria-haspopup="dialog">
-                    <span class="hm-how-ic" aria-hidden="true"><i class="bi bi-play-fill"></i></span>
-                    How It Works?
-                </button>
-            </div>
-
-            <div class="hm-features">
-                @foreach ($highlights as [$label, $icon, $tone, $logo, $alt, $w, $h])
-                    <a class="hm-feature" href="#">
-                        <span class="hm-ic {{ $tone }}" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
-                        <span class="hm-feature-text">
-                            <span class="hm-feature-label">{{ $label }}</span>
-                            <img src="{{ asset('images/home/' . $logo) }}" alt="{{ $alt }}" width="{{ $w }}" height="{{ $h }}" loading="lazy">
-                        </span>
-                        <span class="hm-go" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
-                    </a>
+            <div class="hm-popular">
+                <span>Popular:</span>
+                @foreach ($popular as $p => [$icon, $color])
+                    <a href="{{ route('jobs.index', ['q' => $p]) }}"><i class="bi {{ $icon }}" style="color: {{ $color }}" aria-hidden="true"></i> {{ $p }}</a>
                 @endforeach
             </div>
+
+
+            <ul class="hm-stats">
+                @foreach ($stats as [$icon, $num, $label])
+                    <li><span class="hm-stat-ic" aria-hidden="true"><i class="bi {{ $icon }}"></i></span><span><strong>{{ $num }}</strong><small>{{ $label }}</small></span></li>
+                @endforeach
+            </ul>
+        </div>
+
+        {{-- Illustration only (decorative): vector image --}}
+        <div class="hm-stage" aria-hidden="true">
+            <img src="{{ asset('images/home/hero-art.webp') }}" width="1100" height="629" alt="">
         </div>
     </div>
 </section>

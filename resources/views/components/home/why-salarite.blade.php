@@ -1,5 +1,5 @@
 {{--
-    Home section 4: "Why Salarite is the right way to find the perfect job?" + 3 step cards (white band).
+    Home section 5: "Why Salarite is the right way to find the perfect job?" - heading + 3 step cards.
     Style: resources/css/pages/home.css  (classes start with hm-)
 --}}
 @php
@@ -21,20 +21,21 @@
         <header class="hm-head">
             <p class="hm-badge"><span>Why Choose Salarite</span></p>
             <h2 class="hm-title" id="hmWhyTitle">Why <em>Salarite</em> is the right Way to find the <em>perfect Job?</em></h2>
+            <p class="hm-sub">Three simple steps from signing up to your next offer.</p>
         </header>
 
-        <div class="hm-steps">
+        <ol class="hm-steps">
             @foreach ($steps as [$title, $icon, $text, $cta, $href, $tone])
-                <article class="hm-step">
-                    <span class="hm-step-no" aria-hidden="true">0{{ $loop->iteration }}</span>
-                    <header class="hm-step-head">
-                        <span class="hm-ic {{ $tone }}" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
+                <li class="hm-step">
+                    <span class="hm-ic {{ $tone }}" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
+                    <div>
+                        <span class="hm-step-no">Step 0{{ $loop->iteration }}</span>
                         <h3>{{ $title }}</h3>
-                    </header>
-                    <p>{{ $text }}</p>
-                    <a class="hm-step-cta" href="{{ $href }}">{{ $cta }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                </article>
+                        <p>{{ $text }}</p>
+                        <a class="hm-link" href="{{ $href }}">{{ $cta }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </li>
             @endforeach
-        </div>
+        </ol>
     </div>
 </section>
