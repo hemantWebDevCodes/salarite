@@ -44,7 +44,14 @@
                         <li data-cat="{{ $cat }}">
                             <article class="hm-jb">
                                 <div class="hm-jb-top">
-                                    <img src="{{ asset('images/logo.png') }}" alt="Salarite" loading="lazy">
+                                    @php $logo = $jobs[$loop->index][8] ?? null; @endphp {{-- optional 9th value: image path inside public/ --}}
+                                    <span class="hm-jb-logo" aria-hidden="true">
+                                        @if ($logo && file_exists(public_path($logo)))
+                                            <img src="{{ asset($logo) }}" alt="" loading="lazy">
+                                        @else
+                                            {{ mb_strtoupper(mb_substr($title, 0, 1)) }}
+                                        @endif
+                                    </span>
                                     <p class="hm-jb-co"><strong>{{ $city }}</strong>@if ($industry)<span>{{ $industry }}</span>@endif</p>
                                 </div>
                                 <h3 class="hm-jb-title">{{ $title }}</h3>
