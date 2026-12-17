@@ -9,8 +9,10 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import './shared/footer';
 import './shared/logo-slider';
 import './shared/category-slider';
+import './shared/grid-slider';
 import './pages/home-video';
 import './pages/home-select';
+import './pages/home-jobs-tabs';
 
 /* header: .is-top while the page is not scrolled (home page uses it to show the hero behind the header) */
 const siteHeader = document.getElementById('siteHeader');

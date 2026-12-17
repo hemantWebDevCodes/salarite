@@ -1,0 +1,85 @@
+/* =========================================================
+   GRID SLIDER (reusable)   Markup: components/grid-slider.blade.php   |   JS: js/shared/grid-slider.js
+   Desktop / laptop / tablet  = CSS grid.
+   Phone (up to 767px)        = swipe slider (scroll-snap) + dots + arrows, built by the JS. No library needed.
+   Only the layout lives here. The look of each card belongs to the section that uses it (home.css).
+
+   Use anywhere:
+       <x-grid-slider label="Our clients" :cols="6" :cols-md="3" slide="44%">
+           <li>...</li> <li>...</li>
+       </x-grid-slider>
+   Props: cols (>=1200px) | cols-md (768-1199px) | cols-sm (768-991px, default = cols-md)
+          slide    width of one card on a phone, % of the strip  (46% = about 2 cards)
+          slide-xs same, under 480px                              (62% = about 1.5 cards)
+   Tune from CSS:  .my-strip { --gs-gap: 20px; --gs-bleed: 16px; }
+========================================================= */
+.gs {
+    --gs-gap: 16px;
+    --gs-bleed: clamp(18px, 6vw, 96px);        /* the page side padding: on phones the strip runs out to the screen edge */
+    position: relative;
+}
+.gs-track {
+    display: grid;
+    grid-template-columns: repeat(var(--gs-cols, 4), minmax(0, 1fr));
+    gap: var(--gs-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.gs-nav { display: none; }
+
+@media (max-width: 1199.98px) { .gs-track { grid-template-columns: repeat(var(--gs-cols-md, 2), minmax(0, 1fr)); } }
+@media (max-width: 991.98px)  { .gs-track { grid-template-columns: repeat(var(--gs-cols-sm, var(--gs-cols-md, 2)), minmax(0, 1fr)); } }
+
+/* ---------- phone: slider ---------- */
+@media (max-width: 767.98px) {
+    .gs-track {
+        display: flex;
+        margin-inline: calc(var(--gs-bleed) * -1);
+        padding: 8px var(--gs-bleed) 12px;      /* room for card shadow + hover lift */
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--gs-bleed);
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .gs-track::-webkit-scrollbar { display: none; }
+    .gs-track > * { flex: 0 0 var(--gs-slide, 46%); min-width: 0; scroll-snap-align: start; }
+
+    /* dots + arrows: shown by the JS only when there is something to scroll */
+    .is-scrollable > .gs-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 6px; }
+}
+@media (max-width: 479.98px) { .gs-track > * { flex-basis: var(--gs-slide-xs, 62%); } }
+
+.gs-dots { display: flex; align-items: center; gap: 8px; }
+.gs-dot {
+    width: 8px; height: 8px;
+    padding: 0;
+    background: #d9d3f7;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: width .3s ease, background-color .3s ease;
+}
+.gs-dot.is-active { width: 24px; background: #5b3df0; }
+.gs-arrow {
+    display: grid;
+    place-items: center;
+    width: 34px; height: 34px;
+    padding: 0;
+    color: #4a2de0;
+    background: #fff;
+    border: 1px solid #e3def9;
+    border-radius: 50%;
+    box-shadow: 0 6px 14px -8px rgba(76, 50, 200, .5);
+    font-size: .8rem;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease, opacity .2s ease;
+}
+.gs-arrow:hover:not(:disabled) { color: #fff; background: #5b3df0; border-color: #5b3df0; }
+.gs-arrow:disabled { opacity: .4; cursor: default; }
+@media (max-width: 479.98px) { .gs-arrow { display: none; } }          /* smallest phones: swipe + dots only */
+.gs-dot:focus-visible, .gs-arrow:focus-visible { outline: 2px solid #5b3df0; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .gs-dot, .gs-arrow { transition: none; } }

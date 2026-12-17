@@ -21,21 +21,20 @@
         <header class="hm-head">
             <p class="hm-badge"><span>Why Choose Salarite</span></p>
             <h2 class="hm-title" id="hmWhyTitle">Why <em>Salarite</em> is the right Way to find the <em>perfect Job?</em></h2>
-            <p class="hm-sub">Three simple steps from signing up to your next offer.</p>
         </header>
 
-        <ol class="hm-steps">
-            @foreach ($steps as [$title, $icon, $text, $cta, $href, $tone])
-                <li class="hm-step">
-                    <span class="hm-ic {{ $tone }}" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
-                    <div>
-                        <span class="hm-step-no">Step 0{{ $loop->iteration }}</span>
+        <ul class="hm-wc-grid">
+            @foreach ($steps as [$title, $icon, $text, $cta, $href])
+                <li class="hm-wc">
+                    <span class="hm-wc-ic" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
+                    <div class="hm-wc-body">
                         <h3>{{ $title }}</h3>
                         <p>{{ $text }}</p>
-                        <a class="hm-link" href="{{ $href }}">{{ $cta }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                     </div>
+                    <span class="hm-wc-go" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+                    <a class="hm-wc-link" href="{{ $href }}">{{ $cta }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                 </li>
             @endforeach
-        </ol>
+        </ul>
     </div>
 </section>

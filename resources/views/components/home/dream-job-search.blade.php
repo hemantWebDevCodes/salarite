@@ -12,13 +12,6 @@
     $titles = ['Accountant', 'Business Development Executive', 'Field Sales Executive', 'Marketing Manager', 'Relationship Manager', 'HR Executive'];
     $locations = ['Jaipur, Rajasthan', 'Ranchi, Jharkhand', 'Remote', 'Delhi NCR', 'Mumbai', 'Bengaluru'];
     $experience = ['Fresher', '1–3 years', '3–5 years', '5–10 years', '10+ years'];
-    // label => [Bootstrap icon, icon colour]
-    $popular = [
-        'Remote' => ['bi-lightning-charge-fill', '#f5a524'],
-        'Fresher' => ['bi-fire', '#f26b3a'],
-        'Banking and finance' => ['bi-bank', '#5b3df0'],
-        'Sales' => ['bi-gem', '#5b3df0'],
-    ];
     // TODO: sample figures from the design. Replace with real counts before going live.
     $stats = [
         ['bi-people-fill', '10K+', 'Active Job Seekers'],
@@ -67,30 +60,44 @@
                 <button class="hm-search-btn" type="submit">Find Jobs <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
             </form>
 
-            <div class="hm-popular">
-                <span>Popular:</span>
-                @foreach ($popular as $p => [$icon, $color])
-                    <a href="{{ route('jobs.index', ['q' => $p]) }}"><i class="bi {{ $icon }}" style="color: {{ $color }}" aria-hidden="true"></i> {{ $p }}</a>
-                @endforeach
-            </div>
-
-
             <ul class="hm-stats">
                 @foreach ($stats as [$icon, $num, $label])
-                    <li><span class="hm-stat-ic" aria-hidden="true"><i class="bi {{ $icon }}"></i></span><span><strong>{{ $num }}</strong><small>{{ $label }}</small></span></li>
+                    <li><span class="hm-stat-ic" aria-hidden="true"><i class="bi {{ $icon }}"></i></span><span><strong data-count="{{ (int) $num }}" data-suffix="{{ preg_replace('/^\d+/', '', $num) }}">{{ $num }}</strong><small>{{ $label }}</small></span></li>
                 @endforeach
             </ul>
         </div>
 
         {{-- Illustration only (decorative): vector image --}}
         <div class="hm-stage" aria-hidden="true">
-            <img src="{{ asset('images/home/hero-art.webp') }}" width="1100" height="629" alt="">
+            {{-- File lives in public/home/ (the space and brackets in its name are URL-encoded; renaming it to hero-art.png is cleaner) --}}
+            <img src="{{ asset('images/home/' . rawurlencode('Gemini_Generated_Image (3).png')) }}" width="1100" height="629" alt="" fetchpriority="high" decoding="async">
         </div>
     </div>
 </section>
 
 {{-- Modal lives at the end of <body> (stack "scripts"), not inside .home, so the backdrop never covers it --}}
 @push('scripts')
+<script>
+/* Hero stats: count up once when they scroll into view (skipped for reduced motion) */
+(() => {
+    const nums = document.querySelectorAll('.hm-stats [data-count]');
+    if (!nums.length || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const run = (el) => {
+        const end = +el.dataset.count, suffix = el.dataset.suffix || '', t0 = performance.now(), dur = 1400;
+        const tick = (t) => {
+            const k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+            el.textContent = Math.round(end * e) + suffix;
+            if (k < 1) requestAnimationFrame(tick);
+        };
+        el.textContent = '0' + suffix;
+        requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (en.isIntersecting) { run(en.target); io.unobserve(en.target); }
+    }), { threshold: .6 });
+    nums.forEach((n) => io.observe(n));
+})();
+</script>
 <div class="modal fade hm-video-modal" id="howItWorksModal" tabindex="-1" aria-labelledby="howItWorksTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-xl">
         <div class="modal-content">
