@@ -67,10 +67,22 @@
             </ul>
         </div>
 
-        {{-- Illustration only (decorative): vector image --}}
+        {{-- Illustration only (decorative). Two art pieces on the sides of the centred copy (bubbles+line left, man right):
+             hero-man.webp (floats up/down), hero-bubbles.webp (static pills) and an SVG dotted line (flows).
+             All CSS, no video/JS. Style: css/pages/home.css -> "hero art" block. --}}
         <div class="hm-stage" aria-hidden="true">
-            {{-- File lives in public/home/ (the space and brackets in its name are URL-encoded; renaming it to hero-art.png is cleaner) --}}
-            <img src="{{ asset('images/home/' . rawurlencode('Gemini_Generated_Image (3).png')) }}" width="1100" height="629" alt="" fetchpriority="high" decoding="async">
+            {{-- LEFT: static pills + flowing dotted line --}}
+            <div class="hm-art hm-art--bubbles">
+                <img class="hm-art-bubbles" src="{{ asset('images/home/hero-bubbles.webp') }}" width="417" height="552" alt="" decoding="async">
+                <svg class="hm-art-line" viewBox="202 101 417 552" focusable="false">
+                <path d="M387 150C386 152 381 159 381 163C382 168 384 174 388 177C391 181 397 183 402 184C407 186 413 186 418 187C423 187 428 187 433 187C438 187 444 187 449 188C455 189 459 190 464 191C469 193 474 195 478 198C483 202 487 206 490 211C493 215 495 219 496 224C497 229 498 236 497 241C497 246 495 251 493 256C491 260 487 265 484 268C480 272 475 275 470 278C466 280 461 282 456 283C451 284 445 284 440 285C435 285 430 285 424 285C419 285 414 285 408 285C403 285 399 285 393 286C388 287 382 289 378 291C373 293 367 297 365 298"/>
+                <path d="M320 372C318 373 313 377 309 380C305 384 301 388 297 392C294 397 291 401 289 406C287 410 286 416 285 421C284 426 283 432 284 437C284 442 286 446 287 451C289 456 292 461 295 465C299 469 303 473 307 476C312 479 316 481 321 483C326 485 331 486 336 486C342 487 347 487 352 487C357 487 362 487 367 487C372 487 378 486 383 486C389 486 394 486 399 487C404 488 410 489 415 490C420 491 425 493 429 495C434 498 439 501 443 504C447 508 450 512 454 516C457 520 460 525 462 530C464 535 466 539 467 545C468 550 468 555 468 560C468 565 467 572 467 574"/>
+                </svg>
+            </div>
+            {{-- RIGHT: man (floats up/down) --}}
+            <div class="hm-art hm-art--man">
+                <img class="hm-art-man" src="{{ asset('images/home/hero-man.webp') }}" width="455" height="724" alt="" fetchpriority="high" decoding="async">
+            </div>
         </div>
     </div>
 </section>
