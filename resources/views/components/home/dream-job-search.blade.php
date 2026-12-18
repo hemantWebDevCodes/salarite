@@ -71,17 +71,28 @@
              hero-man.webp (floats up/down), hero-bubbles.webp (static pills) and an SVG dotted line (flows).
              All CSS, no video/JS. Style: css/pages/home.css -> "hero art" block. --}}
         <div class="hm-stage" aria-hidden="true">
-            {{-- LEFT: static pills + flowing dotted line --}}
+            {{-- LEFT: soft icons + flowing dotted line + job-type pills (pills are plain HTML, change the words here) --}}
             <div class="hm-art hm-art--bubbles">
-                <img class="hm-art-bubbles" src="{{ asset('images/home/hero-bubbles.webp') }}" width="417" height="552" alt="" decoding="async">
+                <img class="hm-art-bubbles" src="{{ asset('images/home/hero-deco.webp') }}" width="417" height="552" alt="" decoding="async">
                 <svg class="hm-art-line" viewBox="202 101 417 552" focusable="false">
                 <path d="M387 150C386 152 381 159 381 163C382 168 384 174 388 177C391 181 397 183 402 184C407 186 413 186 418 187C423 187 428 187 433 187C438 187 444 187 449 188C455 189 459 190 464 191C469 193 474 195 478 198C483 202 487 206 490 211C493 215 495 219 496 224C497 229 498 236 497 241C497 246 495 251 493 256C491 260 487 265 484 268C480 272 475 275 470 278C466 280 461 282 456 283C451 284 445 284 440 285C435 285 430 285 424 285C419 285 414 285 408 285C403 285 399 285 393 286C388 287 382 289 378 291C373 293 367 297 365 298"/>
                 <path d="M320 372C318 373 313 377 309 380C305 384 301 388 297 392C294 397 291 401 289 406C287 410 286 416 285 421C284 426 283 432 284 437C284 442 286 446 287 451C289 456 292 461 295 465C299 469 303 473 307 476C312 479 316 481 321 483C326 485 331 486 336 486C342 487 347 487 352 487C357 487 362 487 367 487C372 487 378 486 383 486C389 486 394 486 399 487C404 488 410 489 415 490C420 491 425 493 429 495C434 498 439 501 443 504C447 508 450 512 454 516C457 520 460 525 462 530C464 535 466 539 467 545C468 550 468 555 468 560C468 565 467 572 467 574"/>
                 </svg>
+                <span class="hm-pill" style="--x:50.36%;--y:2.54%;--c:#2fb3b5"><i class="bi bi-mortarboard-fill"></i>Intern</span>
+                <span class="hm-pill" style="--x:24.70%;--y:19.20%;--c:#9b6fd6"><i class="bi bi-stars"></i>Fresher</span>
+                <span class="hm-pill" style="--x:3.36%;--y:37.32%;--c:#1f3d7a"><i class="bi bi-briefcase-fill"></i>Experienced</span>
+                <span class="hm-pill" style="--x:25.90%;--y:55.43%;--c:#2f6fe0"><i class="bi bi-clock-fill"></i>Full-Time</span>
+                <span class="hm-pill" style="--x:14.39%;--y:73.55%;--c:#2fa36f"><i class="bi bi-house-door-fill"></i>Remote</span>
+                <span class="hm-pill" style="--x:46.76%;--y:88.22%;--c:#6c71d9"><i class="bi bi-stopwatch-fill"></i>Part-Time</span>
             </div>
-            {{-- RIGHT: man (floats up/down) --}}
+            {{-- RIGHT: man + woman (floats up/down) with audience tags --}}
             <div class="hm-art hm-art--man">
-                <img class="hm-art-man" src="{{ asset('images/home/hero-man.webp') }}" width="455" height="724" alt="" fetchpriority="high" decoding="async">
+                <span class="hm-blob"></span><span class="hm-ground"></span>
+                <img class="hm-art-man" src="{{ asset('images/home/hero-couple.png') }}" width="852" height="558" alt="" fetchpriority="high" decoding="async">
+                <span class="hm-tag hm-tag--1" style="--c:#2f6fe0"><i class="bi bi-mortarboard-fill"></i>Students</span>
+                <span class="hm-tag hm-tag--2" style="--c:#e0803a"><i class="bi bi-award-fill"></i>Graduates</span>
+                <span class="hm-tag hm-tag--3" style="--c:#9b6fd6"><i class="bi bi-stars"></i>Freshers</span>
+                <span class="hm-tag hm-tag--4" style="--c:#1f3d7a"><i class="bi bi-briefcase-fill"></i>Professionals</span>
             </div>
         </div>
     </div>

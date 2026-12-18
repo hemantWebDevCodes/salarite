@@ -1284,3 +1284,36 @@ body:has(.home) .hd { padding-inline: clamp(18px, 6vw, 96px); }
 
 /* heading really in the middle (the older .hm-title--xl rule had text-align:left) */
 .hm-dream .hm-title--xl { text-align: center; margin-inline: auto; }
+
+/* =========================================================
+   HERO ART v2: pills (HTML) + man & woman cut-out.  --w = width of that art piece; every size below is a fraction of --w
+========================================================= */
+.hm-dream .hm-stage .hm-art--bubbles { --w: min(44vw, 270px); aspect-ratio: 417 / 552; width: var(--w); }
+.hm-dream .hm-stage .hm-art--man     { --w: min(66vw, 340px); aspect-ratio: 1 / .8; width: var(--w); }
+@media (min-width: 1280px) {
+    .hm-dream .hm-stage .hm-art--bubbles { --w: 21vw; left: -2.5vw; top: 12%; width: var(--w); }
+    .hm-dream .hm-stage .hm-art--man     { --w: 21vw; right: -2vw; top: 20%; bottom: auto; width: var(--w); }
+}
+.hm-pill, .hm-tag {
+    position: absolute; display: inline-flex; align-items: center; gap: calc(var(--w) * .02); white-space: nowrap;
+    padding: calc(var(--w) * .014) calc(var(--w) * .035) calc(var(--w) * .014) calc(var(--w) * .014);
+    font-size: calc(var(--w) * .043); font-weight: 600; line-height: 1; color: #1e1b4b;
+    background: #fff; border: 1px solid color-mix(in srgb, var(--c) 35%, #fff); border-radius: 999px;
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--c) 70%, transparent);
+}
+.hm-pill i, .hm-tag i {
+    display: grid; place-items: center; flex: none; width: calc(var(--w) * .078); height: calc(var(--w) * .078);
+    font-size: calc(var(--w) * .042); color: #fff; background: var(--c); border-radius: 50%;
+}
+.hm-pill { left: var(--x); top: var(--y); }
+.hm-tag--1 { top: 0;    left: 9%; }
+.hm-tag--2 { top: -6%;  right: -4%; }
+.hm-tag--3 { bottom: 0; left: 11%; }
+.hm-tag--4 { bottom: -3%; right: -4%; }
+/* soft blob + ground shadow behind the couple (CSS, so the cut-out stays sharp on any background) */
+.hm-blob   { position: absolute; left: 26%; top: 24%; width: 62%; height: 56%; border-radius: 48% 52% 46% 54% / 38% 42% 58% 62%; background: linear-gradient(160deg, #e3ecfc, #e9defa); opacity: .85; }
+.hm-ground { position: absolute; left: 20%; bottom: 14%; width: 68%; height: 3.5%; border-radius: 50%; background: rgba(110, 100, 200, .2); filter: blur(3px); }
+.hm-dream .hm-stage .hm-art--man img.hm-art-man {
+    left: auto; right: 0; top: auto; bottom: 14%; width: 84%; height: auto; mix-blend-mode: normal; filter: none; -webkit-mask-image: none; mask-image: none; opacity: 1;
+}
+@media (max-width: 1279.98px) { .hm-dream .hm-stage .hm-art--man { margin-right: 4%; } }
