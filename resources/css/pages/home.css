@@ -1265,7 +1265,7 @@ body:has(.home) .hd { padding-inline: clamp(18px, 6vw, 96px); }
 .hm-dream .hm-hero { --hm-side-art: 19vw; --hm-copy-w: 680px; display: block; position: relative; }
 .hm-dream .hm-hero-copy { position: relative; z-index: 1; max-width: var(--hm-copy-w); margin-inline: auto; padding-left: 0; text-align: center; justify-self: auto; }
 .hm-dream .hm-top { justify-content: center; }
-.hm-dream .hm-title--xl { font-size: clamp(1.9rem, 1.1rem + 2vw, 2.9rem); line-height: 1.15; }
+.hm-dream .hm-title--xl {font-size: clamp(1.71rem, 0.99rem + 1.8vw, 2.61rem); line-height: 1.15; }
 .hm-dream .hm-lead { margin-inline: auto; max-width: 560px; }
 .hm-dream .hm-search, .hm-dream .hm-stats { margin-inline: auto; max-width: 100%; }
 .hm-dream .hm-search { width: 100%; }

@@ -24,10 +24,10 @@
         <div class="hm-hero-copy">
             <div class="hm-top">
                 <p class="hm-badge"><span><svg class="hm-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12.9 8.2 15.8 11.1 22.5 12 15.8 12.9 12.9 15.8 12 22.5 11.1 15.8 8.2 12.9 1.5 12 8.2 11.1 11.1 8.2 12 1.5Z"/></svg> Spark Your Future</span></p>
-                <button type="button" class="hm-how-btn" data-bs-toggle="modal" data-bs-target="#howItWorksModal" aria-haspopup="dialog">
+                {{-- <button type="button" class="hm-how-btn" data-bs-toggle="modal" data-bs-target="#howItWorksModal" aria-haspopup="dialog">
                     <span class="hm-how-ic" aria-hidden="true"><i class="bi bi-play-fill"></i></span>
                     How it works
-                </button>
+                </button> --}}
             </div>
             <h1 class="hm-title hm-title--xl" id="hmDreamTitle">Find Your <em>Dream Job</em> in Start-ups and MSMEs</h1>
             <p class="hm-lead">Where employers gain access to the best-fit talent pool, and job seekers connect with desired job opportunities.</p>
