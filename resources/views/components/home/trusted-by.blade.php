@@ -1,7 +1,7 @@
 {{--
     Home section 2: "Companies that trust Salarite".
-    Desktop / tablet = grid of logo cards. Phone = swipe slider with dots (reusable <x-grid-slider>).
-    Style: css/pages/home.css, block "TRUSTED BY + CATEGORIES" (hm-tr-)   |   Slider: components/grid-slider.blade.php
+    Endless auto-sliding logo strip (reusable <x-logo-slider>: Splide + AutoScroll, pauses on hover, drag to scroll).
+    Style: css/pages/home.css (.hm-trust .ls)   |   Slider: components/logo-slider.blade.php + js/shared/logo-slider.js
     Logos live in public/images/home. To add one: put the file there and add a line to $partners.
 --}}
 @php
@@ -19,6 +19,9 @@
         ['Cli-Logo.png', 'Clix', 128, 30],
         ['Savtantra-Logo.png', 'Svatantra', 150, 50],
     ];
+
+    // <x-logo-slider> wants [image url, alt, width, height]
+    $logos = array_map(fn ($p) => [asset('images/home/' . $p[0]), $p[1], $p[2], $p[3]], $partners);
 @endphp
 <section class="hm-section hm-trust" aria-labelledby="hmTrustTitle">
     <div class="hm-wrap">
@@ -28,12 +31,6 @@
             <p class="hm-sub">Join the growing list of forward-thinking companies that hire with Salarite.</p>
         </header>
 
-        <x-grid-slider class="hm-tr" label="Companies that trust Salarite" :cols="6" :cols-md="3" slide="44%" slide-xs="58%">
-            @foreach ($partners as [$file, $alt, $w, $h])
-                <li class="hm-tr-card">
-                    <img src="{{ asset('images/home/' . $file) }}" alt="{{ $alt }}" width="{{ $w }}" height="{{ $h }}" loading="lazy" decoding="async" draggable="false">
-                </li>
-            @endforeach
-        </x-grid-slider>
+        <x-logo-slider class="hm-tr-strip" :items="$logos" :speed="0.8" label="Companies that trust Salarite" />
     </div>
 </section>
