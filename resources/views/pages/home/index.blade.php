@@ -8,7 +8,10 @@
        3. job-categories    category bento grid             (tinted)
        4. featured-jobs     latest openings                 (white)
        5. why-salarite      3 steps                         (tinted)
-       6. employer-cta      post-a-job banner               (white)                         --}}
+       6. registration-cta  "Join our talented pool" banner (white)
+       7. blog-insights     blogs & career insights         (white, faint grid)
+       8. testimonials      what our candidates say         (gradient)
+       9. faq               frequently asked questions      (white)                         --}}
 @section('hide_sidebar', '1')
 
 @section('content')
@@ -18,6 +21,9 @@
     <x-home.job-categories />
     <x-home.featured-jobs />
     <x-home.why-salarite />
-    <x-home.employer-cta />
+    <x-home.registration-cta />
+    <x-home.blog-insights />
+    <x-home.testimonials />
+    <x-home.faq />
 </div>
 @endsection

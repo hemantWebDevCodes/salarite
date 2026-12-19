@@ -24,9 +24,9 @@
     ];
     // TODO: sample figures from the design. Replace with real counts before going live.
     $stats = [
-        ['bi-people-fill', '10K+', 'Active Job Seekers'],
-        ['bi-building', '5K+', 'Trusted Employers'],
-        ['bi-graph-up-arrow', '50K+', 'Jobs Posted'],
+        ['bi-people-fill', '70K+', 'Active Job Seekers'],
+        ['bi-building', '200+', 'Trusted Employers'],
+        ['bi-graph-up-arrow', '100K+', 'Jobs Posted'],
     ];
 @endphp
 <section class="hm-section hm-dream" aria-labelledby="hmDreamTitle">
@@ -141,7 +141,12 @@
             </div>
             {{-- RIGHT: man + woman (floats up/down) --}}
             <div class="hm-art hm-art--man" aria-hidden="true">
-                <img class="hm-art-man" src="{{ asset('images/home/hero-couple.png') }}" width="674" height="645" alt="" fetchpriority="high" decoding="async">
+                <img class="hm-art-man" src="{{ asset('images/home/hero-couple.png') }}" width="840" height="797" alt="" fetchpriority="high" decoding="async">
+                {{-- hover spots drawn over the picture (cap, briefcase, Fresher, Career): they glow when the mouse is on them --}}
+                <span class="hm-hot hm-hot--cap"></span>
+                <span class="hm-hot hm-hot--case"></span>
+                <span class="hm-hot hm-hot--fresher"></span>
+                <span class="hm-hot hm-hot--career"></span>
             </div>
         </div>
     </div>

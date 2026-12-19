@@ -27,6 +27,7 @@
     </div>
 
     @include('components.footer')
+    @include('components.contact-fab')
     @stack('scripts')
 </body>
 </html>

@@ -20,7 +20,7 @@
    1. FILLED BUTTONS: gradient, light sweeps across on hover, lifts with a soft glow
    [BUTTONS]
 --------------------------------------------------------- */
-:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .emp-app-filter-btn, .tb-btn.is-pay, .emp-dash .emp-view-btn.active, .emp-tabs a.active, .btn-finish, .hm-search-btn) {
+:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .emp-app-filter-btn, .tb-btn.is-pay, .emp-dash .emp-view-btn.active, .emp-tabs a.active, .btn-finish, .hm-search-btn, .hm-btn--pill) {
     color: #fff;
     border-color: transparent;
     background-color: #554994;
@@ -44,14 +44,14 @@
     background-position: 100% 0, 0 0;
     transition: background-position 0s, transform .25s var(--fx-spring), box-shadow .25s ease;
 }
-:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .sp-btn-dark, .emp-app-filter-btn, .tb-btn.is-pay, .emp-dash .emp-view-btn.active, .emp-tabs a.active, .btn-finish, .hm-search-btn):is(:hover, :focus-visible) {
+:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .sp-btn-dark, .emp-app-filter-btn, .tb-btn.is-pay, .emp-dash .emp-view-btn.active, .emp-tabs a.active, .btn-finish, .hm-search-btn, .hm-btn--pill):is(:hover, :focus-visible) {
     color: #fff;
     background-position: 0% 0, 0 0;                      /* the shine travels left to right once */
     transform: translateY(-2px);
     box-shadow: var(--fx-glow);
     transition: background-position .8s ease, transform .25s var(--fx-spring), box-shadow .25s ease;
 }
-:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .sp-btn-dark, .emp-app-filter-btn, .tb-btn.is-pay, .btn-finish, .hm-search-btn):active {
+:root:root:root :is(.btn-primary, .sp-btn-primary, .jc-edit, .sp-btn-dark, .emp-app-filter-btn, .tb-btn.is-pay, .btn-finish, .hm-search-btn, .hm-btn--pill):active {
     transform: translateY(0) scale(.97);
     box-shadow: 0 3px 8px -4px rgba(85, 73, 148, .6);
     transition-duration: 0s, .08s, .08s;
