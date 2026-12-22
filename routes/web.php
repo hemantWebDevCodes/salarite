@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Route;
 // Public home page (hero + search). Candidate dashboard is still /profile.
 Route::view('/', 'pages.home.index')->name('home');
 
+// Public EMPLOYER home page (separate from the candidate home above). Header: components/employer/home-header.
+Route::view('/employers', 'pages.employer-home.index')->name('employer.home');
+
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
 
 // Candidate job listings (UI demo data; connect to the jobs table/API when available).

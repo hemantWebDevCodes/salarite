@@ -9,9 +9,10 @@
        4. featured-jobs     latest openings                 (white)
        5. why-salarite      3 steps                         (tinted)
        6. registration-cta  "Join our talented pool" banner (white)
-       7. blog-insights     blogs & career insights         (white, faint grid)
-       8. testimonials      what our candidates say         (gradient)
-       9. faq               frequently asked questions      (white)                         --}}
+       7. academic-partners colleges we partner with        (white)
+       8. blog-insights     blogs & career insights         (white, faint grid)
+       9. testimonials      what our candidates say         (gradient)
+      10. faq               frequently asked questions      (white)                         --}}
 @section('hide_sidebar', '1')
 
 @section('content')
@@ -22,6 +23,7 @@
     <x-home.featured-jobs />
     <x-home.why-salarite />
     <x-home.registration-cta />
+    <x-home.academic-partners />
     <x-home.blog-insights />
     <x-home.testimonials />
     <x-home.faq />

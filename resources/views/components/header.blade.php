@@ -9,6 +9,7 @@
         ['Jobs',         route('jobs.index'),   request()->routeIs('jobs.*'),         'bi-briefcase'],
         ['Services',     '#services',           false,                                'bi-tools'],
         ['Applications', '#applications',       request()->routeIs('applications.*'), 'bi-file-earmark-text'],
+        ['For Employers', route('employer.home'), request()->routeIs('employer.home'),     'bi-buildings'],
     ];
     // jobs page par candidate sidebar nahi hota, isliye wahan hamburger button bhi nahi dikhta
     $hasSidebar = ! $__env->hasSection('hide_sidebar');
