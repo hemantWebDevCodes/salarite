@@ -15,12 +15,12 @@
     $stats = [['bi-people-fill', $employerCount, 'Employers Hiring'], ['bi-briefcase-fill', '100K+', 'Active Candidates'], ['bi-lightning-charge-fill', '20-Min', 'First Match']];
 
     // TODO: connect the enquiry form. Create a POST route named employer.enquiry.store
-    //       (fields: name, email, phone, company, requirement, message). Until it exists the form only reloads this page.
+    //       (fields: name, email, phone, company, location, hiring_for). Until it exists the form only reloads this page.
     $enquiryOn = $has('employer.enquiry.store');
     // TODO: Sign In tab posts to the employer login route when the project has one (employer.login, else login).
     $loginRoute = $has('employer.login') ? 'employer.login' : ($has('login') ? 'login' : null);
     $forgotUrl  = $has('password.request') ? route('password.request') : '#';
-    $needs = ['Tech / IT', 'HR', 'Sales', 'Marketing', 'Operations', 'Finance', 'Other'];
+    $needs = ['Sales & Business Development', 'Tech / IT', 'HR & Admin', 'Marketing', 'Operations', 'Finance & Accounts', 'Customer Support', 'Other'];
 @endphp
 <section class="eh-hero" aria-labelledby="ehTitle">
     <div class="eh-wrap">
@@ -37,7 +37,7 @@
         </div>
 
         <div class="eh-art" aria-hidden="true">
-            <img src="{{ asset('images/employer/hero-illustration.webp') }}" width="921" height="693" alt="" fetchpriority="high" decoding="async">
+            <img src="{{ asset('images/employer/hero-illustration.webp') }}" width="920" height="623" alt="" fetchpriority="high" decoding="async">
         </div>
 
         <div class="eh-bottom">
@@ -54,7 +54,7 @@
                 @foreach ($stats as [$icon, $num, $label])
                     <li>
                         <span class="eh-stat-ic" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
-                        <span class="eh-stat-tx"><strong>{{ $num }}</strong><span>{{ $label }}</span></span>
+                        <span class="eh-stat-tx"><strong data-count="{{ (int) str_replace(',', '', $num) }}" data-suffix="{{ preg_replace('/^[\d,]+/', '', $num) }}"{!! str_contains($num, ',') ? ' data-sep' : '' !!}>{{ $num }}</strong><span>{{ $label }}</span></span>
                     </li>
                 @endforeach
             </ul>
@@ -72,8 +72,11 @@
                     <form class="eh-panel is-active" id="ehPanelEnquiry" role="tabpanel" aria-labelledby="ehTabEnquiry" method="{{ $enquiryOn ? 'POST' : 'GET' }}" action="{{ $enquiryOn ? route('employer.enquiry.store') : '#ehCard' }}">
                         @if ($enquiryOn) @csrf @endif
                         <div class="eh-form-head">
-                            <h2 class="eh-form-title">Have a question? We&rsquo;re here to help!</h2>
-                            <p class="eh-form-sub">Fill out the form and our team will get back to you shortly.</p>
+                            <span class="eh-form-ic" aria-hidden="true"><i class="bi bi-chat-dots-fill"></i></span>
+                            <div>
+                                <h2 class="eh-form-title">Have a question? We&rsquo;re here to help!</h2>
+                                <p class="eh-form-sub">Share a few details and our team will get back to you shortly.</p>
+                            </div>
                         </div>
 
                         <div class="eh-form-row">
@@ -96,34 +99,38 @@
                                 <span class="eh-input"><i class="bi bi-building-fill" aria-hidden="true"></i><input type="text" name="company" placeholder="e.g., Salarite Corp" autocomplete="organization" required></span>
                             </label>
                         </div>
-                        <label class="eh-field">
-                            <span class="eh-label">Hiring Requirement</span>
-                            <span class="eh-input"><i class="bi bi-tag-fill" aria-hidden="true"></i>
-                                <select name="requirement" required>
-                                    <option value="" selected disabled>Select hiring needs (e.g., Tech, HR, Sales...)</option>
-                                    @foreach ($needs as $need)
-                                        <option value="{{ $need }}">{{ $need }}</option>
-                                    @endforeach
-                                </select>
-                                <i class="bi bi-chevron-down eh-caret" aria-hidden="true"></i>
-                            </span>
-                        </label>
-
-                        <label class="eh-field eh-msg-field">
-                            <span class="eh-label">Message / Comments <em>(optional)</em></span>
-                            <span class="eh-input eh-input--area"><textarea name="message" rows="2" placeholder="Tell us what you are looking for..."></textarea></span>
-                        </label>
+                        <div class="eh-form-row">
+                            <label class="eh-field">
+                                <span class="eh-label">Location</span>
+                                <span class="eh-input"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><input type="text" name="location" placeholder="e.g., Jaipur, Rajasthan" autocomplete="address-level2" required></span>
+                            </label>
+                            <label class="eh-field">
+                                <span class="eh-label">Hiring For</span>
+                                <span class="eh-input"><i class="bi bi-people-fill" aria-hidden="true"></i>
+                                    <select name="hiring_for" required>
+                                        <option value="" selected disabled>Select a team</option>
+                                        @foreach ($needs as $need)
+                                            <option value="{{ $need }}">{{ $need }}</option>
+                                        @endforeach
+                                    </select>
+                                    <i class="bi bi-chevron-down eh-caret" aria-hidden="true"></i>
+                                </span>
+                            </label>
+                        </div>
 
                         <button class="eh-form-btn" type="submit"><i class="bi bi-send-fill" aria-hidden="true"></i>Submit Enquiry<i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-                        <p class="eh-form-foot"><i class="bi bi-lock-fill" aria-hidden="true"></i>100% secure &amp; private. Our team responds within 2 hours.</p>
+                        <p class="eh-form-foot"><span><i class="bi bi-lock-fill" aria-hidden="true"></i>100% secure &amp; private</span><span><i class="bi bi-clock-fill" aria-hidden="true"></i>Reply within 2 hours</span></p>
                     </form>
 
                     {{-- ===== tab 2: sign in ===== --}}
                     <form class="eh-panel" id="ehPanelSignin" role="tabpanel" aria-labelledby="ehTabSignin" inert method="POST" action="{{ $loginRoute ? route($loginRoute) : '#ehCard' }}" @unless ($loginRoute) data-eh-pending @endunless>
                         @if ($loginRoute) @csrf @endif
                         <div class="eh-form-head">
-                            <h2 class="eh-form-title">Welcome back!</h2>
-                            <p class="eh-form-sub">Sign in to post jobs, review candidates and manage your team.</p>
+                            <span class="eh-form-ic" aria-hidden="true"><i class="bi bi-shield-lock-fill"></i></span>
+                            <div>
+                                <h2 class="eh-form-title">Welcome back!</h2>
+                                <p class="eh-form-sub">Sign in to post jobs, review candidates and manage your team.</p>
+                            </div>
                         </div>
 
                         <label class="eh-field">
@@ -140,9 +147,9 @@
                         <label class="eh-check"><input type="checkbox" name="remember" value="1"><span>Keep me signed in</span></label>
 
                         <ul class="eh-perks">
-                            <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Post jobs in minutes</li>
-                            <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Verified candidates</li>
-                            <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Virtual HR support</li>
+                            <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Post jobs fast</li>
+                            <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Verified talent</li>
+                            <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Virtual HR</li>
                         </ul>
 
                         <button class="eh-form-btn" type="submit"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Sign In</button>
@@ -197,5 +204,25 @@
     /* until the login route exists the form must not send a password anywhere */
     var pending = card.querySelector('[data-eh-pending]');
     if (pending) pending.addEventListener('submit', function (e) { e.preventDefault(); });
+})();
+/* Hero stats: count up once when they scroll into view (same behaviour as the candidate home; skipped for reduced motion) */
+(() => {
+    const nums = document.querySelectorAll('.eh-stats [data-count]');
+    if (!nums.length || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const run = (el) => {
+        const end = +el.dataset.count, suffix = el.dataset.suffix || '', sep = el.hasAttribute('data-sep'), t0 = performance.now(), dur = 1400;
+        const show = (n) => (sep ? n.toLocaleString('en-US') : n) + suffix;
+        const tick = (t) => {
+            const k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+            el.textContent = show(Math.round(end * e));
+            if (k < 1) requestAnimationFrame(tick);
+        };
+        el.textContent = show(0);
+        requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (en.isIntersecting) { run(en.target); io.unobserve(en.target); }
+    }), { threshold: .6 });
+    nums.forEach((n) => io.observe(n));
 })();
 </script>

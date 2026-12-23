@@ -1,16 +1,15 @@
 {{--
-    Home section: "Blogs & Career Insights" - filter tabs + 3 article cards (slides sideways when there are more).
+    Home section: "Blogs & Career Insights" - 3 article cards (slides sideways when there are more).
     PLACE: after <x-home.registration-cta />.   Add a post = add one row to $posts below (cover image goes in public/images/home/blog/).
     Style: resources/css/pages/home.css -> block "BLOG INSIGHTS" (classes start with hm-bl)
 --}}
+{{-- Candidate page: <x-home.blog-insights />. Other pages pass their own list: <x-home.blog-insights :posts="$posts" /> --}}
+@props(['posts' => null])
 @php
     $blogUrl = \Illuminate\Support\Facades\Route::has('blog.index') ? route('blog.index') : url('/blog');
 
-    // tab label => key used in the posts below
-    $tabs = ['all' => 'All Posts', 'freelancing' => 'Freelancing', 'job-market' => 'Job Market', 'part-time' => 'Part-Time', 'career-tips' => 'Career Tips'];
-
     // [tab key, label on the card, colour, minutes, title, short text, cover image, slug]   (cover = file in public/images/home/blog/)
-    $posts = [
+    $posts ??= [
         ['freelancing', 'Freelancing', '#7c3aed', 5, '10 Best Freelance Hiring Websites in India to Find Remote Work',
          'Discover high-paying platforms for Indian freelancers to secure international and domestic gigs.', 'freelance.jpg', 'best-freelance-hiring-websites-in-india'],
         ['job-market', 'Market Trends', '#2e86a6', 6, 'Jaipur Job Market Trends: What Freshers & Professionals Need to Know?',
@@ -28,11 +27,6 @@
                 <h2 class="hm-title hm-bl-title" id="hmBlTitle">Blogs &amp; <em>Career Insights</em></h2>
             </div>
             <div class="hm-bl-side">
-                <div class="hm-bl-tabs" role="tablist" aria-label="Filter articles">
-                    @foreach ($tabs as $key => $label)
-                        <button type="button" class="hm-bl-tab {{ $loop->first ? 'is-active' : '' }}" role="tab" aria-selected="{{ $loop->first ? 'true' : 'false' }}" data-tab="{{ $key }}">{{ $label }}</button>
-                    @endforeach
-                </div>
                 <x-home.btn :href="$blogUrl">View All Articles</x-home.btn>
             </div>
         </header>
@@ -42,14 +36,12 @@
                 @foreach ($posts as [$tab, $label, $color, $min, $title, $text, $img, $slug])
                     <li class="hm-bl-card" data-tab="{{ $tab }}" style="--c: {{ $color }}">
                         <a class="hm-bl-media" href="{{ $blogUrl }}/{{ $slug }}" tabindex="-1" aria-hidden="true">
-                            <img src="{{ asset('images/home/blog/' . $img) }}" width="355" height="209" alt="" loading="lazy" decoding="async">
+                            <img src="{{ str_starts_with($img, 'http') ? $img : asset('images/home/blog/' . $img) }}" width="355" height="209" alt="" loading="lazy" decoding="async">
                         </a>
                         <div class="hm-bl-body">
-                            <p class="hm-bl-meta"><span class="hm-bl-tag">{{ $label }}</span></p>
                             <h3 class="hm-bl-card-title"><a href="{{ $blogUrl }}/{{ $slug }}">{{ $title }}</a></h3>
                             <div class="hm-bl-foot">
                                 <a class="hm-bl-read" href="{{ $blogUrl }}/{{ $slug }}">Read Article <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
-                                <span class="hm-bl-time"><i class="bi bi-clock" aria-hidden="true"></i>{{ $min }} min read</span>
                             </div>
                         </div>
                     </li>

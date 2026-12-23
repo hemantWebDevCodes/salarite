@@ -16,6 +16,7 @@
 @section('content')
 <div class="home eh-page">
     <x-employer.home-hero />
+    <x-employer.home-register />
     <x-home.trusted-by />
     <x-employer.home-why />
     <x-employer.home-steps />
@@ -23,5 +24,9 @@
     <x-employer.home-recruitment />
     <x-employer.home-plans />
     <x-employer.home-benefits />
+    <x-employer.home-testimonials />
+    <x-employer.home-connect />
+    <x-employer.home-blogs />
+    <x-employer.home-faq />
 </div>
 @endsection

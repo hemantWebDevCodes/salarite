@@ -10,6 +10,11 @@ document.querySelectorAll('.js-sol-slider').forEach((el) => {
     const splide = new Splide(el, {
         perPage: 3,
         perMove: 1,
+        rewind: true,
+        autoplay: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        interval: 4000,
+        pauseOnHover: true,
+        pauseOnFocus: true,
         gap: 20,
         arrows: false,
         pagination: false,
@@ -53,4 +58,14 @@ document.querySelectorAll('.js-sol-slider').forEach((el) => {
             modal.querySelector('.eh-sm-cta').setAttribute('href', b.dataset.href || '#');
         });
     }
+});
+
+/* Popups must sit directly under <body>, otherwise Bootstrap's dark backdrop covers them and they look disabled.
+   The display:contents wrapper keeps the page's CSS classes / colours working. */
+document.querySelectorAll('.eh-page .modal').forEach((modal) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'home eh-page sp-page';
+    wrap.style.display = 'contents';
+    wrap.appendChild(modal);
+    document.body.appendChild(wrap);
 });

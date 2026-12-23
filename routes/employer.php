@@ -11,6 +11,7 @@
 use App\Http\Controllers\Employer\BillingController;
 use App\Http\Controllers\Employer\DashboardController;
 use App\Http\Controllers\Employer\JobFormController;
+use App\Http\Controllers\Employer\LeadController;
 use App\Http\Controllers\Employer\UsersController;
 use App\Http\Controllers\Employer\OnboardingController;
 use App\Http\Controllers\Employer\PlansController;
@@ -20,6 +21,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/billing-subscription', [SubscriptionController::class, 'index'])->name('employer.subscription');
 Route::post('/billing-subscription/callback', [SubscriptionController::class, 'callback'])->name('employer.subscription.callback');
+// "Get Connected Now" form on the employer home page
+Route::post('/employer-lead/otp', [LeadController::class, 'sendOtp'])->middleware('throttle:5,1')->name('employer.lead.otp');
+Route::post('/employer-lead/verify', [LeadController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('employer.lead.verify');
+
 Route::get('/all-plans', [PlansController::class, 'index'])->name('employer.plans');
 Route::post('/all-plans/checkout', [PlansController::class, 'checkout'])->name('employer.plans.checkout');
 

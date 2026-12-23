@@ -17,6 +17,7 @@ import './pages/home-jobs-tabs';
 import './pages/home-slider';
 import './pages/home-partners';
 import './pages/employer-solutions';
+import './shared/auto-slide';
 
 /* header: .is-top while the page is not scrolled (home page uses it to show the hero behind the header) */
 const siteHeader = document.getElementById('siteHeader');

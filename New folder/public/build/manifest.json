@@ -23,12 +23,12 @@
     "src": "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-NXXIPW22.css",
+    "file": "assets/app-B4ZwoHYh.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/css/employer/main.css": {
-    "file": "assets/main-ClhtSjbu.css",
+    "file": "assets/main-DUDhjyii.css",
     "src": "resources/css/employer/main.css",
     "isEntry": true
   },
@@ -43,7 +43,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-B4L6CUp7.js",
+    "file": "assets/app-ntVQWtVV.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
