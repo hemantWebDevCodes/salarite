@@ -1,5 +1,5 @@
 {{--
-    EMPLOYER HOME: hero. Copy + job-post search + CTAs (left), photo with floating "post your job" card (right).
+    EMPLOYER HOME: hero. Copy + CTAs + stats (left), photo with an "Employer Enquiry" form overlapping its bottom edge (right).
     Style: resources/css/pages/employer-home.css (classes start with eh-)
     Photo: public/images/employer/hero-team.jpg  (swap for a higher-res photo any time, same file name)
 --}}
@@ -11,6 +11,11 @@
     $employerCount = '1,000+';
     // TODO: point to the real demo booking page / calendar link.
     $demoUrl = '#book-demo';
+    // TODO: sample figures from the design. Replace with real numbers before going live.
+    $stats = [[$employerCount, 'Employers Hiring'], ['100K+', 'Active Candidates'], ['20-Min', 'First Match']];
+    // TODO: connect the enquiry form. Create a POST route named employer.enquiry.store (name, contact, company, message).
+    //       Until it exists the form just reloads this page with a GET.
+    $enquiryOn = $has('employer.enquiry.store');
 @endphp
 <section class="eh-hero" aria-labelledby="ehTitle">
     <div class="eh-wrap">
@@ -23,7 +28,7 @@
                 <span class="eh-title-grad">Grow Faster.</span>
             </h1>
 
-            <p class="eh-lead">Salarite gives employers a single platform for recruitment, training, compliance, and employee management. Featuring Virtual HR&nbsp;&mdash;<br class="d-none d-xl-inline"> a dedicated remote HR professional.</p>
+            <p class="eh-lead">Salarite gives employers a single platform for recruitment, training, compliance, and employee management. Featuring Virtual HR&nbsp;&mdash; a dedicated remote HR professional.</p>
 
             <div class="eh-ctas">
                 <x-home.btn :href="$link('employer.registration')">Get Started Free</x-home.btn>
@@ -33,6 +38,12 @@
                     <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
+
+            <ul class="eh-stats">
+                @foreach ($stats as [$num, $label])
+                    <li><strong>{{ $num }}</strong> {{ $label }}</li>
+                @endforeach
+            </ul>
         </div>
 
         <div class="eh-visual">
@@ -40,29 +51,38 @@
                 <img src="{{ asset('images/employer/hero-team.jpg') }}" width="638" height="357" alt="Two colleagues smiling while reviewing candidates on a laptop" fetchpriority="high" decoding="async">
             </figure>
 
-            <div class="eh-card">
-                <div class="eh-card-main">
-                    <svg class="eh-rocket" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-                        <defs>
-                            <linearGradient id="ehRocketG" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-                                <stop offset="0" stop-color="#8b6bff"/><stop offset="1" stop-color="#4a2de0"/>
-                            </linearGradient>
-                        </defs>
-                        <g transform="rotate(40 32 32)">
-                            <path d="M32 3c10.500 8 14.500 20 12 36H20C17.500 23 21.500 11 32 3z" fill="url(#ehRocketG)"/>
-                            <circle cx="32" cy="22" r="5.500" fill="#fff"/><circle cx="32" cy="22" r="3" fill="#cfc3ff"/>
-                            <path d="M20 31l-9 11 9-1.500zM44 31l9 11-9-1.500z" fill="#6f4df0"/>
-                            <path d="M25 41h14l-3 5h-8z" fill="#4a2de0"/>
-                            <path d="M28 47c0 5 1.500 9 4 12 2.500-3 4-7 4-12z" fill="#fbbf24"/>
-                        </g>
-                    </svg>
-                    <div class="eh-card-copy">
-                        <h2>Looking to hire? Let&rsquo;s make it easy.<br><span>Post your job instantly!</span></h2>
-                        <p>Accelerate your hiring with AI-powered matchmaking and expert human shortlisting.</p>
+            <form class="eh-form" id="employer-enquiry" method="{{ $enquiryOn ? 'POST' : 'GET' }}" action="{{ $enquiryOn ? route('employer.enquiry.store') : '#employer-enquiry' }}">
+                @if ($enquiryOn) @csrf @endif
+                <header class="eh-form-head">
+                    <span class="eh-form-ic" aria-hidden="true"><i class="bi bi-envelope-open"></i></span>
+                    <div>
+                        <h2>Employer Enquiry</h2>
+                        <p>Have a question? Our hiring experts are here to help you.</p>
                     </div>
+                </header>
+
+                <div class="eh-form-row">
+                    <label class="eh-field">
+                        <span>Full Name</span>
+                        <span class="eh-input"><i class="bi bi-person" aria-hidden="true"></i><input type="text" name="name" placeholder="Enter your name" autocomplete="name" required></span>
+                    </label>
+                    <label class="eh-field">
+                        <span>Work Email or Phone</span>
+                        <span class="eh-input"><i class="bi bi-envelope" aria-hidden="true"></i><input type="text" name="contact" placeholder="e.g. name@company.com" autocomplete="email" required></span>
+                    </label>
                 </div>
-                <p class="eh-card-foot"><i class="bi bi-people-fill" aria-hidden="true"></i><span>Join <strong>{{ $employerCount }}</strong> employers &bull; Limited-time offer today!</span></p>
-            </div>
+                <label class="eh-field">
+                    <span>Company Name</span>
+                    <span class="eh-input"><i class="bi bi-building" aria-hidden="true"></i><input type="text" name="company" placeholder="Enter company name" autocomplete="organization" required></span>
+                </label>
+                <label class="eh-field">
+                    <span>Message / Hiring Requirement</span>
+                    <span class="eh-input"><i class="bi bi-chat-left-text" aria-hidden="true"></i><input type="text" name="message" placeholder="Tell us what you are looking for..."></span>
+                </label>
+
+                <button class="eh-form-btn" type="submit">Submit Enquiry <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                <p class="eh-form-foot">Join {{ $employerCount }} employers &bull; Quick response within 24 hrs</p>
+            </form>
         </div>
     </div>
 </section>

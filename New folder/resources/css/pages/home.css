@@ -1,0 +1,1694 @@
+/* =========================================================
+   HOME PAGE  (resources/views/pages/home/index.blade.php)
+
+   Six full-width bands, EACH WITH ITS OWN BACKGROUND (alternating white / tint), so it is always clear where a section ends:
+     1. .hm-dream     components/home/dream-job-search   hero: copy + search (left), job-card visual (right)
+     2. .hm-trust     components/home/trusted-by         partner logo slider
+     3. .hm-cats-sec  components/home/job-categories     bento grid of categories
+     4. .hm-jobs-sec  components/home/featured-jobs      latest openings (3 x 2 cards)
+     5. .hm-why       components/home/why-salarite       sticky heading + 3 steps
+     6. .hm-cta-sec   components/home/employer-cta       post-a-job banner
+
+   Sizes are in rem (not vw), so cards stay compact on big monitors. All classes start with  hm-  .
+   .hm-search-btn still gets its gradient + shine from base/animations.css.
+========================================================= */
+:root { --hm-max: 1240px; }                 /* content width of every home section (header lines up with it, see layout/header.css) */
+
+/* ---------- tokens + full-width wrapper ---------- */
+.home {
+    --hm-violet: #4a2de0;
+    --hm-navy: #17133f;
+    --hm-line: #e7e3f8;                    /* card / divider lines */
+    --hm-lav: #efebff;                     /* icon tiles, pills */
+    --hm-tint: #f6f4ff;                    /* tinted section background */
+    --hm-shadow: 0 1px 2px rgba(35, 28, 80, .04), 0 8px 20px -14px rgba(76, 50, 200, .22);
+    --hm-shadow-hover: 0 1px 2px rgba(35, 28, 80, .05), 0 18px 32px -16px rgba(76, 50, 200, .4);
+    --hm-lift: 0 2px 4px rgba(35, 28, 80, .05), 0 24px 40px -20px color-mix(in srgb, var(--hm-violet) 60%, transparent);   /* card hover = blog card shadow */
+    --hm-lift-line: color-mix(in srgb, var(--hm-violet) 35%, #fff);
+    --hm-ease: cubic-bezier(.22, .8, .24, 1);
+
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    margin-inline: calc(var(--page-gutter) * -1);   /* break out of .app-shell padding: bands run edge to edge */
+    background: #fff;
+}
+/* no gap between header and hero / banner and footer (app-shell has 16px padding for other pages) */
+.app-shell:has(> .main-content > .home) { padding-block: 0; }
+
+.hm-section { position: relative; padding: clamp(48px, 5.5vw, 88px) var(--page-gutter); }
+.hm-wrap { max-width: var(--hm-max); margin-inline: auto; }
+
+/* ---------- section heading: small pill + title (+ sub line) ---------- */
+.hm-head { max-width: 720px; margin: 0 auto; text-align: center; }
+.hm-head--row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; max-width: none; text-align: left; }
+.hm-head--side { max-width: none; margin: 0; text-align: left; }
+.hm-head--row .hm-badge, .hm-head--side .hm-badge { justify-content: flex-start; }
+.hm-head--row .hm-title, .hm-head--side .hm-title { margin: 0; text-align: left; }
+.hm-badge { display: flex; justify-content: center; margin: 0 0 14px; }
+.hm-badge span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    color: var(--hm-violet);
+    background: var(--hm-lav);
+    border: 1px solid rgba(74, 45, 224, .12);
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    white-space: nowrap;
+}
+.hm-spark { width: 1.15em; height: 1.15em; fill: var(--hm-violet); }
+
+.hm-title {
+    margin: 0 auto;
+    color: var(--hm-navy);
+    text-align: center;
+    font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+}
+.hm-title em { font-style: normal; color: var(--hm-violet); }
+.hm-sub { max-width: 520px; margin: 12px auto 0; color: var(--hm-text); font-size: 1rem; line-height: 1.6; }
+.hm-head--side .hm-sub { margin-inline: 0; }
+
+/* primary button + text link used by several sections */
+.hm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 50px;
+    padding: 0 24px;
+    color: #fff;
+    background: linear-gradient(110deg, #7653f2 0%, #5a37e8 50%, #4426cf 100%);
+    border-radius: 14px;
+    box-shadow: 0 10px 22px -12px rgba(74, 45, 224, .8);
+    font-size: .95rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform .25s var(--hm-ease), box-shadow .25s var(--hm-ease);
+}
+.hm-btn:hover, .hm-btn:focus-visible { color: #fff; transform: translateY(-2px); box-shadow: 0 16px 26px -12px rgba(74, 45, 224, .85); }
+.hm-btn i { transition: transform .25s var(--hm-ease); }
+.hm-btn:hover i { transform: translateX(3px); }
+.hm-head--side .hm-btn { margin-top: 26px; }
+.hm-link { display: inline-flex; align-items: center; gap: 8px; color: var(--hm-violet); font-size: .92rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.hm-link:hover { color: #3a1fc4; }
+.hm-link i { transition: transform .25s var(--hm-ease); }
+.hm-link:hover i { transform: translateX(4px); }
+
+/* ---------- small shared pieces: icon tile, skill tags ---------- */
+
+/* small round arrow on cards */
+
+/* =========================================================
+   1. HERO
+========================================================= */
+.hm-dream {
+    z-index: 2;                            /* search dropdowns open OVER the next section */
+}
+.hm-hero {
+    position: relative;
+    display: grid;
+    align-items: center;
+}
+.hm-hero-copy { min-width: 0; }
+.hm-hero .hm-badge { justify-content: flex-start; margin-bottom: 18px; }
+.hm-hero .hm-badge span { font-size: .78rem; padding: 7px 16px; background: #fff; box-shadow: 0 4px 14px -8px rgba(74, 45, 224, .5); }
+
+.hm-title--xl {
+    margin: 0;
+    color: #4F4682;
+    text-align: left;
+    font-weight: 700;
+    letter-spacing: -.035em;
+}
+.hm-title--xl em {
+    background: linear-gradient(95deg, #4a2de0 10%, #8a5cff 90%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.hm-lead { max-width: 540px; margin: 14px 0 0; color : rgb(115, 109, 109); }
+
+/* ---------- search: one compact row ---------- */
+.hm-search {
+    position: relative;
+    z-index: 5;                             /* dropdown menus open over the content below */
+    display: flex;
+    gap: 4px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid var(--hm-line);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(35, 28, 80, .05), 0 20px 36px -24px rgba(76, 50, 200, .5);
+}
+.hm-field {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 8px 0 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+.hm-field-ic { flex: none; color: #8b86bd; font-size: .9rem; transition: color .2s ease; }
+.hm-field-chev { position: absolute; right: 10px; color: #8b86bd; font-size: .68rem; -webkit-text-stroke: .4px currentColor; pointer-events: none; transition: transform .25s var(--hm-ease); }
+.hm-field select {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding-right: 18px;
+    color: var(--hm-muted);
+    background: transparent;
+    border: 0;
+    outline: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    font: inherit;
+    font-size: .84rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+.hm-field:focus-within { background: #fff; border-color: #bfb3fa; box-shadow: 0 0 0 4px rgba(90, 55, 232, .1); }
+.hm-field:focus-within .hm-field-ic { color: var(--hm-violet); }
+
+/* ---------- styled dropdown on top of the native <select> (js/pages/home/combo-select.js) ---------- */
+.hm-field.is-enhanced select { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.hm-dd-btn {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 18px 0 0;
+    color: var(--hm-muted);
+    background: transparent;
+    border: 0;
+    outline: 0;
+    font: inherit;
+    font-size: .84rem;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+.hm-field.has-value .hm-dd-btn { color: var(--hm-navy); }
+/* type-or-pick fields (select[data-combo]) use a real text input instead of the button */
+.hm-dd-input { cursor: text; text-overflow: ellipsis; }
+.hm-dd-input::placeholder { opacity: 1; }
+.hm-field.is-open { z-index: 6; background: #fff; border-color: #bfb3fa; }
+.hm-field.is-open .hm-field-chev { transform: rotate(180deg); color: var(--hm-violet); }
+.hm-field.is-open .hm-field-ic { color: var(--hm-violet); }
+
+.hm-dd-menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 12px);
+    left: 0;
+    min-width: max(230px, 100%);
+    max-height: 280px;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    list-style: none;
+    text-align: left;
+    background: #fff;
+    border: 1px solid var(--hm-line);
+    border-radius: 16px;
+    box-shadow: 0 2px 4px rgba(60, 40, 160, .05), 0 22px 44px -18px rgba(76, 50, 200, .45);
+    scrollbar-width: thin;
+    scrollbar-color: #cfc7f5 transparent;
+    animation: hm-dd-in .18s var(--hm-ease);
+}
+.hm-dd-menu[hidden] { display: none; }
+.hm-field.is-up .hm-dd-menu { top: auto; bottom: calc(100% + 12px); }
+@keyframes hm-dd-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.hm-dd-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 9px 12px;
+    color: var(--hm-navy);
+    border-radius: 10px;
+    font-size: .92rem;
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+}
+.hm-dd-opt[hidden] { display: none; }
+.hm-dd-opt.is-any { color: var(--hm-muted); }
+.hm-dd-empty { padding: 9px 12px; color: var(--hm-muted); font-size: .9rem; font-weight: 500; line-height: 1.4; }
+.hm-dd-empty[hidden] { display: none; }
+.hm-dd-opt.is-active { background: var(--hm-lav); }
+.hm-dd-opt[aria-selected="true"] { color: var(--hm-violet); font-weight: 600; }
+.hm-dd-opt .bi { color: var(--hm-violet); font-size: 1rem; opacity: 0; }
+.hm-dd-opt[aria-selected="true"] .bi { opacity: 1; }
+
+.hm-search-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    color: #fff;
+    border: 0;
+    border-radius: 9px;
+    font-size: .875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- popular searches + "How it works" ---------- */
+.hm-how-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 6px;
+    padding: 0;
+    color: var(--hm-navy);
+    background: none;
+    border: 0;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.hm-how-btn:hover { color: var(--hm-violet); }
+.hm-how-ic {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 30px; height: 30px;
+    color: #fff;
+    background: linear-gradient(135deg, #7653f2, #4426cf);
+    border-radius: 50%;
+    font-size: 1.1rem;
+}
+.hm-how-ic .bi { margin-left: 2px; }
+.hm-how-ic::after {                         /* soft pulse ring (switched off for reduced motion) */
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(90, 55, 232, .45);
+    animation: hm-pulse 2.4s ease-out infinite;
+}
+@keyframes hm-pulse { 0% { transform: scale(1); opacity: .9; } 80%, 100% { transform: scale(1.5); opacity: 0; } }
+
+
+/* ---------- hero vector + (decorative) ---------- */
+.hm-stage { width: 100%; max-width: 500px; margin-inline: auto; }
+.hm-stage > img { display: block; width: 100%; height: auto; }
+
+/* video modal (lives at the end of <body>) */
+.hm-video-modal .modal-content { position: relative; overflow: hidden; background: #000; border: 0; border-radius: clamp(14px, 2vw, 22px); box-shadow: 0 30px 60px -20px rgba(20, 10, 80, .6); }
+.hm-video-modal video { width: 100%; height: 100%; background: #000; }
+.hm-video-close { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 10px; background-color: rgba(0, 0, 0, .45); border-radius: 50%; opacity: 1; }
+/* never taller than the screen (landscape phones): width follows the height */
+.hm-video-modal .modal-dialog { max-width: min(1140px, calc((100vh - 48px) * 16 / 9)); }
+@media (max-width: 575.98px) { .hm-video-modal .modal-dialog { max-width: none; margin: 12px; } }
+
+/* =========================================================
+   2. TRUSTED BY (white band with hairlines)
+========================================================= */
+.hm-trust {
+    padding-block: 28px 30px;
+    background: #fff;
+    border-block: 1px solid #efecfa;
+}
+/* flatter, smaller logo cards than the shared slider default (components/logo-slider.css stays untouched) */
+.hm-trust .ls { --ls-item-w: 168px; --ls-item-h: 72px; --ls-radius: 14px; --ls-fade: 80px; }
+.hm-trust .ls .splide__track { padding-block: 28px 0; }
+.hm-trust .ls-item { padding: 10px 16px; background: rgb(243 243 243 / 70%); border: 1px solid #eeebfa; box-shadow: none; }
+.hm-trust .ls-item img { max-height: calc(var(--ls-item-h) - 22px); }
+
+/* =========================================================
+   3. CATEGORIES (tinted band, equal cards: icon + name + note)
+========================================================= */
+.hm-cats-sec { background: #fff; }
+.hm-more { margin: 24px 0 0; text-align: center; }
+
+/* =========================================================
+   4. LATEST JOBS (white band, 2 per row)
+========================================================= */   /* title link covers the card */
+
+/* =========================================================
+   5. WHY SALARITE (tinted band, 3 centred step cards)
+========================================================= */
+.hm-why { background: var(--hm-tint); }
+
+/* =========================================================
+   6. EMPLOYER BANNER (white band, dark gradient card)
+========================================================= */
+
+/* =========================================================
+   RESPONSIVE
+   >=992 desktop | 768-991 tablet | 576-767 large phone | <576 phone
+========================================================= */
+/* ---------- hero spacing: one rhythm, fits a 1366 x 768 screen ---------- */
+.hm-dream { padding-block: clamp(40px, 5vw, 72px); }
+.hm-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 5vw, 72px); }
+.hm-top { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+.hm-hero .hm-top .hm-badge { margin: 0; }
+.hm-top .hm-how-btn { margin: 0; }
+.hm-title--xl { font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.1rem); line-height: 1.3; }
+.hm-lead { margin-top: 16px; font-size: .9rem; line-height: 1.6; }
+.hm-search { max-width: none; margin-top: 30px; }
+
+@media (max-width: 1199.98px) {
+    .hm-search { flex-wrap: wrap; }
+    .hm-field, .hm-search-btn { flex: 1 1 40%; }
+}
+
+@media (max-width: 991.98px) {
+    .hm-hero { grid-template-columns: 1fr; }
+    .hm-hero-copy { max-width: 680px; }
+    .hm-stage { max-width: 460px; }
+}
+
+@media (max-width: 767.98px) {
+    .hm-section { padding-block: 40px; }
+    .hm-field, .hm-search-btn { flex-basis: 100%; }
+    .hm-field select, .hm-dd-btn { height: 44px; }
+    .hm-dd-input { font-size: 1rem; }       /* 16px+ : iOS does not zoom the page when the input is focused */
+    .hm-dd-menu { left: 0; right: 0; min-width: 0; }
+    .hm-search-btn { height: 44px; }
+    .hm-how-btn { margin-left: 0; }
+    .hm-head--row { align-items: flex-start; flex-direction: column; }
+    .hm-trust { padding-block: 22px 24px; }
+    .hm-trust .ls { --ls-item-w: 132px; --ls-item-h: 60px; --ls-fade: 28px; }
+    .hm-trust .ls .splide__track { padding-top: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hm-btn,
+.hm-btn i,
+.hm-link i { transition: none; }
+    .hm-btn:hover { transform: none; }
+    .hm-how-ic::after { animation: none; display: none; }
+    .hm-dd-menu { animation: none; }
+}
+
+/* side space for all home sections (header + footer not affected) */
+.home .hm-section { padding-inline: clamp(18px, 6vw, 96px); }
+
+/* =========================================================
+   HERO BACKGROUND (runs behind the header) + softer form text
+========================================================= */
+.hm-dream {
+    margin-top: calc(var(--hd-h, 64px) * -1 - 1px);                 /* slide up under the sticky header */
+    padding-top: calc(var(--hd-h, 64px) + clamp(32px, 4vw, 56px));
+    padding-bottom: clamp(72px, 7vw, 104px);
+    background: linear-gradient(180deg, #f3f1fe 0%, #f6f4fe 60%, #faf9ff 100%);
+    overflow: visible;                                             /* search dropdowns must not be cut */
+}
+.hm-dream::before {                          /* big soft shapes: top right + left, like layered paper */
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 104% -6%, rgba(109, 77, 242, .17) 0 17%, rgba(109, 77, 242, .09) 17.1% 27%, transparent 27.1%),
+        radial-gradient(circle at -5% 62%, rgba(109, 77, 242, .09) 0 9%, rgba(109, 77, 242, .045) 9.1% 14%, transparent 14.1%);
+    -webkit-mask-image: none;
+            mask-image: none;
+}
+.hm-dream::after {                           /* slanted white bottom edge */
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: clamp(32px, 5vw, 72px);
+    background: #fff;
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+    pointer-events: none;
+}
+.hm-trust { border-top: 0; }
+
+/* text colours: dark headings, calm body text, light placeholders */
+.home { --hm-text: #54506f; --hm-muted: #6f6b8f; --hm-ph: #928fad; }
+.hm-field select, .hm-dd-btn { color: var(--hm-ph); font-weight: 400; }
+.hm-field.has-value .hm-dd-btn, .hm-dd-input { color: var(--hm-navy); font-weight: 500; }
+.hm-dd-input::placeholder { color: var(--hm-ph); font-weight: 400; }
+.hm-dd-input:focus::placeholder { color: #b3b0c8; }
+.hm-field-ic, .hm-field-chev { color: #a5a1c0; }
+
+/* header: now the SAME white bar at the very top and after scrolling (the old "see-through at top" rule was removed on purpose) */
+.hd { transition: background-color .25s ease, border-color .25s ease; }
+
+/* category cards: flat, bordered, plain icon */
+
+/* categories: own tinted band, clearly separate from the sections above and below */
+.home .hm-cats-sec { border-block: 1px solid var(--hm-line); }
+
+/* "We are hiring" banner */
+
+/* smaller category cards */
+
+/* categories section: compact height, one type scale (weights 500 / 600 / 700), full-width banner */
+.hm-cats-sec .hm-title { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+.hm-cats-sec .hm-sub { margin-top: 6px; font-size: .85rem; font-weight: 500; }
+.hm-cats-sec .hm-more { margin: 10px 0 0; font-size: .82rem; }
+
+/* =========================================================
+   HERO (lavender design): soft waves, tinted illustration, header floats over it
+========================================================= */
+body:has(.home) .hm-dream {   /* clear the header the hero slides under */
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 200' preserveAspectRatio='none'%3E%3Cpath d='M0 40C260 10 420 190 760 180S1220 70 1440 60V200H0Z' fill='%23b7adfa' fill-opacity='.28'/%3E%3Cpath d='M0 120C300 80 520 200 900 160S1280 100 1440 130V200H0Z' fill='%23fff' fill-opacity='.6'/%3E%3C/svg%3E") bottom / 100% 200px no-repeat,
+        radial-gradient(60% 55% at 100% 0, rgba(160, 145, 250, .6), transparent 70%),
+        linear-gradient(135deg, #f4f3fe, #e9e7fd);
+}
+.hm-dream::before, .hm-dream::after { display: none; }
+.hm-dream .hm-title--xl { color: #12084a; }
+.hm-dream .hm-title--xl em { background: none; color: #5b3df0; -webkit-text-fill-color: currentColor; }
+.hm-dream .hm-lead { color: #46418a; }
+.hm-dream .hm-badge span { color: #4a2fd6; background: rgba(255, 255, 255, .7); }
+.hm-dream .hm-how-ic { color: #fff; background: linear-gradient(135deg, #7457f5, #3d1fc4); }
+.hm-dream .hm-search { background: rgba(255, 255, 255, .75); border: 1px solid #fff; backdrop-filter: blur(12px); }
+.hm-dream .hm-search-btn { background: linear-gradient(135deg, #7457f5, #3d1fc4); }
+@media (min-width: 992px) {
+    .hm-dream .hm-stage { visibility: visible; }
+    .hm-dream .hm-stage img { height: auto; }
+}
+
+/* popular pills: glass + icon + hover */
+
+/* stats strip (glass) */
+.hm-stats { display: flex; width: fit-content; max-width: 100%; margin: 26px 0 0; padding: 14px 8px; list-style: none; background: linear-gradient(135deg, rgba(255,255,255,.7), rgba(255,255,255,.35)); border: 1px solid rgba(255,255,255,.9); border-radius: 22px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 14px 34px -18px rgba(75, 58, 200, .45); }
+.hm-stats li { display: flex; align-items: center; gap: 12px; padding: 2px 22px; transition: transform .25s; }
+.hm-stats li + li { border-left: 1px solid rgba(91, 61, 240, .14); }
+.hm-stat-ic { display: grid; place-items: center; flex: none; width: 44px; height: 44px; color: #5b3df0; font-size: 1.15rem; background: #fff; border-radius: 50%; box-shadow: 0 6px 14px -8px rgba(91, 61, 240, .5); transition: background-color .25s, color .25s; }
+.hm-stats strong { display: block; color: #12084a; font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
+.hm-stats small { display: block; color: #5f5c92; font-size: .75rem; }
+.hm-stats li:hover { transform: translateY(-3px); }
+.hm-stats li:hover .hm-stat-ic { color: #fff; background: #5b3df0; }
+@media (max-width: 575.98px) {
+    .hm-stats { flex-direction: column; width: 100%; gap: 12px; }
+    .hm-stats li + li { border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hm-stats li { transition: none; }
+}
+
+/* =========================================================
+   HERO SETTINGS  (everything I changed for the hero is in THIS block, at the end of the file)
+   Change a number in the first rule below and the hero updates. No need to hunt through the rest of the file.
+========================================================= */
+.hm-dream {
+    --h-title: clamp(1.65rem, 1rem + 1.2vw, 2.05rem);   /* main title  (about 32px on a laptop) */
+    --h-lead: .95rem;                                     /* paragraph under the title */
+    --h-field: .86rem;                                    /* text inside the search fields */
+    --h-field-h: 44px;                                    /* height of search fields + Find Jobs button */
+    --h-stat-num: 1.15rem;                                /* 10K+ / 5K+ / 50K+ */
+    --h-stat-label: .76rem;                               /* Active Job Seekers ... */
+    --h-stat-ic: 42px;                                    /* round icon in the stats card */
+    --h-gap: 1;                                           /* spacing multiplier: 1 = normal, 1.2 = airier, .8 = tighter */
+}
+
+/* ---- layout + vertical spacing ---- */
+body:has(.home) .hm-dream { padding-top: calc(var(--hd-h, 80px) + 44px); padding-bottom: 130px; }
+.hm-dream .hm-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 4vw, 60px); }
+.hm-dream .hm-top { gap: 16px; margin-bottom: calc(26px * var(--h-gap)); }
+.hm-dream .hm-title--xl { font-weight: 700; letter-spacing: -.03em; }
+.hm-dream .hm-lead { margin-top: calc(18px * var(--h-gap)); font-size: var(--h-lead); font-weight: 400; line-height: 1.7; }
+.hm-dream .hm-search { margin-top: calc(34px * var(--h-gap)); }
+.hm-dream .hm-stats { margin-top: calc(28px * var(--h-gap)); }
+
+/* ---- top row ---- */
+.hm-dream .hm-badge span { padding: 8px 18px; font-size: .82rem; font-weight: 600; }
+.hm-dream .hm-how-btn { font-size: .85rem; font-weight: 600; }
+.hm-dream .hm-how-ic { width: 34px; height: 34px; }
+
+/* ---- search bar ---- */
+.hm-dream .hm-search { padding: 6px; gap: 4px; border-radius: 18px; }
+.hm-dream .hm-field { padding: 0 8px 0 12px; gap: 8px; }
+.hm-dream .hm-field select,
+.hm-dream .hm-dd-btn,
+.hm-dream .hm-dd-input { height: var(--h-field-h); font-size: var(--h-field); font-weight: 500; }
+.hm-dream .hm-field-ic { font-size: .95rem; }
+.hm-dream .hm-search-btn { height: var(--h-field-h); padding: 0 20px; font-size: .9rem; font-weight: 600; border-radius: 12px; }
+
+/* ---- stats card (solid white) ---- */
+.hm-dream .hm-stats { background: #fff; border-color: #fff; border-radius: 18px; box-shadow: 0 18px 40px -24px rgba(75, 58, 200, .35); }
+.hm-dream .hm-stats li { gap: 12px; }
+.hm-dream .hm-stat-ic { width: var(--h-stat-ic); height: var(--h-stat-ic); font-size: 1.05rem; background: #f3f0ff; box-shadow: none; }
+.hm-dream .hm-stats strong { font-size: var(--h-stat-num); font-weight: 700; }
+.hm-dream .hm-stats small { margin-top: 2px; font-size: var(--h-stat-label); font-weight: 500; }
+
+/* ---- illustration: full colour, not clipped ----
+   multiply = its white backdrop melts into the hero. saturate/contrast bring back the colour that multiply washes out. */
+.hm-dream .hm-stage img {
+    opacity: 1;
+    mix-blend-mode: multiply;
+    -webkit-mask-image: none;
+            mask-image: none;
+    filter: saturate(1.25) contrast(1.06);
+    pointer-events: none;
+}
+@media (min-width: 992px) {
+    .hm-dream .hm-stage { max-width: none; margin: 0; overflow: visible; }
+    .hm-dream .hm-stage img { width: 112%; max-width: none; margin-left: -6%; }
+}
+@media (max-width: 991.98px) {
+    .hm-dream .hm-stage { max-width: 440px; margin-inline: auto; overflow: visible; }
+    .hm-dream .hm-stage img { width: 100%; margin-left: 0; }
+}
+@media (max-width: 575.98px) {
+    .hm-dream .hm-title--xl { font-size: 1.6rem; }
+    .hm-dream .hm-stats li { padding: 2px 14px; }
+}
+
+/* ---- motion: load-in sequence, floating illustration (off for reduced motion) ----
+   Animate ONLY the <img>, never .hm-stage: a transform/opacity animation on the wrapper breaks mix-blend-mode. */
+@keyframes hm-rise   { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes hm-art-in { from { opacity: 0; transform: translateX(40px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes hm-float  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@media (prefers-reduced-motion: no-preference) {
+    .hm-dream .hm-top, .hm-dream .hm-title--xl, .hm-dream .hm-lead,
+    .hm-dream .hm-search, .hm-dream .hm-stats { animation: hm-rise .7s var(--hm-ease) both; }
+    .hm-dream .hm-title--xl { animation-delay: .15s; }
+    .hm-dream .hm-lead      { animation-delay: .25s; }
+    .hm-dream .hm-search    { animation-delay: .35s; }
+    .hm-dream .hm-stats     { animation-delay: .45s; }
+    .hm-dream .hm-stage img { animation: hm-art-in .9s var(--hm-ease) .2s both, hm-float 6s ease-in-out 1.2s infinite; }
+}
+
+/* =========================================================
+   TRUSTED BY + CATEGORIES  (sections 2 and 3, final block)
+   Change the numbers in the first rule and both sections update.
+   Slider behaviour (grid on desktop, swipe slider on phones) is NOT here: see css/components/grid-slider.css
+========================================================= */
+.home {
+    --s-pad: clamp(44px, 5vw, 72px);                      /* top/bottom space of sections 2 and 3 */
+    --s-title: clamp(1.4rem, 1.05rem + 1vw, 1.8rem);      /* section titles */
+    --s-sub: .95rem;                                      /* line under a section title */
+    --s-head-gap: clamp(26px, 3.2vw, 40px);               /* space between heading and cards */
+}
+
+/* ---------- heading shared by sections 2 and 3 ---------- */
+.home .hm-trust .hm-head,
+.home .hm-cats-sec .hm-head { max-width: none; margin: 0 auto var(--s-head-gap); }
+.home .hm-trust .hm-title,
+.home .hm-cats-sec .hm-title { font-size: var(--s-title); font-weight: 700; line-height: 1.25; letter-spacing: -.025em; }
+.home .hm-trust .hm-title em { color: #5b3df0; }
+.home .hm-trust .hm-sub,
+.home .hm-cats-sec .hm-sub { max-width: 560px; margin: 10px auto 0; font-size: var(--s-sub); font-weight: 400; line-height: 1.6; }
+
+/* ---------- 2. TRUSTED BY ---------- */
+.home .hm-trust { padding-block: var(--s-pad); background: linear-gradient(180deg, #fff 0%, #f8f7ff 100%); border: 0; }
+.hm-tr-badge { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 0 0 16px; }
+.hm-tr-badge::before,
+.hm-tr-badge::after { content: ""; flex: 1 1 0; max-width: 240px; height: 1px; background: linear-gradient(90deg, transparent, #d9d3f7); }
+.hm-tr-badge::after { transform: scaleX(-1); }
+.hm-tr-badge span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    color: #4a2de0;
+    background: #efebff;
+    border: 1px solid rgba(74, 45, 224, .12);
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.hm-tr-badge i { font-size: 1rem; }
+
+/* ---------- 3. CATEGORIES ---------- */
+.home .hm-cats-sec { padding-block: var(--s-pad); background: var(--hm-tint); border: 0; }
+
+.home .hm-cats-sec .hm-more { margin: 26px 0 0; font-size: .92rem; font-weight: 600; }
+
+/* "We are hiring" banner */
+
+/* ---------- phones: slider cards ---------- */
+@media (max-width: 767.98px) {
+    .hm-tr-badge::before, .hm-tr-badge::after { display: none; }     /* no hover on touch: arrow always visible */
+}
+
+/* =========================================================
+   LOOK ONLY (layout and markup unchanged)
+========================================================= */
+/* categories: soft gradient per colour */
+
+/* latest jobs */
+
+/* why: hover + the three steps joined by a line */
+
+/* =========================================================
+   CATEGORIES SPLIT  (components/home/job-categories)
+   Left = gradient banner, right = category cards.
+   >= 992px  banner beside the cards | < 992px banner on top | < 768px cards become a slider (css/components/grid-slider.css)
+========================================================= */
+.hm-cs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: stretch; }
+@media (min-width: 992px)  { .hm-cs { grid-template-columns: 330px minmax(0, 1fr); } }
+@media (min-width: 1200px) { .hm-cs { grid-template-columns: 390px minmax(0, 1fr); gap: 28px; } }
+
+/* ---------- gradient banner ---------- */
+.hm-cs-banner {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    padding: clamp(24px, 3vw, 36px);
+    overflow: hidden;
+    color: #fff;
+    background:
+        radial-gradient(360px 260px at 105% -8%, rgba(190, 168, 255, .55), transparent 70%),
+        radial-gradient(300px 220px at -10% 108%, rgba(255, 200, 61, .20), transparent 70%),
+        linear-gradient(145deg, #6d4df2 0%, #4a2de0 48%, #2a1a8f 100%);
+    border-radius: 24px;
+    box-shadow: 0 28px 44px -28px rgba(42, 26, 143, .75);
+}
+.hm-cs-banner::before {                       /* faint rings, same "layered paper" idea as the hero */
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 100% 100%, transparent 0 34%, rgba(255, 255, 255, .07) 34.2% 35%, transparent 35.2% 48%, rgba(255, 255, 255, .05) 48.2% 49%, transparent 49.2%),
+        radial-gradient(circle at 0% 0%, rgba(255, 255, 255, .08) 0 9%, transparent 9.2%);
+}
+.hm-cs-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.hm-cs-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px;
+    color: #fff;
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .26);
+    border-radius: 999px;
+    font-size: .76rem; font-weight: 600; letter-spacing: .02em;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.hm-cs-pill i { color: #ffc83d; }
+.hm-cs-title { margin: 16px 0 0; color: #fff; font-size: clamp(1.45rem, 1.1rem + 1vw, 2rem); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.hm-cs-title em { font-style: normal; background: linear-gradient(90deg, #ffe08a, #ffc83d); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #ffc83d; }
+.hm-cs-text { margin: 12px 0 0; max-width: 34ch; color: rgba(255, 255, 255, .82); font-size: .95rem; line-height: 1.65; }
+.hm-cs-apply {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-top: 22px;
+    padding: 12px 22px;
+    color: #3a1fc4;
+    background: #fff;
+    border-radius: 999px;
+    font-size: .92rem; font-weight: 700; text-decoration: none;
+    box-shadow: 0 14px 26px -14px rgba(0, 0, 0, .6);
+    transition: transform .25s var(--hm-ease), box-shadow .25s var(--hm-ease), color .25s ease;
+}
+.hm-cs-apply i { transition: transform .25s var(--hm-ease); }
+.hm-cs-apply:hover, .hm-cs-apply:focus-visible { color: #2a1a8f; transform: translateY(-2px); box-shadow: 0 18px 30px -14px rgba(0, 0, 0, .7); }
+.hm-cs-apply:hover i, .hm-cs-apply:focus-visible i { transform: translateX(4px); }
+.hm-cs-apply:focus-visible { outline: 3px solid rgba(255, 255, 255, .6); outline-offset: 3px; }
+.hm-cs-art { position: relative; z-index: 0; display: block; width: 100%; max-width: 330px; height: auto; margin: 10px auto -6px; pointer-events: none; }
+
+/* tablet (banner on top of the cards): copy left, vector right */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .hm-cs-banner { flex-direction: row; align-items: center; gap: 24px; }
+    .hm-cs-copy { flex: 1 1 54%; }
+    .hm-cs-art { flex: 1 1 40%; max-width: 300px; margin: 0; }
+}
+
+/* ---------- category cards ---------- */
+.hm-cs-main { display: flex; flex-direction: column; min-width: 0; }
+.hm-cs-grid { --gs-gap: 16px; flex: 1; }
+.hm-cs-grid .gs-track { height: 100%; grid-auto-rows: 1fr; }
+.hm-cs-grid .gs-track > li { display: flex; min-width: 0; }
+
+.hm-cs-card {
+    --ic: #5a3fe6;
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+    min-height: 140px;
+    padding: 18px;
+    color: var(--hm-navy);
+    background: #fff;
+    border: 1px solid var(--hm-line);
+    border-radius: 18px;
+    box-shadow: var(--hm-shadow);
+    text-decoration: none;
+    overflow: hidden;
+    transition: transform .25s var(--hm-ease), box-shadow .25s var(--hm-ease), border-color .25s ease;
+}
+.hm-cs-card::after {                          /* soft colour glow in the corner, grows on hover */
+    content: "";
+    position: absolute;
+    right: -34px; top: -34px;
+    width: 110px; height: 110px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--ic) 22%, transparent), transparent 70%);
+    opacity: .55;
+    transition: opacity .3s ease, transform .4s var(--hm-ease);
+    pointer-events: none;
+}
+.hm-cs-card:hover, .hm-cs-card:focus-visible { color: var(--hm-navy); border-color: color-mix(in srgb, var(--ic) 40%, #fff); transform: translateY(-4px); box-shadow: var(--hm-shadow-hover); }
+.hm-cs-card:hover::after, .hm-cs-card:focus-visible::after { opacity: 1; transform: scale(1.35); }
+.hm-cs-card:focus-visible { outline: 2px solid var(--hm-violet); outline-offset: 2px; }
+
+.hm-cs-ic {
+    --ic: #5a3fe6;
+    position: relative; z-index: 1;
+    display: grid; place-items: center;
+    width: 46px; height: 46px;
+    color: var(--ic);
+    background: color-mix(in srgb, var(--ic) 12%, #fff);
+    border-radius: 14px;
+    font-size: 1.3rem;
+    transition: color .3s ease, background .3s ease, transform .3s var(--hm-ease), box-shadow .3s ease;
+}
+.hm-cs-ic > i { display: block; line-height: 1; }
+.hm-cs-ic.is-violet { --ic: #5a3fe6; }
+.hm-cs-ic.is-indigo { --ic: #4a2de0; }
+.hm-cs-ic.is-blue   { --ic: #1688e8; }
+.hm-cs-ic.is-teal   { --ic: #0f9fb0; }
+.hm-cs-ic.is-pink   { --ic: #d6409f; }
+.hm-cs-ic.is-green  { --ic: #1faa72; }
+.hm-cs-card:has(.is-violet) { --ic: #5a3fe6; }
+.hm-cs-card:has(.is-indigo) { --ic: #4a2de0; }
+.hm-cs-card:has(.is-blue)   { --ic: #1688e8; }
+.hm-cs-card:has(.is-teal)   { --ic: #0f9fb0; }
+.hm-cs-card:has(.is-pink)   { --ic: #d6409f; }
+.hm-cs-card:has(.is-green)  { --ic: #1faa72; }
+.hm-cs-card:hover .hm-cs-ic, .hm-cs-card:focus-visible .hm-cs-ic {
+    color: #fff;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ic) 70%, #fff), var(--ic));
+    box-shadow: 0 12px 20px -10px var(--ic);
+    transform: scale(1.06) rotate(-4deg);
+}
+
+.hm-cs-go {
+    position: absolute; z-index: 1; top: 18px; right: 18px;
+    display: grid; place-items: center;
+    width: 28px; height: 28px;
+    color: var(--hm-violet);
+    background: var(--hm-lav);
+    border-radius: 50%;
+    font-size: .8rem;
+    transition: color .25s ease, background .25s ease, transform .25s var(--hm-ease);
+}
+.hm-cs-card:hover .hm-cs-go, .hm-cs-card:focus-visible .hm-cs-go { color: #fff; background: linear-gradient(135deg, #6d4df2, #4a2de0); transform: translate(2px, -2px); }
+
+.hm-cs-name { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 3px; }
+.hm-cs-name strong { font-size: .98rem; font-weight: 700; line-height: 1.3; }
+.hm-cs-name small { color: var(--hm-muted); font-size: .78rem; font-weight: 500; line-height: 1.4; }
+
+.hm-cs-main .hm-more { margin-top: 20px; text-align: right; }
+
+/* desktop (banner beside a 2-column grid): cards go wide, icon left */
+@media (min-width: 992px) {
+    .hm-cs-card { flex-direction: row; align-items: center; justify-content: flex-start; }
+    .hm-cs-go { top: 50%; transform: translateY(-50%); }
+    .hm-cs-card:hover .hm-cs-go, .hm-cs-card:focus-visible .hm-cs-go { transform: translateY(-50%) translateX(2px); }
+    .hm-cs-name { padding-right: 34px; }
+}
+
+/* phone: slider, compact cards */
+@media (max-width: 767.98px) {
+    .hm-cs-grid { --gs-gap: 14px; }
+    .hm-cs-card { min-height: 132px; padding: 16px; }
+    .hm-cs-go { top: 16px; right: 16px; }
+    .hm-cs-main .hm-more { text-align: center; margin-top: 10px; }
+    .hm-cs-banner { border-radius: 20px; }
+}
+@media (max-width: 575.98px) { .hm-cs-text { max-width: none; } .hm-cs-apply { width: 100%; justify-content: center; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .hm-cs-card, .hm-cs-card::after, .hm-cs-ic, .hm-cs-go, .hm-cs-apply, .hm-cs-apply i { transition: none; }
+    .hm-cs-card:hover, .hm-cs-apply:hover { transform: none; }
+}
+
+/* ---------- LATEST JOBS: pill tabs + cards ---------- */
+.hm-jt { margin-top: 28px; }
+.hm-jt-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 26px; }
+.hm-jt-tab { display: inline-flex; flex-shrink: 0; align-items: center; gap: 10px; padding: 11px 22px; color: var(--hm-navy); background: #fff; border: 1px solid var(--hm-line); border-radius: 999px; box-shadow: var(--hm-shadow); font-size: .9rem; font-weight: 600; transition: transform .2s ease, border-color .2s ease; }
+.hm-jt-tab i { color: #5b3df0; font-size: 1.1rem; }
+.hm-jt-tab:hover { transform: translateY(-2px); border-color: #a99bf7; }
+.hm-jt-tab.is-active, .hm-jt-tab.is-active i { color: #fff; }
+.hm-jt-tab.is-active { background: linear-gradient(135deg, #7d62f7, #5433e6); border-color: transparent; }
+.hm-jb-grid .gs-track > li { display: flex; min-width: 0; }
+.hm-jb-grid .gs-track > li[hidden], .hm-jt-empty[hidden] { display: none; }
+.hm-jb { display: flex; flex: 1; flex-direction: column; gap: 12px; min-width: 0; border: 1px solid var(--hm-line); border-radius: 18px; box-shadow: var(--hm-shadow); transition: transform .25s var(--hm-ease), box-shadow .25s ease, border-color .25s ease; }
+.hm-jb:hover, .hm-jb:focus-within { transform: translateY(-5px); border-color: #a99bf7; box-shadow: var(--hm-shadow-hover); }
+.hm-jb-top { display: flex; align-items: center; }
+.hm-jb-co { display: flex; flex: 1; flex-direction: column; min-width: 0; margin: 0; color: var(--hm-muted); font-size: .76rem; }
+.hm-jb-co strong { color: var(--hm-navy); }
+.hm-jb-co i { margin-right: 4px; }
+.hm-jb-title { margin: 0; font-weight: 700; line-height: 1.35; }
+.hm-jb-title a { color: var(--hm-navy); text-decoration: none; }
+.hm-jb:hover .hm-jb-title a { color: var(--hm-violet); }
+.hm-jb-desc { display: -webkit-box; margin: 0; overflow: hidden; color: var(--hm-text); font-size: .82rem; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.hm-jb-meta { display: flex; flex-wrap: wrap; margin: auto 0 0; padding: 0; list-style: none; }
+.hm-jb-meta li { border-radius: 999px; }
+.hm-jb-meta i { color: var(--hm-violet); }
+.hm-jt-empty { margin: 24px 0; text-align: center; color: var(--hm-text); }
+
+/* ---------- WHY SALARITE cards ---------- */
+.hm-wc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0 0; padding: 0; list-style: none; }
+.hm-wc { position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 12px 14px; padding: 18px 16px; overflow: hidden; background: #fbfaff; border: 1px solid #ded8fb; border-radius: 18px; box-shadow: var(--hm-shadow); transition: transform .3s var(--hm-ease), box-shadow .3s ease, border-color .3s ease; }
+.hm-wc::before { content: ""; position: absolute; z-index: -1; left: -15%; bottom: -70px; width: 85%; height: 160px; background: #efecff; border-radius: 50%; transition: transform .45s var(--hm-ease); }
+.hm-wc-ic { display: grid; place-items: center; width: 56px; height: 56px; color: #4310d8; background: #e9e5ff; border-radius: 50%; font-size: 1.55rem; transition: color .3s ease, background .3s ease, transform .3s var(--hm-ease); }
+.hm-wc-body h3 { margin: 4px 30px 8px 0; color: var(--hm-navy); font-size: 1.02rem; font-weight: 700; line-height: 1.3; }
+.hm-wc-body p { margin: 0; color: var(--hm-text); font-size: .82rem; line-height: 1.6; }
+.hm-wc-go { position: absolute; top: 20px; right: 18px; display: grid; place-items: center; width: 32px; height: 32px; color: #4310d8; border: 1px solid #ded8fb; border-radius: 50%; background: #fff; transition: color .3s ease, background .3s ease, transform .3s var(--hm-ease); }
+.hm-wc-link { grid-column: 1 / -1; justify-self: start; padding: 4px 12px 4px 0; color: #4310d8; font-size: .9rem; font-weight: 700; text-decoration: none; }
+.hm-wc-link::after { content: ""; position: absolute; inset: 0; }   /* whole card clickable */
+.hm-wc-link i { display: inline-block; margin-left: 8px; transition: transform .3s var(--hm-ease); }
+.hm-wc:hover, .hm-wc:focus-within { transform: translateY(-6px); border-color: #8d76f5; box-shadow: var(--hm-shadow-hover); }
+.hm-wc:hover::before, .hm-wc:focus-within::before { transform: scale(1.7); }
+.hm-wc:hover .hm-wc-ic, .hm-wc:focus-within .hm-wc-ic { color: #fff; background: #5433e6; transform: scale(1.07) rotate(-6deg); }
+.hm-wc:hover .hm-wc-go, .hm-wc:focus-within .hm-wc-go { color: #fff; background: #5433e6; transform: rotate(-45deg); }
+.hm-wc:hover .hm-wc-link i { transform: translateX(6px); }
+
+@media (max-width: 991.98px) { .hm-wc-grid { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin-inline: auto; } }
+@media (max-width: 767.98px) { .hm-jt-bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-block: 4px; } }
+@media (max-width: 479.98px) { .hm-wc { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .hm-jt-tab, .hm-jb, .hm-wc, .hm-wc::before, .hm-wc-ic, .hm-wc-go, .hm-wc-link i { transition: none; } }
+
+/* ---------- LATEST JOBS: card layout v2 ---------- */
+.hm-jb { padding: 20px; background: #fff; }
+.hm-jb-top { flex-wrap: nowrap; justify-content: flex-start; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--hm-line); }
+.hm-jb-top img { width: 82px; height: auto; flex-shrink: 0; }
+.hm-jb-co strong { font-size: .84rem; }
+.hm-jb-title { min-height: 2.7em; color: var(--hm-navy); font-size: 1.08rem; }
+.hm-jb:hover .hm-jb-title { color: var(--hm-violet); }
+.hm-jb-meta { flex-direction: column; gap: 8px; font-size: .8rem; color: var(--hm-text); }
+.hm-jb-meta li { padding: 0; background: none; }
+.hm-jb-meta i { margin-right: 10px; font-size: .95rem; }
+.hm-jb-actions { display: flex; gap: 8px; margin: 4px 0 0; }
+.hm-jb-actions .btn { flex: 1; white-space: nowrap; }
+.hm-jb-dialog { width: min(440px, calc(100% - 32px)); padding: 24px; color: var(--hm-text); border: 0; border-radius: 18px; box-shadow: 0 30px 60px -20px rgba(27, 20, 80, .5); }
+.hm-jb-dialog::backdrop { background: rgba(23, 19, 63, .55); }
+.hm-jb-dialog h3 { margin: 0 0 4px; color: var(--hm-navy); font-size: 1.25rem; font-weight: 700; }
+.hm-jb-dialog .hm-jb-meta { margin: 0 0 18px; }
+.hm-jb-where { font-size: .85rem; }
+
+/* ---------- LATEST JOBS: final look (scoped, so global styles cannot override) ---------- */
+.home .hm-jobs-sec { padding-block: 64px; }
+.home .hm-jobs-sec .hm-head--row { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.home .hm-jobs-sec .hm-badge { justify-content: center; }
+.home .hm-jobs-sec .hm-title { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); font-weight: 700; line-height: 1.2; text-align: center; }
+.home .hm-jb-grid { --gs-gap: 18px; }
+.home .hm-jb { position: relative; overflow: hidden; background: linear-gradient(165deg, #e9e3ff 0%, #fff 42%, #fff 75%, #f3f0ff 100%); border: 1px solid var(--hm-line); border-radius: 18px; box-shadow: var(--hm-shadow); }   /* resting shadow = same as blog / review / why cards */
+.home .hm-jb::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg, #7d62f7, #4310d8, #b06cf5); }
+.home .hm-jb-co { margin: 0; line-height: 1.5; }
+.home .hm-jb-title { margin: 0; font-weight: 600; }
+.home .hm-jb-desc { margin: 0; }
+.home .hm-jb > .hm-jb-meta { margin: auto 0 0; background: #f5f3ff; border: 1px solid #e7e2fd; border-radius: 12px; font-weight: 500; }
+.home .hm-jb-actions { gap: 10px; }
+.home .hm-jb-actions .btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-size: .84rem; font-weight: 700; text-decoration: none; }
+.home .hm-jb-actions .btn-outline-primary { color: #4310d8; background: #fff; border: 1.5px solid #8d76f5; }
+.home .hm-jb-actions .btn-primary { color: #fff; background: linear-gradient(135deg, #7d62f7, #4310d8); border: 0; }
+.home .hm-jb-actions .btn-outline-primary:hover { background: #efebff; }
+.home .hm-jb-actions .btn-primary:hover { filter: brightness(1.12); }
+@media (max-width: 767.98px) { .home .hm-jobs-sec { padding-block: 44px; } .home .hm-jobs-sec .hm-jt-bar { justify-content: flex-start; margin-bottom: 20px; } }
+
+/* latest jobs: compact cards */
+.home .hm-jb { gap: 10px; padding: 16px 16px 14px; }
+.home .hm-jb-top { padding-bottom: 12px; }
+.home .hm-jb-top img { width: 96px; height: auto; padding: 0; background: none; border: 0; border-radius: 0; }
+.home .hm-jb-co { flex: 0 1 auto; }
+.home .hm-jb-title { min-height: 2.7em; font-size: 1rem; line-height: 1.35; }
+.home .hm-jb-desc { min-height: 3.1em; -webkit-line-clamp: 2; font-size: .8rem; line-height: 1.55; }
+.home .hm-jb > .hm-jb-meta { gap: 5px; padding: 8px 10px; font-size: .76rem; }
+.home .hm-jb-actions { margin-top: 2px; }
+.home .hm-jb-actions .btn { min-height: 34px; }
+
+/* latest jobs: round logo (image, or first letter of the job title) */
+.home .hm-jb-top { justify-content: flex-start; }
+.home .hm-jb-logo { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; overflow: hidden; color: #fff; background: linear-gradient(135deg, #8d76f5, #4310d8); border-radius: 50%; font-size: 1.35rem; font-weight: 700; }
+.home .hm-jb-logo img { width: 100%; height: 100%; padding: 0; object-fit: cover; background: #fff; border-radius: 50%; }
+.home .hm-jb-co { text-align: left; }
+
+/* =========================================================
+   HERO ART: man floats, dotted line flows, pills stay still (pure CSS)
+   Layers share one box (.hm-art, 1152x864). Never animate .hm-stage / .hm-art (it would break mix-blend-mode): only the layers.
+========================================================= */
+.hm-dream .hm-stage .hm-art { position: relative; width: 100%; aspect-ratio: 742 / 724; }
+.hm-dream .hm-stage .hm-art img { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; max-width: none; }
+.hm-dream .hm-stage .hm-art-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: multiply; }
+.hm-art-line path { fill: none; stroke: url(#hmLineGrad); stroke-width: 3.6; stroke-linecap: round; stroke-dasharray: 9 6.5; }
+
+@keyframes hm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hm-dash { to { stroke-dashoffset: -15.5; } }                 /* 15.5 = dash 9 + gap 6.5, so the loop is seamless */
+@keyframes hm-man  { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-14px) rotate(.7deg); } }
+@media (prefers-reduced-motion: no-preference) {
+    .hm-dream .hm-stage .hm-art-man     { transform-origin: 50% 94%; }
+    .hm-dream .hm-stage .hm-art-line    { animation: hm-fade .9s var(--hm-ease) .35s both; }
+    .hm-art-line path                   { animation: hm-dash 1.1s linear infinite; }   /* faster/slower: change 1.1s */
+}
+
+/* ---- hero: art a bit bigger and closer to the copy (desktop only) ----
+   --hm-art-size : art width as % of its column (bigger = bigger image)
+   --hm-art-shift: negative = pulls the art toward the copy; 0 = back to the column edge
+   The width is also capped by the window height, so the man's feet always stay on screen. */
+@media (min-width: 992px) {
+    .hm-dream .hm-hero { --hm-art-shift: 8%; gap: clamp(16px, 2.5vw, 40px); }
+    .hm-dream .hm-stage .hm-art { width: min(var(--hm-art-size), calc((100vh - 150px) * 742 / 724)); margin-left: var(--hm-art-shift); }
+}
+
+/* ---- hero copy: more space on the left, so the text block sits nearer the centre (desktop only) ----
+   --hm-copy-gap: empty space to the LEFT of the copy. Bigger = copy moves toward the centre. 0 = old position. */
+@media (min-width: 992px) {
+    .hm-dream .hm-hero { --hm-copy-gap: clamp(40px, 6vw, 110px); --hm-art-size: 84%; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+    .hm-dream .hm-hero-copy { padding-left: var(--hm-copy-gap); }
+}
+
+/* ---- header lines up with the hero: logo starts where the hero text starts, "My Account" ends where the hero ends ---- */
+body:has(.home) .hd { padding-inline: clamp(18px, 6vw, 96px); }
+
+/* =========================================================
+   CENTERED HERO: copy in the middle, pills + dotted line on the left, man on the right.
+   >= 1280px : art sits on both sides of the copy.   < 1280px : copy first, art below it side by side.
+   Tune: --hm-side-art (art width, % of window) | --hm-copy-w (centre column width)
+========================================================= */
+.hm-dream .hm-hero { --hm-side-art: 19vw; --hm-copy-w: 680px; display: block; position: relative; }
+.hm-dream .hm-hero-copy { position: relative; z-index: 1; max-width: var(--hm-copy-w); margin-inline: auto; padding-left: 0; text-align: center; justify-self: auto; }
+.hm-dream .hm-lead { margin-inline: auto; max-width: 560px; }
+.hm-dream .hm-search, .hm-dream .hm-stats { margin-inline: auto; max-width: 100%; }
+.hm-dream .hm-search { width: 100%; }
+
+/* default (small screens): art under the copy */
+.hm-dream .hm-stage { position: static; display: flex; align-items: flex-end; justify-content: center; gap: 12px; width: auto; max-width: none; margin: 28px 0 0; }
+.hm-dream .hm-stage .hm-art--bubbles { margin: 0; }
+.hm-dream .hm-stage .hm-art--man     { margin: 0; }
+
+@media (min-width: 1280px) {
+    .hm-dream .hm-stage { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }   /* no transform here: it would break the blend */
+    .hm-dream .hm-stage .hm-art { position: absolute; }
+    .hm-dream .hm-stage .hm-art--bubbles { margin: 0; }
+    .hm-dream .hm-stage .hm-art--man     { margin: 0; }
+}
+
+/* heading really in the middle (the older .hm-title--xl rule had text-align:left) */
+.hm-dream .hm-title--xl { text-align: center; margin-inline: auto; }
+
+/* =========================================================
+   HERO ART v2: pills (HTML) + man & woman cut-out.  --w = width of that art piece; every size below is a fraction of --w
+========================================================= */
+.hm-dream .hm-stage .hm-art--bubbles { --w: min(44vw, 270px); aspect-ratio: 417 / 552; width: var(--w); }
+.hm-dream .hm-stage .hm-art--man     { --w: min(66vw, 340px); }
+@media (min-width: 1280px) {
+    .hm-dream .hm-stage .hm-art--bubbles { --w: 21vw; left: -2.5vw; top: 12%; width: var(--w); }
+    .hm-dream .hm-stage .hm-art--man     { --w: 24vw; }
+}
+.hm-pill {
+    position: absolute; display: inline-flex; align-items: center; white-space: nowrap; font-weight: 600; line-height: 1; color: #1e1b4b;
+    background: #fff; border: 1px solid color-mix(in srgb, var(--c) 35%, #fff); border-radius: 999px;
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--c) 70%, transparent);
+}
+.hm-pill i {
+    display: grid; place-items: center; flex: none; color: #fff; background: var(--c); border-radius: 50%;
+}
+.hm-pill { left: var(--x); top: var(--y); }
+/* soft blob + ground shadow behind the couple (CSS, so the cut-out stays sharp on any background) */
+.hm-dream .hm-stage .hm-art--man img.hm-art-man {
+    left: 0; top: auto; -webkit-mask-image: none; mask-image: none;
+}
+
+/* ---- badge + "How it works" now sit BELOW the stats card ---- */
+.hm-dream .hm-top { margin: calc(26px * var(--h-gap, 1)) 0 0; justify-content: center; }
+@media (prefers-reduced-motion: no-preference) { .hm-dream .hm-top { animation-delay: .55s; } }
+
+/* ---- dotted line: smoother, slightly larger, coloured shadow (same colours as the pills) ---- */
+.hm-dream .hm-stage .hm-art-line {
+    transform: scale(1.04); transform-origin: 50% 50%;
+    filter: drop-shadow(0 6px 7px rgba(91, 61, 240, .28)) drop-shadow(0 2px 3px rgba(47, 179, 181, .25));
+}
+.hm-art-line path { stroke-linejoin: round; shape-rendering: geometricPrecision; }
+
+/* =========================================================
+   HERO ART: new couple image (637 x 684, own ground line) -> sits in the free space right of the search card, never over it
+   Tune: width clamp() below = min / max size of the image
+========================================================= */
+.hm-dream .hm-stage .hm-art--man { width: min(70vw, 360px); }
+.hm-dream .hm-stage .hm-art--man img.hm-art-man { bottom: 0; }
+@media (min-width: 1280px) {
+    .hm-dream .hm-stage .hm-art--man {   /* = free space beside the copy, minus a 28px gap */
+    }
+}
+@media (max-width: 1279.98px) { .hm-dream .hm-stage .hm-art--man { margin-right: 0; } }
+/* the ground line is part of the picture now, so only fade it in (no up/down float) */
+@media (prefers-reduced-motion: no-preference) {
+    .hm-dream .hm-stage .hm-art-man { animation: hm-art-in .9s var(--hm-ease) .2s both; }
+}
+
+/* =========================================================
+   SEARCH BAR: clearer placeholder text + icons
+========================================================= */
+.hm-dream .hm-field select,
+.hm-dream .hm-field:not(.has-value) .hm-dd-btn { color: #5d5a86; font-weight: 500; }
+.hm-dream .hm-dd-input::placeholder { color: #5d5a86; opacity: 1; font-weight: 500; }
+.hm-dream .hm-dd-input:focus::placeholder { color: #8e8bb4; }
+.hm-dream .hm-field-ic, .hm-dream .hm-field-chev { color: #7a76a8; }
+
+/* =========================================================
+   HERO ART v3: couple stands on the SAME line as the bottom of the stats card, beside the copy (never over the search card)
+   --hm-art-bottom : gap between the ground line and the bottom of the hero (= badge/"How it works" row). Bigger = image moves up.
+   Width = free space right of the copy (capped 360px); height follows the image ratio, so it is never squashed.
+========================================================= */
+@media (min-width: 1280px) {
+    .hm-dream .hm-stage .hm-art--man {
+        top: auto; bottom: var(--hm-art-bottom);
+        height: auto; max-width: none;
+    }
+    .hm-dream .hm-stage .hm-art--man img.hm-art-man { top: 0; bottom: auto; height: 100%; object-fit: contain; }
+}
+
+/* smaller heading (was too big next to the art) */
+.hm-dream .hm-title--xl { font-size: clamp(1.7rem, 1rem + 1.35vw, 2.35rem); line-height: 1.2; }
+
+/* =========================================================
+   LEFT PILLS: calm by default, zoom + coloured shadow (own colour) on hover
+========================================================= */
+.hm-pill {
+    pointer-events: auto; cursor: default;
+    border-color: color-mix(in srgb, var(--c) 18%, #fff);
+    box-shadow: 0 3px 8px -7px color-mix(in srgb, var(--c) 35%, transparent);
+    transition: transform .45s cubic-bezier(.22,.8,.3,1), box-shadow .45s ease, border-color .45s ease;
+}
+.hm-pill:hover {
+    z-index: 3; transform: translateY(-1px) scale(1.05);
+    border-color: color-mix(in srgb, var(--c) 45%, #fff);
+    box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--c) 65%, transparent), 0 3px 8px -4px color-mix(in srgb, var(--c) 40%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { .hm-pill { transition: none; } }
+
+/* =========================================================
+   POLISH: pills are links, arrowheads, title wrap, stats card = same width as the search card
+========================================================= */
+a.hm-pill { text-decoration: none; cursor: pointer; }
+a.hm-pill:focus-visible { outline: 2px solid var(--c); outline-offset: 3px; transform: scale(1.05); }
+
+/* heading: balanced lines (no lonely "MSMEs") */
+.hm-dream .hm-title--xl { text-wrap: wrap; }
+
+/* stats card: same width as the search card, 3 equal columns */
+.hm-dream .hm-stats { width: 100%; padding: 10px 6px; }
+.hm-dream .hm-stats li { flex: 1 1 0; justify-content: center; min-width: 0; padding: 2px 12px; }
+@media (max-width: 767.98px) { .hm-dream .hm-stats li { justify-content: flex-start; } }
+
+/* =========================================================
+   TITLE: line 1 = "Find Your Dream Job in Start-ups and", line 2 = only "MSMEs" (desktop / tablet)
+   HERO ART: taller couple, so the pointing finger lands on the title
+   --hm-art-extra : makes the image wider/taller (it grows toward the right edge, behind the search card at most a little)
+========================================================= */
+@media (min-width: 768px) { .hm-dream .hm-title-end { display: block; } }
+@media (min-width: 1280px) {
+    .hm-dream .hm-hero { --hm-art-extra: 6vw; }
+}
+
+/* =========================================================
+   GAP: copy column a bit narrower + art starts a fixed distance after the cards
+   --hm-copy-w : width of heading / search / stats column
+   --hm-art-gap: empty space between the cards and the image (bigger = image gets smaller)
+========================================================= */
+@media (min-width: 1280px) {
+    .hm-dream .hm-hero { --hm-copy-w: 640px; }
+}
+
+/* =========================================================
+   HERO FINAL (matches the approved design)  -- keep this block LAST in the file
+
+   1) COUPLE IMAGE  = public/images/home/hero-couple.png  (transparent PNG, already trimmed: 674 x 645)
+      If you swap the picture, give it a transparent background, trim it, and update aspect-ratio below + width/height in the blade.
+   2) LEFT SIDE     = pills (HTML) + dotted line (SVG) + soft icons (.hm-art-deco, SVG). No image file needed.
+   3) BACKGROUND    = pure CSS (gradient + waves above), no image file needed.
+========================================================= */
+.hm-dream .hm-stage .hm-art--man { overflow: visible; }
+.hm-dream .hm-stage .hm-art--man img.hm-art-man {
+    position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain;
+    mix-blend-mode: normal; filter: none; opacity: 1;
+}
+
+/* soft icons behind the pills (same box as the dotted line) */
+.hm-dream .hm-stage .hm-art-deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+@media (prefers-reduced-motion: no-preference) {
+    .hm-dream .hm-stage .hm-art-deco { animation: hm-fade .9s var(--hm-ease) .3s both; }
+}
+
+/* ---- final size tuning: pills a touch bigger, couple a touch bigger and sitting just under the stats card ---- */
+.hm-pill { font-size: calc(var(--w) * .046); gap: calc(var(--w) * .022); padding: calc(var(--w) * .015) calc(var(--w) * .038) calc(var(--w) * .015) calc(var(--w) * .015); }
+.hm-pill i { width: calc(var(--w) * .084); height: calc(var(--w) * .084); font-size: calc(var(--w) * .045); }
+@media (min-width: 1280px) {
+    .hm-dream .hm-hero { --hm-art-bottom: 20px; }   /* a little air on the right, like the design (stays clear of the stats card) */
+}
+/* big monitors (1600px+): left art stops growing, couple may grow a little more, so both sides stay balanced */
+@media (min-width: 1600px) {
+    .hm-dream .hm-stage .hm-art--bubbles { --w: 330px; }
+}
+@media (min-width: 1600px) { .hm-dream .hm-title--xl { font-size: 2.05rem; } }   /* keeps "...Start-ups and" on one line on big monitors */
+
+/* =========================================================
+   HERO ART v4: NEW couple picture (840 x 797, transparent PNG, trimmed) + HOVER EFFECTS
+   - picture: public/images/home/hero-couple.png   (if you swap it again: transparent + trimmed, then update the 2 ratios below + width/height in the blade)
+   - hover on the picture : couple lifts, grows a little, soft purple glow
+   - hover on cap / briefcase / Fresher / Career : that spot glows + a ring pulses (.hm-hot = invisible spots over the picture; x/y/w/h are % of the picture)
+========================================================= */
+.hm-dream .hm-stage .hm-art--man { aspect-ratio: 840 / 797; pointer-events: auto; }
+@media (min-width: 1280px) { .hm-dream .hm-stage .hm-art--man { aspect-ratio: 840 / 797; } }
+
+.hm-dream .hm-stage .hm-art--man { transform-origin: 50% 90%; transition: translate .6s cubic-bezier(.22,.8,.3,1), scale .6s cubic-bezier(.22,.8,.3,1); }
+.hm-dream .hm-stage .hm-art-man { cursor: pointer; transition: filter .6s ease; }
+.hm-dream .hm-stage .hm-art--man:hover { translate: 0 -10px; scale: 1.035; }   /* wrapper moves, so the hover spots move with the picture */
+.hm-dream .hm-stage .hm-art--man:hover .hm-art-man {
+    filter: drop-shadow(0 22px 22px rgba(91, 61, 240, .22)) drop-shadow(0 6px 8px rgba(91, 61, 240, .12));
+}
+
+.hm-hot {
+    position: absolute; left: var(--hx); top: var(--hy); width: var(--hw); height: var(--hh);
+    border-radius: var(--hr, 999px); cursor: pointer; z-index: 2;
+    transition: box-shadow .4s ease, background-color .4s ease, translate .45s cubic-bezier(.22,.8,.3,1), scale .45s cubic-bezier(.22,.8,.3,1);
+}
+.hm-hot::after {                       /* pulsing ring */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none;
+    border: 2px solid rgba(124, 95, 214, .55);
+}
+.hm-hot:hover { translate: 0 -4px; scale: 1.06; background: rgba(255, 255, 255, .22); box-shadow: 0 14px 26px -10px rgba(91, 61, 240, .55), 0 0 0 4px rgba(155, 111, 214, .14); }
+.hm-hot:hover::after { animation: hm-hot-ring 1.1s ease-out infinite; }
+@keyframes hm-hot-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
+
+/* positions = % of the picture (840 x 797) */
+.hm-hot--cap     { --hx: 6.8%;  --hy: 0%;    --hw: 17%;   --hh: 17.6%; }
+.hm-hot--case    { --hx: 76.7%; --hy: 0%;    --hw: 17.5%; --hh: 17.6%; }
+.hm-hot--fresher { --hx: 0%;    --hy: 19.1%; --hw: 18.7%; --hh: 6.3%;  }
+.hm-hot--career  { --hx: 82.4%; --hy: 20.1%; --hw: 17.4%; --hh: 6.3%;  }
+
+@media (prefers-reduced-motion: reduce) {
+    .hm-dream .hm-stage .hm-art--man, .hm-dream .hm-stage .hm-art-man, .hm-hot { transition: none; }
+    .hm-hot:hover::after { animation: none; }
+}
+
+/* =========================================================
+   HERO SPACING FIX: the couple picture no longer touches the stats / search card
+   --hm-art-gap : empty space between the cards and the picture (bigger = picture a little smaller)
+========================================================= */
+@media (min-width: 1280px) {
+    .hm-dream .hm-hero { --hm-art-gap: 28px; }
+    .hm-dream .hm-stage .hm-art--man {
+        right: -2.5vw;
+        width: min(calc((100% - var(--hm-copy-w)) / 2 + 2.5vw - var(--hm-art-gap)), 400px);
+    }
+}
+@media (min-width: 1600px) {
+    .hm-dream .hm-stage .hm-art--man { width: min(calc((100% - var(--hm-copy-w)) / 2 + 2.5vw - var(--hm-art-gap)), 500px); }
+}
+
+/* =========================================================
+   REGISTRATION CTA  (components/home/registration-cta.blade.php) - sits under "Why Salarite"
+========================================================= */
+.hm-join-sec { padding-block: clamp(32px, 5vw, 72px); }
+.hm-join {
+    --j-purple: #5b3df0; --j-navy: #1e1b4b;
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: center; gap: clamp(20px, 3vw, 44px);   /* picture column = picture size, the rest is content */
+    max-width: var(--hm-max, 1240px); margin-inline: auto; padding: clamp(20px, 3vw, 36px) clamp(22px, 4vw, 56px);
+    background:
+        radial-gradient(circle at 100% 100%, rgba(155, 125, 255, .22), transparent 42%),
+        radial-gradient(circle at 0 0, rgba(190, 175, 255, .22), transparent 38%),
+        linear-gradient(135deg, #fcfbff, #f3f0ff);
+    border: 1px solid rgba(124, 95, 214, .18); border-radius: clamp(20px, 2.4vw, 30px);
+    box-shadow: 0 30px 60px -34px rgba(91, 61, 240, .45), 0 2px 6px rgba(91, 61, 240, .06);
+}
+.hm-join-dots {                                   /* dotted grid, top right */
+    position: absolute; z-index: -1; top: 26px; right: 30px; width: 76px; height: 56px; opacity: .7;
+    background: radial-gradient(circle, #b7a9f0 2.2px, transparent 2.6px) 0 0 / 19px 19px;
+}
+.hm-join-art { position: relative; justify-self: center; width: 100%; max-width: 280px; }   /* picture stays the same size, only the box around it got smaller */
+.hm-join-art img {
+    display: block; width: 100%; height: auto;
+    transition: transform .6s cubic-bezier(.22,.8,.3,1), filter .6s ease;
+}
+.hm-join:hover .hm-join-art img { transform: translateY(-6px) scale(1.025); filter: drop-shadow(0 18px 18px rgba(91, 61, 240, .18)); }
+
+.hm-join-badge {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 6px 16px;
+    color: var(--j-purple); font-size: .88rem; font-weight: 600; background: #ece8ff; border-radius: 999px;
+}
+.hm-join-title { margin: 0 0 10px; color: var(--j-navy); font-size: clamp(1.35rem, 1rem + 1.1vw, 1.9rem); font-weight: 700; line-height: 1.2; }
+.hm-join-title em { color: #7c5cf0; font-style: normal; }
+.hm-join-text { max-width: 62ch; margin: 0 0 18px; color: #5d5a86; font-size: clamp(.9rem, .88rem + .15vw, .98rem); line-height: 1.6; }
+
+/* shared pill button <x-home.btn> (Register Now, View All Articles): shape here, gradient + shine + hover = base/animations.css */
+.hm-btn--pill { box-sizing: border-box; height: auto; gap: 18px; padding: 8px 8px 8px 28px; font-size: 1.05rem; border-radius: 999px; }
+.hm-btn-ic { display: grid; place-items: center; flex: none; width: 42px; height: 42px; color: var(--hm-violet); font-size: 1.15rem; background: #fff; border-radius: 50%; transition: transform .3s var(--hm-ease); }
+.hm-btn--pill:hover i { transform: none; }
+.hm-btn--pill:hover .hm-btn-ic, .hm-btn--pill:focus-visible .hm-btn-ic { transform: translateX(3px) scale(1.06); }
+
+.hm-join-perks { display: flex; flex-wrap: wrap; gap: 10px 0; margin: 18px 0 0; padding: 0; list-style: none; }
+.hm-join-perks li {
+    display: inline-flex; align-items: center; gap: 10px; padding: 2px 16px; color: var(--j-navy); font-size: .88rem; font-weight: 500;
+    border-left: 1px solid rgba(124, 95, 214, .25); transition: transform .3s ease, color .3s ease;
+}
+.hm-join-perks li:first-child { padding-left: 0; border-left: 0; }
+.hm-join-tick { display: grid; place-items: center; flex: none; width: 30px; height: 30px; color: var(--j-purple); background: #ece8ff; border-radius: 50%; transition: background-color .3s ease, color .3s ease, transform .3s ease; }
+.hm-join-perks li:hover { color: var(--j-purple); transform: translateY(-2px); }
+.hm-join-perks li:hover .hm-join-tick { color: #fff; background: var(--j-purple); transform: scale(1.1); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .hm-join-art img { animation: hm-float 6s ease-in-out infinite; }
+    .hm-join:hover .hm-join-art img { animation-play-state: paused; }
+}
+@media (max-width: 991.98px) {
+    .hm-join { grid-template-columns: 1fr; text-align: center; }
+    .hm-join-art { max-width: 220px; }
+    .hm-join-text { margin-inline: auto; }
+    .hm-join-perks { justify-content: center; }
+}
+@media (max-width: 575.98px) {
+    .hm-join .hm-btn { width: 100%; justify-content: space-between; }
+    .hm-join-perks { flex-direction: column; align-items: flex-start; gap: 10px; width: fit-content; margin-inline: auto; }
+    .hm-join-perks li, .hm-join-perks li:first-child { padding: 0; border: 0; }
+    .hm-join-dots { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hm-join-art img, .hm-btn-ic, .hm-join-perks li, .hm-join-tick { transition: none; } }
+
+/* =========================================================
+   BLOG INSIGHTS  (components/home/blog-insights.blade.php) - under the registration banner
+   Font sizes follow the other home sections: title = .hm-title (1.45 - 2.25rem), card title 1.05rem, text .88rem, meta .78rem
+   --bl-gap : space between cards.  Cards per row: 3 (desktop) / 2 (tablet) / 1 (phone)
+========================================================= */
+.hm-bl { --bl-gap: 18px; --bl-per: 4; background: linear-gradient(180deg, #fff 0%, #f8f6ff 45%, #fff 100%); overflow: hidden; }
+.hm-bl::before {                                   /* faint grid, fades out at the edges */
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(rgba(124, 95, 214, .07) 1px, transparent 1px) 0 0 / 72px 72px, linear-gradient(90deg, rgba(124, 95, 214, .07) 1px, transparent 1px) 0 0 / 72px 72px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, #000 20%, transparent 100%);
+            mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, #000 20%, transparent 100%);
+}
+.hm-bl .hm-wrap { position: relative; z-index: 1; }
+
+.hm-bl-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px 32px; margin-bottom: clamp(26px, 3vw, 40px); }
+.hm-bl-title { margin: 0; text-align: left; }
+.hm-bl-title em { background: linear-gradient(90deg, #8a5cf0, #4a2de0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.hm-bl-side { display: flex; flex-direction: column; align-items: flex-end; gap: 18px; }
+.hm-bl-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; background: rgba(239, 235, 255, .8); border: 1px solid var(--hm-line); border-radius: 999px; }
+.hm-bl-tab {
+    padding: 8px 16px; color: var(--hm-text); font: inherit; font-size: .88rem; font-weight: 500; white-space: nowrap; cursor: pointer;
+    background: transparent; border: 0; border-radius: 999px; transition: color .25s ease, background-color .25s ease, box-shadow .25s ease;
+}
+.hm-bl-tab:hover { color: var(--hm-violet); }
+.hm-bl-tab.is-active { color: var(--hm-navy); font-weight: 600; background: #fff; box-shadow: 0 4px 12px -6px rgba(74, 45, 224, .45); }
+.hm-bl-tab:focus-visible { outline: 2px solid var(--hm-violet); outline-offset: 2px; }
+
+/* slider: cards sit in a row, swipe / dots move by one "page" */
+.hm-bl-viewport { position: relative; }
+.hm-bl-track { display: flex; gap: var(--bl-gap); margin: 0; padding: 14px 4px 18px; margin-inline: -4px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.hm-bl-track::-webkit-scrollbar { display: none; }
+.hm-bl-card[hidden] { display: none; }
+.hm-bl-card {
+    box-sizing: border-box;
+    flex: 0 0 calc((100% - (var(--bl-per) - 1) * var(--bl-gap)) / var(--bl-per)); scroll-snap-align: start;
+    display: flex; flex-direction: column; padding: 8px; background: #fff; border: 1px solid var(--hm-line); border-radius: 18px; box-shadow: var(--hm-shadow);
+    transition: transform .35s var(--hm-ease), box-shadow .35s var(--hm-ease), border-color .35s ease;
+}
+.hm-bl-card:hover { transform: translateY(-6px); border-color: color-mix(in srgb, var(--c) 35%, #fff); box-shadow: 0 2px 4px rgba(35, 28, 80, .05), 0 24px 40px -20px color-mix(in srgb, var(--c) 60%, transparent); }
+.hm-bl-card.is-in { animation: hm-rise .5s var(--hm-ease) both; }
+
+.hm-bl-media { display: block; overflow: hidden; border-radius: 12px; aspect-ratio: 355 / 209; background: var(--hm-lav); }
+.hm-bl-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--hm-ease); }
+.hm-bl-card:hover .hm-bl-media img { transform: scale(1.06); }
+
+.hm-bl-body { display: flex; flex: 1; flex-direction: column; padding: 12px 6px 4px; }
+.hm-bl-meta { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.hm-bl-tag { padding: 3px 10px; color: #fff; font-size: .7rem; font-weight: 600; line-height: 1.4; background: var(--c); border-radius: 999px; }
+.hm-bl-time { position: relative; padding-left: 12px; color: var(--hm-muted); font-size: .74rem; }
+.hm-bl-time::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 4px; background: currentColor; border-radius: 50%; transform: translateY(-50%); opacity: .7; }
+.hm-bl-card-title { margin: 0 0 6px; font-size: .95rem; font-weight: 700; line-height: 1.4; letter-spacing: -.01em; }
+.hm-bl-card-title a { color: var(--hm-navy); text-decoration: none; transition: color .25s ease; }
+.hm-bl-card:hover .hm-bl-card-title a { color: var(--hm-violet); }
+.hm-bl-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: auto; }
+.hm-bl-read { display: inline-flex; align-items: center; gap: 6px; color: var(--hm-violet); font-size: .85rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.hm-bl-read i { transition: transform .25s var(--hm-ease); }
+.hm-bl-card:hover .hm-bl-read i, .hm-bl-read:hover i { transform: translate(3px, -3px); }
+
+.hm-bl-empty { margin: 0; padding: 36px 16px; color: var(--hm-text); text-align: center; background: #fff; border: 1px dashed var(--hm-line); border-radius: 18px; }
+.hm-bl-dots { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.hm-bl-dots[hidden] { display: none; }
+.hm-bl-dot { width: 11px; height: 11px; padding: 0; background: #fff; border: 1.5px solid #b9a8ee; border-radius: 50%; cursor: pointer; transition: background-color .25s ease, transform .25s ease, width .25s ease; }
+.hm-bl-dot.is-active { width: 26px; background: var(--hm-violet); border-color: var(--hm-violet); border-radius: 999px; }
+.hm-bl-dot:hover { transform: scale(1.2); }
+
+@media (max-width: 1199.98px) { .hm-bl { --bl-per: 3; } }
+@media (max-width: 991.98px) { .hm-bl { --bl-per: 2; --bl-gap: 18px; } .hm-bl-side { align-items: flex-start; } }
+@media (max-width: 767.98px) {
+    .hm-bl { --bl-per: 1; }
+    .hm-bl-tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .hm-bl-tabs::-webkit-scrollbar { display: none; }
+    .hm-bl-side, .hm-bl-intro { width: 100%; }
+    .hm-bl-side .hm-btn { align-self: stretch; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { .hm-bl-card, .hm-bl-media img { transition: none; } .hm-bl-card.is-in { animation: none; } }
+
+/* =========================================================
+   SHARED SLIDER  (js/components/snap-slider.js) - testimonials ...
+   --sl-per : cards per page (3 desktop / 2 tablet / 1 phone)   --sl-gap : space between cards   (only the review section uses it now)
+========================================================= */
+[data-snap-slider] { --sl-per: 3; --sl-gap: 18px; }
+@media (max-width: 991.98px) { [data-snap-slider] { --sl-per: 2; --sl-gap: 20px; } }
+@media (max-width: 767.98px) { [data-snap-slider] { --sl-per: 1; } }
+.hm-sl-viewport { position: relative; }
+.hm-sl-track { display: flex; gap: var(--sl-gap); margin: 0 -4px; padding: 14px 4px 18px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.hm-sl-track::-webkit-scrollbar { display: none; }
+.hm-sl-item { flex: 0 0 calc((100% - (var(--sl-per) - 1) * var(--sl-gap)) / var(--sl-per)); box-sizing: border-box; scroll-snap-align: start; }
+.hm-sl-item[hidden] { display: none; }
+.hm-sl-item.is-in { animation: hm-rise .5s var(--hm-ease) both; }
+.hm-sl-empty { margin: 0; padding: 36px 16px; color: var(--hm-text); text-align: center; background: #fff; border: 1px dashed var(--hm-line); border-radius: 18px; }
+.hm-sl-dots { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.hm-sl-dots[hidden], .hm-sl-arrow[hidden] { display: none; }
+.hm-sl-dot { width: 11px; height: 11px; padding: 0; background: #fff; border: 1.5px solid #b9a8ee; border-radius: 50%; cursor: pointer; transition: background-color .25s ease, transform .25s ease, width .25s ease; }
+.hm-sl-dot.is-active { width: 26px; background: var(--hm-violet); border-color: var(--hm-violet); border-radius: 999px; }
+.hm-sl-dot:hover { transform: scale(1.2); }
+.hm-sl-arrow {
+    position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin-top: -22px; color: var(--hm-violet); font-size: 1.1rem;
+    background: #fff; border: 1px solid var(--hm-line); border-radius: 50%; box-shadow: var(--hm-shadow); cursor: pointer; transition: background-color .25s ease, color .25s ease, transform .25s ease, opacity .25s ease;
+}
+.hm-sl-prev { left: -22px; } .hm-sl-next { right: -22px; }
+.hm-sl-arrow:hover:not(:disabled) { color: #fff; background: var(--hm-violet); transform: scale(1.08); }
+.hm-sl-arrow:disabled { opacity: .4; cursor: default; }
+@media (max-width: 1299.98px) { .hm-sl-prev { left: -8px; } .hm-sl-next { right: -8px; } }
+@media (max-width: 767.98px) { .hm-sl-arrow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-sl-item.is-in { animation: none; } .hm-sl-dot, .hm-sl-arrow { transition: none; } }
+
+/* =========================================================
+   TESTIMONIALS  (components/home/testimonials.blade.php) - "What Our Candidates Say", theme gradient band
+========================================================= */   /* theme gradient, same family as the blog band */
+.hm-ts .hm-head { max-width: 640px; margin-bottom: var(--hm-head-gap, 22px); }
+.hm-ts .hm-badge i { color: var(--hm-violet); }
+.hm-ts .hm-sl-item { display: flex; }
+.hm-ts .hm-ts-card { width: 100%; }
+.hm-ts .hm-sl-track { padding-bottom: 26px; }   /* room for the card hover shadow */
+.hm-ts-card {
+    position: relative; display: flex; flex-direction: column; height: 100%; margin: 0; padding: 18px 18px 16px; overflow: hidden;
+    background: #fff; border: 1px solid var(--hm-line); border-radius: 18px; box-shadow: var(--hm-shadow);
+    transition: transform .35s var(--hm-ease), box-shadow .35s var(--hm-ease), border-color .35s ease;
+}
+.hm-ts-quote { position: absolute; top: 2px; right: 12px; color: var(--hm-violet); font-size: 3.2rem; line-height: 1; opacity: .12; transition: opacity .35s ease, transform .35s var(--hm-ease); }
+.hm-ts-card:hover .hm-ts-quote { opacity: .24; transform: scale(1.1) rotate(-4deg); }
+.hm-ts-avatar { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 10px; padding: 3px; overflow: hidden; background: linear-gradient(135deg, #8a5cf0, #4a2de0); border-radius: 50%; }
+.hm-ts-avatar > * { display: grid; place-items: center; width: 100%; height: 100%; color: var(--hm-violet); font-size: 1.6rem; background: var(--hm-lav); border-radius: 50%; object-fit: cover; }
+.hm-ts-name { margin: 0; color: var(--hm-navy); font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.hm-ts-role { margin: 2px 0 8px; color: var(--hm-violet); font-size: .8rem; font-weight: 500; }
+.hm-ts-stars { display: flex; gap: 3px; margin: 0 0 8px; color: #f6b73c; font-size: .85rem; }
+.hm-ts-text { margin: 0 0 12px; color: var(--hm-text); font-size: .84rem; line-height: 1.55; }
+.hm-ts-where { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: auto 0 0; padding: 4px 10px; color: var(--hm-text); font-size: .74rem; background: var(--hm-lav); border-radius: 8px; }
+.hm-ts-where i { color: var(--hm-violet); }
+@media (prefers-reduced-motion: reduce) { .hm-ts-card, .hm-ts-quote { transition: none; } }
+
+/* =========================================================
+   FAQ  (components/home/faq.blade.php) - left: heading + help card (sticky), right: accordion
+   The accordion itself is the shared .sp-faq (css/base/common.css, also used on the employer service pages);
+   only its look is tuned below for the home page.
+========================================================= */
+.hm-faq { background: #fff; }
+.hm-faq-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); gap: clamp(20px, 3vw, 44px); align-items: start; }
+.hm-faq-side { position: sticky; top: 110px; }
+.hm-faq .hm-sub { max-width: 420px; }
+.hm-faq-help { display: flex; flex-direction: column; align-items: flex-start; margin-top: 18px; padding: 16px 18px; background: linear-gradient(160deg, #f3f0ff 0%, #fff 70%); border: 1px solid var(--hm-line); border-radius: 20px; box-shadow: var(--hm-shadow); }
+.hm-faq-help-ic { display: grid; place-items: center; width: 42px; height: 42px; color: var(--hm-violet); font-size: 1.2rem; background: #fff; border: 1px solid var(--hm-line); border-radius: 50%; }
+.hm-faq-help h3 { margin: 0 0 4px; color: var(--hm-navy); }
+.hm-faq-help p { margin: 0; color: var(--hm-text); line-height: 1.6; }
+
+/* accordion look on the home page: violet theme, roomier rows, same blog-card shadow when open */
+.hm-faq .sp-faq { --sp-grad: linear-gradient(135deg, #7d62f7, #4a2de0); --sp-line: var(--hm-line); --sp-tint: var(--hm-lav); gap: 10px; }
+.hm-faq .sp-faq details { border-radius: 14px; box-shadow: var(--hm-shadow); }
+.hm-faq .sp-faq details:hover { border-color: var(--hm-lift-line); box-shadow: var(--hm-shadow-hover); }
+.hm-faq .sp-faq details[open] { border-color: var(--hm-lift-line); box-shadow: var(--hm-lift); }
+.hm-faq .sp-faq summary { gap: 12px; padding: 13px 16px; }
+.hm-faq .sp-faq summary::before { width: 32px; height: 32px; color: var(--hm-violet); }
+.hm-faq .sp-faq details p { padding: 0 20px 16px 60px; color: var(--hm-text); }
+/* FAQ fonts: halka weight (500 question / 400 answer), softer color - weight 600+ aur 800 use nahi */
+.hm-faq .sp-faq { font-family: inherit; }
+.hm-faq .sp-faq summary { font-family: inherit; font-size: .95rem; font-weight: 500; line-height: 1.45; color: #3a3566; }
+.hm-faq .sp-faq summary::before { font-size: .72rem; font-weight: 600; }
+.hm-faq .sp-faq details p { font-size: .9rem; font-weight: 400; line-height: 1.7; }
+.hm-faq .sp-faq details[open] summary { color: var(--hm-violet); }
+/* FAQ section ke neeche ka gap +10% (1.1 ko badal kar kam / zyada kar sakte ho) */
+.home .hm-faq { padding-bottom: calc(var(--hm-pad) * 1.1); }
+@media (max-width: 575.98px) { .hm-faq .sp-faq summary { font-size: .9rem; } .hm-faq .sp-faq details p { font-size: .86rem; } }
+/* FAQ + Blog: heading aur button chhote (baaki sections ke same size: --s-title) */
+.hm-faq .hm-title, .hm-bl .hm-title { font-size: var(--s-title, clamp(1.4rem, 1.05rem + 1vw, 1.8rem)); font-weight: 700; line-height: 1.25; letter-spacing: -.025em; }
+.hm-faq .hm-sub { font-size: .95rem; }
+.hm-faq .hm-btn--pill { gap: 12px; padding: 5px 5px 5px 20px; font-size: .9rem; font-weight: 600; }
+.hm-faq .hm-btn--pill .hm-btn-ic { width: 34px; height: 34px; font-size: .95rem; }
+.hm-faq-help { gap: 8px; }
+.hm-faq-help h3 { font-size: 1rem; font-weight: 600; }
+.hm-faq-help p { font-size: .86rem; }
+.hm-faq-help .hm-link { font-size: .88rem; font-weight: 500; }
+@media (max-width: 991.98px) { .hm-faq-grid { grid-template-columns: 1fr; } .hm-faq-side { position: static; } }
+@media (max-width: 575.98px) { .hm-faq .sp-faq summary { padding: 12px 14px; } .hm-faq .sp-faq details p { padding: 0 14px 14px; } }
+
+/* =========================================================
+   CARD HOVER - same lift + shadow as the blog cards, for the Why Salarite, Latest Jobs and review cards
+========================================================= */
+.home :is(.hm-ts-card, .hm-wc, .hm-jb):is(:hover, :focus-within) { transform: translateY(-6px); border-color: var(--hm-lift-line); box-shadow: var(--hm-lift); }
+
+/* =========================================================
+   SPACING - one place for the space between home sections (hero keeps its own).
+   Change --hm-pad to make every section taller / shorter.
+========================================================= */
+.home { --hm-pad: clamp(26px, 3.2vw, 44px); --hm-head-gap: clamp(16px, 1.8vw, 22px); }
+.home .hm-section:not(.hm-dream) { padding-block: var(--hm-pad); }                                   /* employer banner sits right under the FAQ band */
+
+/* =========================================================
+   CATEGORIES: ONE-SCREEN FIT  (components/home/job-categories)
+   Card height = (screen height - header - spacing) / 4 rows, so banner + 4 rows fill ONE screen
+   at any laptop size, with normal-sized cards (min 76px, max 118px).
+   To change: edit --cs-card-h (the 130px is the space kept for header + paddings + "Browse all jobs").
+========================================================= */
+@media (min-width: 992px) {
+    .home .hm-trust { padding-bottom: clamp(16px, 3vh, 28px); }          /* less white space above the categories */
+    .home .hm-cats-sec {
+        --cs-gap: 12px;
+        --cs-card-h: clamp(76px, calc((100vh - var(--hd-h, 80px) - 135px - 3 * var(--cs-gap)) / 4), 118px);
+        padding-block: 18px;
+    }
+    .home .hm-cats-sec .hm-head { margin-bottom: 14px; }
+
+    .hm-cs { gap: 24px; align-items: stretch; }
+    .hm-cs-grid { --gs-gap: var(--cs-gap); flex: 0 0 auto; }
+    .hm-cs-grid .gs-track { height: auto; grid-auto-rows: var(--cs-card-h); gap: var(--cs-gap); }
+    .hm-cs-card { min-height: 0; height: 100%; padding: 0 18px; gap: 14px; border-radius: 18px; }
+    .hm-cs-main .hm-more { margin: 12px 0 0; }
+
+    /* banner matches the grid height; copy at normal size, illustration takes the space left */
+    .hm-cs-banner { justify-content: flex-start; gap: 0; min-height: 0; padding: 26px 28px 0; }
+    .hm-cs-title { margin-top: 12px; }
+    .hm-cs-text { margin-top: 10px; font-size: .92rem; line-height: 1.55; }
+    .hm-cs-apply { margin-top: 16px; }
+    .hm-cs-art { flex: 1 1 0; min-height: 0; width: auto; height: auto; max-width: 100%; max-height: 100%; margin: 8px auto 0; object-fit: contain; object-position: center bottom; }
+}
+
+/* =========================================================
+   ACCENT COLOURS  (tabs, job cards, "Why Salarite" cards all use this ONE palette)
+   1) edit the palette  2) each component reads var(--ac) / --ac-soft / --ac-line / --ac-glow
+========================================================= */
+.home {
+    --c1: #6d4df2; --c2: #1688e8; --c3: #f08a1c; --c4: #0f9fb0; --c5: #d6409f;
+    --c6: #1faa72; --c7: #ef5b3f; --c8: #9333ea; --c9: #e11d48;
+    --ac: var(--c1);
+}
+:is(.hm-jt-tab, .hm-jb, .hm-wc, .hm-ts-card) {            /* shades made from the element's own --ac */
+    --ac-soft: color-mix(in srgb, var(--ac) 12%, #fff);
+    --ac-line: color-mix(in srgb, var(--ac) 30%, #fff);
+    --ac-glow: color-mix(in srgb, var(--ac) 60%, transparent);
+    --ac-ink:  color-mix(in srgb, var(--ac) 78%, #1b1750);   /* readable text colour in the accent */
+}
+/* tabs + job cards cycle through the 9 colours */
+.hm-jt-bar > :nth-child(9n+1), .home .hm-jb-grid .gs-track > :nth-child(9n+1) .hm-jb { --ac: var(--c1); }
+.hm-jt-bar > :nth-child(9n+2), .home .hm-jb-grid .gs-track > :nth-child(9n+2) .hm-jb { --ac: var(--c2); }
+.hm-jt-bar > :nth-child(9n+3), .home .hm-jb-grid .gs-track > :nth-child(9n+3) .hm-jb { --ac: var(--c3); }
+.hm-jt-bar > :nth-child(9n+4), .home .hm-jb-grid .gs-track > :nth-child(9n+4) .hm-jb { --ac: var(--c4); }
+.hm-jt-bar > :nth-child(9n+5), .home .hm-jb-grid .gs-track > :nth-child(9n+5) .hm-jb { --ac: var(--c5); }
+.hm-jt-bar > :nth-child(9n+6), .home .hm-jb-grid .gs-track > :nth-child(9n+6) .hm-jb { --ac: var(--c6); }
+.hm-jt-bar > :nth-child(9n+7), .home .hm-jb-grid .gs-track > :nth-child(9n+7) .hm-jb { --ac: var(--c7); }
+.hm-jt-bar > :nth-child(9n+8), .home .hm-jb-grid .gs-track > :nth-child(9n+8) .hm-jb { --ac: var(--c8); }
+.hm-jt-bar > :nth-child(9n+9), .home .hm-jb-grid .gs-track > :nth-child(9n+9) .hm-jb { --ac: var(--c9); }
+/* the 3 "Why Salarite" cards */
+.home .hm-wc-grid > :nth-child(1) { --ac: var(--c1); }
+.home .hm-wc-grid > :nth-child(2) { --ac: var(--c3); }
+.home .hm-wc-grid > :nth-child(3) { --ac: var(--c4); }
+
+/* =========================================================
+   LATEST JOBS: spacing + category pills (small, one row, no shadow until hover)
+========================================================= */
+.home .hm-jobs-sec { background: linear-gradient(180deg, #f1eeff 0%, #fff 100%); }          /* ends white, so the next section is clearly separate */
+.home .hm-jobs-sec .hm-jt { margin-top: clamp(26px, 3.4vw, 38px); }
+.home .hm-jobs-sec .hm-jt-bar { gap: 10px; margin-bottom: 22px; }
+.home .hm-jt-tab { gap: 8px; padding: 8px 16px; font-size: .86rem; border-color: var(--ac-line); box-shadow: none; transition: transform .2s ease, border-color .2s ease, box-shadow .25s ease, background .25s ease, color .25s ease; }
+.home .hm-jt-tab i { font-size: 1rem; color: var(--ac); }
+.home .hm-jt-tab:is(:hover, :focus-visible) { border-color: var(--ac); box-shadow: 0 10px 18px -8px var(--ac-glow); }
+.home .hm-jt-tab.is-active { background: linear-gradient(135deg, color-mix(in srgb, var(--ac) 72%, #fff), var(--ac)); border-color: transparent; }
+.home .hm-jt-tab.is-active, .home .hm-jt-tab.is-active i { color: #fff; }
+
+/* =========================================================
+   LATEST JOBS CARDS: neutral card, accent only on the top line, logo circle and hover border/shadow
+   Type scale: company .92rem/600 | sector .8rem/400 | title 1.05rem/600 | text .85rem/400 | details .82rem/500 | buttons .85rem/600
+========================================================= */
+.home .hm-jb-grid .hm-jb { gap: 12px; padding: 20px; background: #fff; border: 1px solid #e8e5f6; border-radius: 18px; box-shadow: none; }
+.home .hm-jb-grid .hm-jb::before { display: none; }   /* top colour bar removed */
+.home .hm-jb-grid .hm-jb:is(:hover, :focus-within) { transform: translateY(-4px); border-color: color-mix(in srgb, var(--ac) 55%, #fff); box-shadow: 0 20px 32px -18px var(--ac-glow); }
+.home .hm-jb-grid .hm-jb-top { align-items: center; gap: 12px; padding: 4px 0 14px; border-bottom: 1px solid #efedf8; }
+.home .hm-jb-grid .hm-jb-logo { width: 44px; height: 44px; font-size: 1.15rem; font-weight: 700; background: var(--ac); }
+.home .hm-jb-grid .hm-jb-co { gap: 2px; color: #6b6890; font-size: .8rem; font-weight: 400; line-height: 1.35; }
+.home .hm-jb-grid .hm-jb-co strong { color: #1b1750; font-size: .92rem; font-weight: 600; }
+.home .hm-jb-grid .hm-jb-title { min-height: 2.7em; margin: 2px 0 0; font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+.home .hm-jb-grid .hm-jb-title, .home .hm-jb-grid .hm-jb-title a, .home .hm-jb-grid .hm-jb:hover .hm-jb-title, .home .hm-jb-grid .hm-jb:hover .hm-jb-title a { color: #1b1750; }
+.home .hm-jb-grid .hm-jb-desc { min-height: 3.2em; margin: 0; color: #5d5a80; font-size: .85rem; font-weight: 400; line-height: 1.6; -webkit-line-clamp: 2; }
+.home .hm-jb-grid .hm-jb > .hm-jb-meta { gap: 8px; margin: auto 0 0; padding: 12px 14px; background: #f8f7fc; border: 1px solid #eeebf8; border-radius: 12px; color: #3d3a66; font-size: .82rem; font-weight: 500; line-height: 1.3; }
+.home .hm-jb-grid .hm-jb-meta i { margin-right: 10px; font-size: .95rem; color: #8a84b8; }
+.home .hm-jb-grid .hm-jb-actions { gap: 10px; margin: 4px 0 0; }
+.home .hm-jb-grid .hm-jb-actions .btn { min-height: 40px; padding: 0 14px; font-size: .85rem; font-weight: 600; }
+.home .hm-jb-grid .hm-jb-actions .btn-outline-primary { color: #4a2de0; background: #fff; border: 1.5px solid #b9acf8; }
+.home .hm-jb-grid .hm-jb-actions .btn-outline-primary:hover { background: #f1eeff; border-color: #7d62f7; }
+.home .hm-jb-grid .hm-jb-actions .btn-primary { color: #fff; background: linear-gradient(135deg, #7d62f7, #4a2de0); border: 0; }
+
+/* =========================================================
+   WHY SALARITE: own background + 3 cards, each in its accent colour (title, icon, link, border, shadow)
+========================================================= */
+.home .hm-why {
+    background: radial-gradient(circle, rgba(93, 62, 235, .14) 1.3px, transparent 1.6px) 0 0 / 22px 22px, linear-gradient(180deg, #e8e3ff 0%, #f0ecff 100%);
+    border-block: 1px solid #d9d1fb;
+}
+.home .hm-why .hm-wc { background: #fff; border-color: var(--ac-line); box-shadow: 0 16px 28px -16px var(--ac-glow); }
+.home .hm-why .hm-wc::before { background: var(--ac-soft); }
+.home .hm-why .hm-wc-body h3 { color: var(--ac-ink); }                         /* title follows the card colour */
+.home .hm-why .hm-wc-ic { color: var(--ac); background: var(--ac-soft); }
+.home .hm-why .hm-wc-go { color: var(--ac); border-color: var(--ac-line); }
+.home .hm-why .hm-wc-link { color: var(--ac-ink); }
+.home .hm-why .hm-wc:is(:hover, :focus-within) { border-color: var(--ac); box-shadow: 0 26px 38px -16px var(--ac-glow); }
+.home .hm-why .hm-wc:is(:hover, :focus-within)::before { transform: scale(1.15); }   /* hover blob: small growth (was 1.7) */
+.home .hm-why .hm-wc:is(:hover, :focus-within) :is(.hm-wc-ic, .hm-wc-go) { color: #fff; background: var(--ac); border-color: var(--ac); }
+
+/* =========================================================
+   REGISTRATION BANNER: tighter. Less white space around + inside, smaller text, smaller button.
+   (button size is scoped to this banner, "View All Articles" keeps its own size)
+========================================================= */
+.home .hm-section.hm-join-sec:not(.hm-dream) { padding-block: clamp(16px, 2.4vw, 28px); }
+.home .hm-join { grid-template-columns: minmax(0, 230px) minmax(0, 1fr); gap: clamp(16px, 2.4vw, 32px); padding: clamp(16px, 2vw, 24px) clamp(22px, 3.6vw, 48px); }
+.home .hm-join-art { max-width: 215px; }
+.home .hm-join-dots { top: 20px; right: 26px; }
+.home .hm-join-badge { margin-bottom: 10px; padding: 5px 13px; font-size: .78rem; }
+.home .hm-join-title { margin-bottom: 8px; font-size: clamp(1.15rem, .95rem + .8vw, 1.5rem); line-height: 1.25; }
+.home .hm-join-text { margin-bottom: 14px; font-size: .84rem; line-height: 1.55; }
+.home .hm-join .hm-btn--pill { gap: 14px; padding: 5px 5px 5px 22px; font-size: .92rem; }
+.home .hm-join .hm-btn-ic { width: 34px; height: 34px; font-size: 1rem; }
+.home .hm-join-perks { margin-top: 14px; gap: 8px 0; }
+.home .hm-join-perks li { gap: 8px; padding: 2px 14px; font-size: .8rem; }
+.home .hm-join-tick { width: 26px; height: 26px; font-size: .75rem; }
+@media (max-width: 991.98px) { .home .hm-join { grid-template-columns: 1fr; } .home .hm-join-art { max-width: 180px; } }
+
+/* =========================================================
+   REGISTRATION BANNER: smaller corners, title / text no longer run to the far edge
+========================================================= */
+.home .hm-join { border-radius: 14px; }
+.home .hm-join-title { max-width: 640px; }
+.home .hm-join-text { max-width: 600px; }
+
+/* =========================================================
+   BLOG SECTION  (components/home/blog-insights.blade.php)
+   Header: title (left) | filter tabs + "View All Articles" right after them (right), both 44px high
+   Card:   image | tag | title (up to 3 lines) | divider | "Read Article" button (card colour) + "x min read"
+========================================================= */
+.home .hm-bl-head { align-items: center; gap: 14px 24px; margin-bottom: 22px; }
+.home .hm-bl-side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* tabs: one white pill bar, active tab = brand violet */
+.home .hm-bl-tabs { gap: 4px; padding: 4px; background: #fff; border: 1px solid #e3def8; box-shadow: none; }
+.home .hm-bl-tab { padding: 0 16px; height: 36px; color: #5d5a80; font-size: .84rem; font-weight: 500; border-radius: 999px; transition: color .2s ease, background .2s ease; }
+.home .hm-bl-tab:hover { color: var(--hm-violet); background: #f4f1ff; }
+.home .hm-bl-tab.is-active { color: #fff; font-weight: 600; background: linear-gradient(135deg, #7d62f7, #4a2de0); box-shadow: none; }
+.home .hm-bl .hm-btn--pill { gap: 12px; padding: 5px 5px 5px 20px; font-size: .88rem; }
+.home .hm-bl .hm-btn-ic { width: 34px; height: 34px; font-size: .95rem; }
+
+/* card */
+.home .hm-bl-card { border-color: #e8e5f6; box-shadow: none; }
+.home .hm-bl-card:hover { border-color: color-mix(in srgb, var(--c) 45%, #fff); box-shadow: 0 20px 31px -20px color-mix(in srgb, var(--c) 58%, transparent); }   /* shadow 10% halki */
+.home .hm-bl-media { background: #fff; }
+.home .hm-bl-media:has(img[src$=".png"]) { background: linear-gradient(135deg, #f1eeff, #e4ddff); }   /* illustration (png) gets a soft backdrop like the other covers */
+.home .hm-bl-media img[src$=".png"] { mix-blend-mode: multiply; }
+.home .hm-bl-body { padding: 14px 6px 6px; }
+.home .hm-bl-meta { margin: 0 0 10px; }
+.home .hm-bl-card-title { display: -webkit-box; margin: 0 0 14px; overflow: hidden; font-size: .92rem; font-weight: 600; line-height: 1.45; letter-spacing: 0; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.home .hm-bl-card:hover .hm-bl-card-title a { color: var(--hm-navy); }
+
+/* footer: divider, button left, reading time right */
+.home .hm-bl-foot { flex-wrap: nowrap; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid #eeebf8; }
+.home .hm-bl-read {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px;
+    color: color-mix(in srgb, var(--c) 80%, #1b1750);
+    background: color-mix(in srgb, var(--c) 10%, #fff);
+    border: 1px solid color-mix(in srgb, var(--c) 28%, #fff);
+    border-radius: 999px; font-size: .82rem; font-weight: 600;
+    transition: color .25s ease, background .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.home .hm-bl-card:hover .hm-bl-read, .home .hm-bl-read:is(:hover, :focus-visible) {
+    color: #fff; background: var(--c); border-color: var(--c);
+    box-shadow: 0 9px 16px -8px color-mix(in srgb, var(--c) 67%, transparent);
+}
+.home .hm-bl-foot .hm-bl-time { display: inline-flex; align-items: center; gap: 5px; padding: 0; color: var(--hm-muted); font-size: .76rem; white-space: nowrap; }
+.home .hm-bl-foot .hm-bl-time::before { display: none; }
+@media (max-width: 991.98px) { .home .hm-bl-side { width: 100%; } }
+
+/* =========================================================
+   TESTIMONIALS (reviews slider): dark glass design (reference image), compact cards
+   Slider = shared js/components/snap-slider.js: with more than 3 reviews the arrows + dots work on their own.
+   Add a review = add one row to $stories in testimonials.blade.php.
+   Each card gets its own accent colour from the shared palette (--c1..--c9).
+========================================================= */
+.home .hm-ts .hm-sl-item:nth-child(9n+1) { --ac: var(--c1); }
+.home .hm-ts .hm-sl-item:nth-child(9n+2) { --ac: var(--c2); }
+.home .hm-ts .hm-sl-item:nth-child(9n+3) { --ac: var(--c3); }
+.home .hm-ts .hm-sl-item:nth-child(9n+4) { --ac: var(--c4); }
+.home .hm-ts .hm-sl-item:nth-child(9n+5) { --ac: var(--c5); }
+.home .hm-ts .hm-sl-item:nth-child(9n+6) { --ac: var(--c6); }
+.home .hm-ts .hm-sl-item:nth-child(9n+7) { --ac: var(--c7); }
+.home .hm-ts .hm-sl-item:nth-child(9n+8) { --ac: var(--c8); }
+.home .hm-ts .hm-sl-item:nth-child(9n+9) { --ac: var(--c9); }
+
+/* plain white section (no background) */
+.hm-ts { background: #fff; }
+.home .hm-section.hm-ts { padding-block: clamp(28px, 3.4vw, 44px); }
+
+/* heading */
+.home .hm-ts .hm-head { max-width: 820px; margin-bottom: 20px; }
+.home .hm-ts .hm-badge { margin-bottom: 10px; }
+.home .hm-ts .hm-title em { background: linear-gradient(90deg, #7d62f7, #d6409f); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.home .hm-ts .hm-sub { max-width: none; margin-top: 6px; font-size: .92rem; }
+
+/* cards: white, avatar beside name, text 4 lines max, accent colour per card */
+.home .hm-ts .hm-sl-track { padding-block: 10px 14px; }
+.home .hm-ts .hm-ts-card {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-content: start; align-items: center;
+    padding: 16px 18px 14px;
+    background: #fff; border: 1px solid var(--ac-line); border-radius: 18px; box-shadow: none;   /* no shadow at rest */
+}
+.home .hm-ts .hm-ts-card > :is(.hm-ts-stars, .hm-ts-text, .hm-ts-where) { grid-column: 1 / -1; }
+.home .hm-ts .hm-ts-avatar { width: 48px; height: 48px; margin: 0; padding: 2.5px; background: linear-gradient(135deg, color-mix(in srgb, var(--ac) 55%, #fff), var(--ac)); }
+.home .hm-ts .hm-ts-avatar > * { color: var(--ac); background: var(--ac-soft); font-size: 1.3rem; }
+.home .hm-ts .hm-ts-name { color: var(--hm-navy); font-size: .98rem; }
+.home .hm-ts .hm-ts-role { margin: 1px 34px 0 0; color: var(--ac-ink); font-size: .78rem; }
+.home .hm-ts .hm-ts-quote { top: 8px; right: 14px; color: var(--ac); font-size: 2.6rem; opacity: .25; text-shadow: none; }
+.home .hm-ts .hm-ts-stars { margin: 12px 0 8px; font-size: .8rem; }
+.home .hm-ts .hm-ts-text { display: -webkit-box; margin: 0 0 12px; overflow: hidden; color: var(--hm-text); font-size: .82rem; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.home .hm-ts .hm-ts-where { color: var(--ac-ink); background: var(--ac-soft); border: 0; }
+.home .hm-ts .hm-ts-where i { color: var(--ac); }
+.home .hm-ts .hm-ts-card:is(:hover, :focus-within) { transform: translateY(-3px); border-color: var(--ac); background: #fff; box-shadow: 0 10px 18px -12px color-mix(in srgb, var(--ac) 45%, transparent); }   /* soft coloured shadow on hover */
+.home .hm-ts .hm-ts-card:hover .hm-ts-quote { opacity: .5; transform: scale(1.08); }

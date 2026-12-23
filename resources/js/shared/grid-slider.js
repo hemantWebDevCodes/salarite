@@ -56,6 +56,25 @@ function setup(root) {
     next.addEventListener('click', () => track.scrollBy({ left: track.clientWidth * 0.85, behavior: behavior() }));
     if ('ResizeObserver' in window) new ResizeObserver(update).observe(track); else window.addEventListener('resize', update);
     update();
+
+    /* optional auto slide (<x-grid-slider autoplay="4">): only while it is a slider, only while visible,
+       pauses on hover / touch / focus, goes back to the first card at the end, never runs for reduced-motion users */
+    const secs = Number(root.dataset.gsAutoplay) || 0;
+    if (secs > 0 && !reduceMotion.matches) {
+        let paused = false, visible = false;
+        const hold = () => { paused = true; };
+        const free = () => { paused = false; };
+        ['pointerenter', 'focusin', 'touchstart'].forEach((ev) => root.addEventListener(ev, hold, { passive: true }));
+        ['pointerleave', 'focusout', 'touchend'].forEach((ev) => root.addEventListener(ev, () => setTimeout(free, ev === 'touchend' ? 4000 : 0), { passive: true }));
+        if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(root); else visible = true;
+        setInterval(() => {
+            if (paused || !visible || document.hidden || !root.classList.contains('is-scrollable')) return;
+            const first = track.firstElementChild;
+            const step = first ? first.offsetWidth + (parseFloat(getComputedStyle(track).columnGap) || 0) : track.clientWidth * 0.85;
+            if (track.scrollLeft >= maxScroll() - 2) track.scrollTo({ left: 0, behavior: behavior() });
+            else track.scrollBy({ left: step, behavior: behavior() });
+        }, secs * 1000);
+    }
 }
 
 document.querySelectorAll('[data-gs]').forEach(setup);

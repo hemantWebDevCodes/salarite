@@ -8,7 +8,9 @@
        2. trusted-by      companies logo slider  (shared with the candidate home)
        3. home-why        "Why Choose Salarite?" Virtual HR card + benefit cards (tinted)
        4. home-steps      "Hire in 3 Steps" (white)
-       5. home-solutions  "Our Solutions" slider, 7 services (tinted)   --}}
+       5. home-solutions  "Our Solutions" slider, 7 services (tinted)
+       6. home-recruitment "Streamline Recruitment with Expert Support", 4 cards (lavender band)
+       7. home-plans      "Choose Your Plan", job posting plans from PlanCatalog (light blue; shows sample plans until the database is connected)   --}}
 @section('hide_sidebar', '1')
 
 @section('content')
@@ -18,5 +20,8 @@
     <x-employer.home-why />
     <x-employer.home-steps />
     <x-employer.home-solutions />
+    <x-employer.home-recruitment />
+    <x-employer.home-plans />
+    <x-employer.home-benefits />
 </div>
 @endsection

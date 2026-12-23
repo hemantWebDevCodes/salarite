@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Salarite">
+  <defs>
+    <linearGradient id="slA" x1="8" y1="6" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9a8cf2"/>
+      <stop offset="1" stop-color="#4a3f9a"/>
+    </linearGradient>
+    <linearGradient id="slB" x1="12" y1="30" x2="40" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6c5ccf"/>
+      <stop offset="1" stop-color="#32296b"/>
+    </linearGradient>
+  </defs>
+  <!-- upper ribbon of the S -->
+  <path d="M40 9.5C37 7 32 5.5 26.5 5.5 17.5 5.5 11 10.4 11 17.2c0 6.6 5.4 8.7 12.6 10.3l4.4 1c4.2 1 6.2 2.2 6.2 4.4" fill="none" stroke="url(#slA)" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- lower ribbon of the S -->
+  <path d="M8 38.6C11.2 41.4 16 42.6 21 42.6c8.8 0 14.2-4.2 14.2-9.9" fill="none" stroke="url(#slB)" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
