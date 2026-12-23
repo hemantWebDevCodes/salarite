@@ -37,7 +37,7 @@
         </div>
 
         <div class="eh-art" aria-hidden="true">
-            <img src="{{ asset('images/employer/hero-illustration.webp') }}" width="920" height="623" alt="" fetchpriority="high" decoding="async">
+            <img src="{{ asset('images/employer/hero-illustration.webp') }}" width="1216" height="823" alt="" fetchpriority="high" decoding="async">
         </div>
 
         <div class="eh-bottom">
