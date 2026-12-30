@@ -26,3 +26,9 @@ if (siteHeader) {
     window.addEventListener('scroll', markTop, { passive: true });
     markTop();
 }
+
+/* sidebar ki height CSS ko do, taaki desktop par aakhri content dikhte hi wo fix ho jaye */
+const sideObserver = new ResizeObserver((entries) => {
+    entries.forEach(({ target }) => target.style.setProperty('--side-h', `${target.offsetHeight}px`));
+});
+document.querySelectorAll('.sidebar').forEach((el) => sideObserver.observe(el));

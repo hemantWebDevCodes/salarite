@@ -669,7 +669,7 @@ textarea.form-control {
 
 .side-links {
     padding: 10px 12px;
-    gap: 3px;
+    gap: 4px;
 }
 
 .side-link.nav-link {
@@ -677,9 +677,9 @@ textarea.form-control {
     display: flex;
     align-items: center;
     gap: .7rem;
-    min-height: 40px;
-    padding: .7rem .85rem;
-    margin: 5px 0px;
+    min-height: 44px;
+    padding: .6rem .85rem;
+    margin: 0;
 }
 
 .side-link .bi {
