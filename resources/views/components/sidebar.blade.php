@@ -24,9 +24,9 @@
         {{-- Links --}}
         <nav class="side-links nav nav-pills flex-column">
             <a class="side-link nav-link {{ request()->routeIs('profile.show') ? 'active' : '' }}" href="{{ route('profile.show') }}"><i class="bi bi-person-fill"></i><span>My Profile</span></a>
-            <a class="side-link nav-link {{ request()->routeIs('jobs.*') ? 'active' : '' }}" href="{{ route('jobs.index', ['from' => 'dashboard']) }}"><i class="bi bi-briefcase-fill"></i><span>All Jobs</span></a>
-            <a class="side-link nav-link" href="#"><i class="bi bi-clipboard-check"></i><span class="js-applied-label">{{ $appliedText }}</span></a>
-            <a class="side-link nav-link" href="#"><i class="bi bi-bookmark"></i><span class="js-saved-label">{{ $savedText }}</span></a>
+            <a class="side-link nav-link {{ request()->routeIs('jobs.index') ? 'active' : '' }}" href="{{ route('jobs.index', ['from' => 'dashboard']) }}"><i class="bi bi-briefcase-fill"></i><span>All Jobs</span></a>
+            <a class="side-link nav-link {{ request()->routeIs('jobs.applied') ? 'active' : '' }}" href="{{ route('jobs.applied') }}"><i class="bi bi-clipboard-check"></i><span class="js-applied-label">{{ $appliedText }}</span></a>
+            <a class="side-link nav-link {{ request()->routeIs('jobs.saved') ? 'active' : '' }}" href="{{ route('jobs.saved') }}"><i class="bi bi-bookmark"></i><span class="js-saved-label">{{ $savedText }}</span></a>
             <a class="side-link nav-link" href="#"><i class="bi bi-bell"></i><span>Notifications</span></a>
             <a class="side-link nav-link" href="#"><i class="bi bi-gear"></i><span>Settings</span></a>
             <a class="side-link nav-link logout" href="#"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>

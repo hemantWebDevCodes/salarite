@@ -6,9 +6,9 @@
 @php
     $nav = [
         ['Home',         route('home'),         request()->routeIs('home'),         'bi-house'],
-        ['Jobs',         route('jobs.index'),   request()->routeIs('jobs.*'),         'bi-briefcase'],
+        ['Jobs',         route('jobs.index'),   request()->routeIs('jobs.index'),     'bi-briefcase'],
         ['Services',     '#services',           false,                                'bi-tools'],
-        ['Applications', '#applications',       request()->routeIs('applications.*'), 'bi-file-earmark-text'],
+        ['Applications', route('jobs.applied'), request()->routeIs('jobs.applied'), 'bi-file-earmark-text'],
         ['For Employers', route('employer.home'), request()->routeIs('employer.home'),     'bi-buildings'],
     ];
     // jobs page par candidate sidebar nahi hota, isliye wahan hamburger button bhi nahi dikhta
@@ -55,7 +55,7 @@
                     <li><a class="dropdown-item" href="{{ route('profile.show') }}"><i class="bi bi-grid-1x2" aria-hidden="true"></i>Dashboard</a></li>
                     <li><a class="dropdown-item" href="{{ route('profile.show') }}"><i class="bi bi-person" aria-hidden="true"></i>My Profile</a></li>
                     <li><a class="dropdown-item" href="{{ route('jobs.index') }}"><i class="bi bi-search" aria-hidden="true"></i>Browse Jobs</a></li>
-                    <li><a class="dropdown-item" href="#applications"><i class="bi bi-clipboard-check" aria-hidden="true"></i>My Applications</a></li>
+                    <li><a class="dropdown-item" href="{{ route('jobs.applied') }}"><i class="bi bi-clipboard-check" aria-hidden="true"></i>My Applications</a></li>
                 </ul>
             </div>
         </div>

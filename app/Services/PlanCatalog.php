@@ -166,7 +166,7 @@ class PlanCatalog
                     ['bi-person-plus', 'Recruitment support', 'Sourcing, screening and interview coordination for your open roles.'],
                     ['bi-file-earmark-check', 'Onboarding and documents', 'Offer letters, joining formalities and employee files, organised from day one.'],
                     ['bi-calendar-check', 'Attendance and leave', 'Track attendance, leaves and holidays with clear monthly reports.'],
-                    ['bi-shield-check', 'Policies and compliance', 'HR policies and statutory checklists kept current and easy to follow.'],
+                    ['bi-shield-check', 'Policies management', 'HR policies and statutory checklists kept current and easy to follow.'],
                     ['bi-chat-dots', 'Employee engagement', 'Regular check-ins and activities that keep your team motivated.'],
                     ['bi-bar-chart-line', 'Reports and reviews', 'Simple HR summaries so you always know where your team stands.'],
                 ],

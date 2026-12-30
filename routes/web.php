@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CandidateJobController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -12,8 +13,12 @@ Route::view('/employers', 'pages.employer-home.index')->name('employer.home');
 
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
 
-// Candidate job listings (UI demo data; connect to the jobs table/API when available).
-Route::view('/jobs', 'pages.jobs.index')->name('jobs.index');
+// Candidate job listings (demo data: app/Services/JobCatalog.php) + saved / applied jobs
+Route::get('/jobs', [CandidateJobController::class, 'index'])->name('jobs.index');
+Route::get('/jobs/saved', [CandidateJobController::class, 'saved'])->name('jobs.saved');
+Route::get('/jobs/applied', [CandidateJobController::class, 'applied'])->name('jobs.applied');
+Route::post('/jobs/{job}/save', [CandidateJobController::class, 'toggleSave'])->whereNumber('job')->name('jobs.save');
+Route::post('/jobs/{job}/apply', [CandidateJobController::class, 'apply'])->whereNumber('job')->name('jobs.apply');
 Route::post('/profile/quick/{step}', [ProfileController::class, 'quick'])->whereIn('step', [1, 2])->name('profile.quick');
 Route::post('/profile/section/{section}', [ProfileController::class, 'section'])->name('profile.section');
 Route::post('/profile/parse-resume', [ProfileController::class, 'parseResume'])

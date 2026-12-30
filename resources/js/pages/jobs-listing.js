@@ -1,9 +1,14 @@
 import $ from 'jquery';
 import SalariteUI from '../shared/ui';
+import bindJobCards from '../shared/job-cards';
 $(function () {
  const $page=$('#jobsPage'); if(!$page.length)return;
  // candidate sidebar is back on this page: same mobile drawer as the profile page
  SalariteUI.bindSidebar({toggle:'#sidebarToggle',sidebar:'#appSidebar',backdrop:'#sidebarBackdrop'});
+ // grid/list, save, apply, share: All / Saved / Applied teeno pages par
+ bindJobCards($page);
+ // Saved / Applied pages par filters nahi hote
+ if(!$('#filterPanel').length)return;
  const $cards=$('.job-card'),$grid=$('#jobsGrid'),$panel=$('#filterPanel'),$backdrop=$('#jfBackdrop');
  const chips=g=>$(`.jf-chips[data-group="${g}"] .jf-chip`),on=g=>chips(g).filter('.is-on'),num=(el,k)=>Number(el.getAttribute('data-'+k))||0;
  const sorters={recent:(a,b)=>num(a,'days')-num(b,'days'),salary_desc:(a,b)=>num(b,'sal-max')-num(a,'sal-max'),salary_asc:(a,b)=>num(a,'sal-min')-num(b,'sal-min'),vacancies:(a,b)=>num(b,'vac')-num(a,'vac')};
@@ -199,16 +204,4 @@ $(function () {
  $(document).on('click',e=>{if(!$(e.target).closest('.jf-dd').length)closeDd();});
 
  filterJobs();
- $('[data-view]').on('click',function(){$('[data-view]').removeClass('is-active').attr('aria-pressed','false');$(this).addClass('is-active').attr('aria-pressed','true');$grid.toggleClass('is-list',$(this).data('view')==='list');});
- $(document).on('click','.save-job',function(){const saved=$(this).toggleClass('is-saved').hasClass('is-saved');$(this).attr('aria-pressed',String(saved)).attr('title',saved?'Remove saved job':'Save job');});
- $(document).on('click','.share-job',function(e){e.stopPropagation();const $m=$(this).siblings('.share-menu');$('.share-menu').not($m).prop('hidden',true);$m.prop('hidden',!$m.prop('hidden'));$(this).attr('aria-expanded',String(!$m.prop('hidden')));});
- $(document).on('click',e=>{if(!$(e.target).closest('.share-wrap').length)$('.share-menu').prop('hidden',true);});
- function data($c){const title=$c.find('h3').text().trim(),u=new URL(window.location.href);u.searchParams.set('job',$c.data('id'));return{title,text:`Check out this job opportunity: ${title}`,url:u.toString()};}
- async function copy(text){try{await navigator.clipboard.writeText(text);window.alert('Job link copied.');}catch(e){window.prompt('Copy this job link:',text);}}
- $(document).on('click','.copy-job',function(){copy(data($(this).closest('.job-card')).url);});
- $(document).on('click','.share-whatsapp',function(){const d=data($(this).closest('.job-card'));window.open(`https://wa.me/?text=${encodeURIComponent(d.text+' '+d.url)}`,'_blank','noopener');});
- $(document).on('click','.share-linkedin',function(){const d=data($(this).closest('.job-card'));window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(d.url)}`,'_blank','noopener');});
- $(document).on('click','.share-email',function(){const d=data($(this).closest('.job-card'));window.location.href=`mailto:?subject=${encodeURIComponent(d.title)}&body=${encodeURIComponent(d.text+' '+d.url)}`;});
- $(document).on('click','.btn-view',function(){window.alert(`Job details page for “${$(this).data('job')}” will open here once the job details route is connected.`);});
- $(document).on('click','.btn-apply',function(){window.alert(`Application flow for “${$(this).data('job')}” will be connected when the jobs and applications backend is available.`);});
 });
