@@ -1368,3 +1368,87 @@ body.jf-lock {
     opacity: .6;
     cursor: default
 }
+
+/* Candidate job detail page (design: pages/employer/job-detail.blade.php) */
+.jc-logo { flex: none; width: 56px; height: 56px; display: grid; place-items: center; font-size: 1.5rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #6b5bc0, #2b2260); border-radius: 17px; box-shadow: 0 8px 18px rgba(85, 73, 148, .32); }
+.jc-sub { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 6px 0 0; font-size: .82rem; color: #5d5e6e; }
+.jc-sub span { display: inline-flex; align-items: center; gap: 6px; }
+.jc-sub .bi { color: var(--primary); }
+.jd { gap: 18px; }
+.jd-back { align-self: flex-start; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .88rem; font-weight: 700; color: var(--primary-dark); text-decoration: none; }
+.jd-back:hover { color: var(--primary); }
+.jd-hero { display: flex; flex-direction: column; gap: 18px; padding: 24px; background: #fff; border: 1px solid #ece8f8; border-radius: 22px; box-shadow: 0 2px 4px rgba(43, 34, 96, .05), 0 14px 32px rgba(85, 73, 148, .10); }
+.jd-hero-top { display: flex; align-items: center; gap: 18px; }
+.jd-logo { width: 68px; height: 68px; font-size: 1.9rem; border-radius: 20px; }
+.jd-hero-text { flex: 1; min-width: 0; }
+.jd-ago { margin: 0; font-size: .8rem; font-weight: 600; color: #5d5e6e; }
+.jd-hero h1 { margin: 2px 0 0; font-size: 1.7rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; color: #1f1b3a; overflow-wrap: anywhere; }
+.jd-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.jd-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.jd-card { padding: 24px; background: #fff; border: 1px solid #ece8f8; border-radius: 22px; box-shadow: 0 2px 4px rgba(43, 34, 96, .05), 0 12px 28px rgba(85, 73, 148, .08); }
+.jd-card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 1.1rem; font-weight: 700; color: #1f1b3a; }
+.jd-card h2::before { content: ""; width: 6px; height: 20px; background: #6b5bc0; border-radius: 3px; }
+.jd-card p { margin: 0; font-size: .94rem; line-height: 1.65; color: #3b3668; }
+.jd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.jd-chips li { padding: .4rem .85rem; font-size: .82rem; font-weight: 600; color: #3b3668; background: #f4f2fb; border-radius: 999px; }
+.jd-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.jd-list li { position: relative; padding-left: 22px; font-size: .94rem; line-height: 1.6; color: #3b3668; }
+.jd-list li::before { content: ""; position: absolute; left: 4px; top: .6em; width: 7px; height: 7px; background: #6b5bc0; border-radius: 50%; }
+.jd-side { position: sticky; top: calc(var(--topbar-h) + 16px); }
+.jd-salary { margin-bottom: 6px; padding: 16px; color: #fff; background: linear-gradient(135deg, var(--primary), #2b2260); border-radius: 16px; }
+.jd-salary span { display: block; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #ddd8f5; }
+.jd-salary strong { display: block; margin-top: 4px; font-size: 1.15rem; font-weight: 700; }
+.jd-ov { margin: 0; }
+.jd-ov>div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: .88rem; border-bottom: 1px solid #eeeaf8; }
+.jd-ov>div:last-child { border-bottom: 0; }
+.jd-ov dt { font-weight: 500; color: #5d5e6e; }
+.jd-ov dd { margin: 0; font-weight: 700; text-align: right; color: #1f1b3a; }
+@media (max-width: 991.98px) {
+    .jd-cols { grid-template-columns: minmax(0, 1fr); }
+    .jd-side { position: static; order: -1; }
+}
+@media (max-width: 767.98px) {
+    .jd-hero-top { flex-wrap: wrap; }
+}
+.jc-logo { width: 48px; height: 48px; border-radius: 14px; font-size: 1.25rem; box-shadow: 0 4px 10px rgba(85,73,148,.2); }
+.jc-sub { margin-top: 5px; gap: 4px 12px; font-size: .74rem; line-height: 1.45; }
+.jc-sub span { min-width: 0; overflow-wrap: anywhere; }
+.jd { gap: 14px; }
+.jd-hero { gap: 14px; padding: 20px; border-radius: 18px; box-shadow: 0 3px 14px rgba(43,34,96,.065); }
+.jd-hero-top { gap: 13px; }
+.jd-logo { width: 52px; height: 52px; font-size: 1.4rem; border-radius: 14px; }
+.jd-ago { font-size: .72rem; }
+.jd-hero h1 { font-size: 1.35rem; line-height: 1.3; }
+.jd-cols { grid-template-columns: minmax(0,1fr) 300px; gap: 14px; }
+.jd-main { gap: 14px; }
+.jd-card { padding: 18px; border-radius: 16px; box-shadow: 0 3px 12px rgba(43,34,96,.055); min-width: 0; }
+.jd-card h2 { font-size: .98rem; margin-bottom: 10px; }
+.jd-card p, .jd-list li { font-size: .85rem; line-height: 1.6; }
+.jd-chips li { padding: .32rem .68rem; font-size: .74rem; }
+.jd-salary { padding: 13px; border-radius: 12px; }
+.jd-salary strong { font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
+.jd-ov > div { padding: 10px 0; font-size: .8rem; }
+.jd-back { min-height: 36px; font-size: .78rem; }
+@media (max-width: 1200px) {
+    .jd-cols { grid-template-columns: minmax(0,1fr) 270px; }
+    .jc-sub { gap: 4px 9px; }
+}
+@media (max-width: 991.98px) {
+    .jd-cols { grid-template-columns: minmax(0,1fr); }
+    .jd-side { position: static; order: -1; }
+}
+@media (max-width: 767.98px) {
+    .jd-hero { padding: 14px; }
+    .jd-hero-top { align-items: flex-start; }
+    .jd-hero h1 { font-size: 1.15rem; }
+    .jd-card { padding: 14px; }
+}
+.jc-logo { width: 44px; height: 44px; border-radius: 12px; font-size: 1.1rem; font-weight: 700; background: #5b49b5; box-shadow: none; }
+.jc-sub { font-size: .76rem; font-weight: 400; color: #6b6880; }
+.jc-logo { background: linear-gradient(135deg, #7a68d0, #4a3f91); box-shadow: 0 6px 12px -4px rgba(75,58,148,.5); }
+.jc-sub span { display: inline-flex; align-items: flex-start; gap: 6px; }
+.jc-sub .bi { flex: none; margin-top: .18em; }
+.jd { display: flex; flex-direction: column; }
+.jd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.jd-actions .btn-apply { min-width: 150px; justify-content: center; margin-right: auto; }
+.jd .btn-apply:disabled { opacity: .6; cursor: default }

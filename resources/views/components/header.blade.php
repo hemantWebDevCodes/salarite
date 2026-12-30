@@ -6,7 +6,7 @@
 @php
     $nav = [
         ['Home',         route('home'),         request()->routeIs('home'),         'bi-house'],
-        ['Jobs',         route('jobs.index'),   request()->routeIs('jobs.index'),     'bi-briefcase'],
+        ['Jobs',         route('jobs.index'),   request()->routeIs('jobs.index', 'jobs.show'), 'bi-briefcase'],
         ['Services',     '#services',           false,                                'bi-tools'],
         ['Applications', route('jobs.applied'), request()->routeIs('jobs.applied'), 'bi-file-earmark-text'],
         ['For Employers', route('employer.home'), request()->routeIs('employer.home'),     'bi-buildings'],

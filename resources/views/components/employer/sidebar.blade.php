@@ -23,17 +23,20 @@
             <a class="btn btn-sm btn-outline-primary emp-complete" href="{{ route('employer.register') }}"><i class="bi bi-pencil-square"></i> Complete your profile</a>
         </div>
 
-        <nav class="side-links nav nav-pills flex-column" aria-label="My account">
-            @foreach ($menu as $i => $item)
-                <a class="side-link nav-link {{ request()->routeIs(...array_slice($item, 3)) ? 'active' : '' }}" href="{{ $item[2] }}"><i class="bi {{ $item[1] }}" aria-hidden="true"></i><span>{{ $item[0] }}</span></a>
-            @endforeach
-        </nav>
+        {{-- Profile upar fixed; sirf yeh hissa scroll hota hai --}}
+        <div class="side-scroll">
+            <nav class="side-links nav nav-pills flex-column" aria-label="My account">
+                @foreach ($menu as $i => $item)
+                    <a class="side-link nav-link {{ request()->routeIs(...array_slice($item, 3)) ? 'active' : '' }}" href="{{ $item[2] }}"><i class="bi {{ $item[1] }}" aria-hidden="true"></i><span>{{ $item[0] }}</span></a>
+                @endforeach
+            </nav>
 
-        <section class="emp-sidebar-help" aria-label="Contact support">
-            <span class="emp-sidebar-help-icon" aria-hidden="true"><i class="bi bi-headset"></i></span>
-            <h3>Need Help?</h3>
-            <p>Our support team is here to help you.</p>
-            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $account['support_phone']) }}">Contact Support <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-        </section>
+            <section class="emp-sidebar-help" aria-label="Contact support">
+                <span class="emp-sidebar-help-icon" aria-hidden="true"><i class="bi bi-headset"></i></span>
+                <h3>Need Help?</h3>
+                <p>Our support team is here to help you.</p>
+                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $account['support_phone']) }}">Contact Support <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </section>
+        </div>
     </div>
 </aside>

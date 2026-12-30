@@ -24,4 +24,31 @@ class JobCatalog
     {
         return collect($this->all())->firstWhere('id', $id);
     }
+
+    /** Detail page ke extra fields. SAMPLE TEXT: database aane par asli industry / description yahan se dein. */
+    public function detail(int $id): ?array
+    {
+        $job = $this->find($id);
+        if (!$job) {
+            return null;
+        }
+        $skills = implode(', ', $job['skills']);
+
+        return $job + [
+            'industry'    => 'IT Services & Consulting',
+            'description' => [
+                ['title' => 'Role Purpose', 'text' => "{$job['company']} is hiring a {$job['title']} to work with the team on day-to-day projects using {$skills}."],
+                ['title' => 'Key Responsibilities', 'items' => [
+                    "Build and maintain features using {$skills}.",
+                    'Work with the team to understand requirements and deliver on time.',
+                    'Test your work, fix issues and keep it well documented.',
+                ]],
+                ['title' => 'Desired Candidate Profile', 'items' => [
+                    "Experience level: {$job['level']}.",
+                    "Working knowledge of {$skills}.",
+                    'Good communication and problem solving skills.',
+                ]],
+            ],
+        ];
+    }
 }

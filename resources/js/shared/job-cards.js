@@ -63,13 +63,11 @@ export default function bindJobCards($page) {
     });
 
     function data($card) {
-        const title = $card.find('h3').text().trim();
-        // Saved / Applied page se share karne par bhi link All Jobs page ka banta hai
-        const url = new URL($page.data('jobs-url') || window.location.href, window.location.origin);
-        url.searchParams.set('job', $card.data('id'));
+        const title = $card.find('h1, h3').first().text().trim();
+        const url = new URL($card.data('share'), window.location.origin);
         return { title, text: `Check out this job opportunity: ${title}`, url: url.toString() };
     }
-    const cardData = (el) => data($(el).closest('.job-card'));
+    const cardData = (el) => data($(el).closest('[data-id]'));
 
     async function copy(text) {
         try {
@@ -94,6 +92,9 @@ export default function bindJobCards($page) {
     });
 
     $(document).on('click', '.btn-view', function () {
-        window.alert(`Job details page for “${$(this).data('job')}” will open here once the job details route is connected.`);
+        // back = detail page ka "Back" button kis list par le jaye
+        const dashboard = new URLSearchParams(window.location.search).get('from') === 'dashboard';
+        const back = list || (dashboard ? 'all' : 'browse');
+        window.location.href = `${$(this).data('url')}?back=${back}`;
     });
 }

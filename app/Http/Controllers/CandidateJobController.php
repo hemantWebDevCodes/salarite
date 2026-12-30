@@ -52,6 +52,31 @@ class CandidateJobController extends Controller
         ]);
     }
 
+    public function show(int $job)
+    {
+        $data = $this->catalog->detail($job);
+        abort_unless($data, 404);
+
+        // "Back" button usi list par le jata hai jahan se aaye the
+        $backs = [
+            'all'     => [route('jobs.index', ['from' => 'dashboard']), 'Back to All Jobs'],
+            'browse'  => [route('jobs.index'), 'Back to Job Listings'],
+            'saved'   => [route('jobs.saved'), 'Back to Saved Jobs'],
+            'applied' => [route('jobs.applied'), 'Back to Applied Jobs'],
+        ];
+        $back = request()->query('back');
+        $back = is_string($back) && isset($backs[$back]) ? $back : 'all';
+
+        return view('pages.jobs.show', $this->shared() + [
+            'job'       => $data,
+            'back'      => $back,
+            'backUrl'   => $backs[$back][0],
+            'backLabel' => $backs[$back][1],
+            'saved'     => in_array($job, $this->store->savedIds(), true),
+            'applied'   => in_array($job, $this->store->appliedIds(), true),
+        ]);
+    }
+
     public function toggleSave(int $job)
     {
         abort_unless($this->catalog->find($job), 404);

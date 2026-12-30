@@ -17,6 +17,7 @@ Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show')
 Route::get('/jobs', [CandidateJobController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/saved', [CandidateJobController::class, 'saved'])->name('jobs.saved');
 Route::get('/jobs/applied', [CandidateJobController::class, 'applied'])->name('jobs.applied');
+Route::get('/jobs/{job}', [CandidateJobController::class, 'show'])->whereNumber('job')->name('jobs.show');
 Route::post('/jobs/{job}/save', [CandidateJobController::class, 'toggleSave'])->whereNumber('job')->name('jobs.save');
 Route::post('/jobs/{job}/apply', [CandidateJobController::class, 'apply'])->whereNumber('job')->name('jobs.apply');
 Route::post('/profile/quick/{step}', [ProfileController::class, 'quick'])->whereIn('step', [1, 2])->name('profile.quick');

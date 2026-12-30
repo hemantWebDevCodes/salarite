@@ -19,9 +19,6 @@
    ya uska selector neeche ki list me add kar do.
 --------------------------------------------------------- */
 .sb-scroll,
-.sidebar,
-.side-card.card,
-.side-links,
 .tb-wrap,
 .tb-tabs,
 .emp-status-tabs,
@@ -37,79 +34,61 @@ textarea {
     scrollbar-color: var(--sb-thumb) transparent;
 }
 
-:is(.sb-scroll, .sidebar, .side-card.card, .side-links, .tb-wrap, .tb-tabs, .emp-status-tabs,
+:is(.sb-scroll, .tb-wrap, .tb-tabs, .emp-status-tabs,
     .emp-app-detail-scroll, .emp-app-detail-tabs, .jf-editable, .jf-loc-list, .mini-steps,
     .modal-dialog-scrollable .modal-body, .offcanvas-body, textarea)::-webkit-scrollbar {
     width: var(--sb-size);
     height: var(--sb-size);
 }
 
-:is(.sb-scroll, .sidebar, .side-card.card, .side-links, .tb-wrap, .tb-tabs, .emp-status-tabs,
+:is(.sb-scroll, .tb-wrap, .tb-tabs, .emp-status-tabs,
     .emp-app-detail-scroll, .emp-app-detail-tabs, .jf-editable, .jf-loc-list, .mini-steps,
     .modal-dialog-scrollable .modal-body, .offcanvas-body, textarea)::-webkit-scrollbar-track {
     background: transparent;
     margin: 8px 0;
 }
 
-:is(.sb-scroll, .sidebar, .side-card.card, .side-links, .tb-wrap, .tb-tabs, .emp-status-tabs,
+:is(.sb-scroll, .tb-wrap, .tb-tabs, .emp-status-tabs,
     .emp-app-detail-scroll, .emp-app-detail-tabs, .jf-editable, .jf-loc-list, .mini-steps,
     .modal-dialog-scrollable .modal-body, .offcanvas-body, textarea)::-webkit-scrollbar-thumb {
     background: var(--sb-thumb);
     border-radius: 999px;
 }
 
-:is(.sb-scroll, .sidebar, .side-card.card, .side-links, .tb-wrap, .tb-tabs, .emp-status-tabs,
+:is(.sb-scroll, .tb-wrap, .tb-tabs, .emp-status-tabs,
     .emp-app-detail-scroll, .emp-app-detail-tabs, .jf-editable, .jf-loc-list, .mini-steps,
     .modal-dialog-scrollable .modal-body, .offcanvas-body, textarea)::-webkit-scrollbar-thumb:hover {
     background: var(--sb-thumb-hover);
 }
 
-/* sidebar / menu ke andar scroll ho to page scroll na hilne lage */
-.sb-scroll,
-.sidebar,
-.side-card.card { overscroll-behavior: contain; }
+.sb-scroll { overscroll-behavior: contain; }
 
 /* ---------------------------------------------------------
    1b. SIDEBAR (candidate + employer, dono ek hi rule)
-   Scrollbar POORE sidebar card (profile + links + help/promo) ka hota hai,
-   sirf links ka nahi. Isliye .side-links / .emp-sidebar-help ko kabhi scroll
-   ya shrink mat karna - bas content lamba ho to card scroll hoga.
-   Header ki height (--topbar-h) shared/header.css me set hai.
+   Koi inner scroll nahi, poora content dikhta hai. Desktop par sidebar page ke saath chalta hai
+   aur uska aakhri hissa screen me aate hi fix ho jata hai. Screen me poora aa jaye to
+   shuru se header ke neeche fix rehta hai. (--side-h js/app.js set karta hai)
 --------------------------------------------------------- */
+.side-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+}
 
-.side-links,
-.emp-sidebar-help,
-.side-promo,
-.account-top { flex: none; }
-.side-links { overflow: visible; }
+/* card kabhi pichke nahi, warna neeche ke links kat jate hain */
+.sidebar .side-card.card { flex: none; }
 
-/* desktop: sidebar page ke saath sticky rehta hai, andar ka card scroll hota hai */
 @media (min-width: 992px) {
     .sidebar {
         position: sticky;
-        top: calc(var(--topbar-h) + 16px);
+        top: min(calc(var(--topbar-h) + 16px), calc(100vh - var(--side-h, 0px) - 16px));
         align-self: start;
-        max-height: calc(100vh - var(--topbar-h) - 32px);
-    }
-    .sidebar .side-card.card {
-        min-height: 0;
-        max-height: 100%;
-        overflow-x: hidden;
-        overflow-y: auto;
     }
 }
 
-/* phone / tablet: sidebar drawer hai. Drawer hi scroll hota hai, card poora lamba rehta hai */
+/* phone / tablet: drawer screen se lamba ho to poora drawer ek saath scroll hota hai */
 @media (max-width: 991.98px) {
-    .sidebar {
-        overflow-x: hidden;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-    .sidebar .side-card.card {
-        flex: none;
-        overflow: visible;
-    }
+    .sidebar { overscroll-behavior: contain; }
 }
 
 /* ---------------------------------------------------------
