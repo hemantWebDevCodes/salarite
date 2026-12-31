@@ -1,0 +1,90 @@
+/* Job seeker Sign In / Sign Up. Theme colours, button aur logo app.css se aate hain. Sab class au- se. */
+body.au { --hm-violet: #4a2de0; --hm-ease: cubic-bezier(.22, .8, .24, 1); --au-line: #dcd8ee; margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--wash); }
+
+/* card header ke neeche bachi height me fit hota hai, laptop par page scroll nahi hota */
+.au-card { position: relative; flex: none; width: min(900px, calc(100% - 32px)); height: clamp(480px, calc(100vh - var(--topbar-h) - 34px), 540px); height: clamp(480px, calc(100dvh - var(--topbar-h) - 34px), 540px); margin: auto; overflow: hidden; background: #fff; border-radius: 24px; box-shadow: var(--shadow); }
+.au-forms { position: absolute; top: 0; bottom: 0; left: 0; width: 56%; padding: 12px 28px; display: flex; flex-direction: column; justify-content: safe center; overflow-y: auto; gap: 12px; transition: left .7s ease-in-out; }
+.au-card.is-signup .au-forms { left: 44%; }
+.au-logo, .au-forms .au-employer { width: 100%; max-width: 360px; align-self: center; flex: none; }
+.au-logo { --logo-h: 34px; justify-content: flex-start; }
+
+.au-pane { width: 100%; max-width: 360px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.au-pane--signup, .au-card.is-signup .au-pane--signin { display: none; }
+.au-card.is-signup .au-pane--signup { display: flex; gap: 12px; }
+
+.au-head h1 { margin: 0 0 2px; font-size: 1.45rem; font-weight: 700; line-height: 1.25; color: var(--ink); }
+.au-head p { margin: 0; font-size: .85rem; color: var(--muted); }
+
+.au-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.au-steps li { padding-top: 6px; border-top: 3px solid var(--au-line); font-size: .74rem; font-weight: 500; color: var(--muted); }
+.au-steps span { display: none; }
+.au-steps .is-active { border-color: var(--primary); color: var(--ink); font-weight: 600; }
+
+/* display:flex [hidden] ko dabaa deta hai, isliye [hidden] alag se */
+.au-form [data-step] { display: flex; flex-direction: column; gap: 14px; }
+.au-form [data-step][hidden] { display: none; }
+.au-label, .au-types legend { margin: 0; font-size: .84rem; font-weight: 600; color: var(--ink); }
+.au-label { margin-bottom: -6px; }
+
+/* Inputs */
+.au-input { display: flex; align-items: center; flex: none; min-height: 50px; overflow: hidden; background: #fff; border: 1.5px solid var(--au-line); border-radius: var(--r); transition: border-color .2s, box-shadow .2s; }
+.au-input:focus-within, .au-digit:focus { border-color: var(--primary); box-shadow: var(--ring); }
+.au-input > i { align-self: stretch; display: flex; align-items: center; padding: 0 14px; background: var(--soft); color: var(--primary); }
+.au-input b { padding: 0 12px; border-right: 1.5px solid var(--au-line); font-weight: 600; color: var(--ink); }
+.au-input input { flex: 1; min-width: 0; height: 47px; padding: 0 14px; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 500; color: var(--ink); }
+.au-input input::placeholder { color: #77728e; font-weight: 400; }
+
+/* user type: apna alag step, teen tiles ek row me */
+.au-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+.au-types legend { float: none; grid-column: 1 / -1; margin-bottom: 10px; }
+.au-types label { display: flex; cursor: pointer; }
+.au-types input { position: absolute; opacity: 0; }
+.au-type { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 6px; text-align: center; border: 1.5px solid var(--au-line); border-radius: var(--r); transition: border-color .2s, background-color .2s; }
+.au-type > i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--lav); color: var(--primary); font-size: 1.15rem; }
+.au-type > span { display: flex; flex-direction: column; gap: 2px; }
+.au-type strong { font-size: .84rem; font-weight: 600; color: var(--ink); }
+.au-type small { font-size: .72rem; line-height: 1.35; color: var(--muted); }
+.au-types label:hover .au-type { border-color: var(--primary); }
+.au-types input:checked + .au-type { border-color: var(--primary); background: var(--soft); }
+.au-types input:checked + .au-type > i { background: var(--grad-primary); color: #fff; }
+.au-types input:focus-visible + .au-type { box-shadow: var(--ring); }
+.au-chosen { margin: 0; font-size: .8rem; color: var(--muted); }
+.au-chosen strong { font-weight: 600; color: var(--ink); }
+
+/* project ka common pill button, yahan full width */
+.au-btn { width: 100%; justify-content: space-between; border: 0; padding: 5px 5px 5px 20px; font-size: .94rem; font-weight: 600; }
+.au-btn:disabled { opacity: .65; pointer-events: none; }
+.au-btn > span:first-child { flex: 1; text-align: center; }
+.au-btn .hm-btn-ic, .au-flip .hm-btn-ic { width: 36px; height: 36px; }
+
+.au-sent { margin: 0; text-align: center; color: var(--muted); }
+.au-otp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.au-digit { width: 100%; min-width: 0; height: 50px; text-align: center; font-size: 1.35rem; font-weight: 600; color: var(--ink); border: 1.5px solid var(--au-line); border-radius: var(--r); outline: 0; }
+.au-links { display: flex; justify-content: space-between; }
+.au-link { min-height: 32px; font-size: .85rem; padding: 0; border: 0; background: none; font-weight: 600; color: var(--primary); text-decoration: underline; }
+.au-link:disabled { color: #77728e; text-decoration: none; }
+
+.au-msg { margin: 0; font-size: .85rem; text-align: center; font-weight: 600; color: var(--ok); }
+.au-msg:empty { display: none; }
+.au-msg.is-error { color: #b3261e; }
+.au-privacy, .au-employer { margin: 0; font-size: .75rem; color: var(--muted); }
+.au-employer a { font-weight: 600; color: var(--primary); }
+
+.au-side { position: absolute; z-index: 1; top: 0; bottom: 0; left: 56%; width: 44%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 20px 24px; text-align: center; color: #fff; background: var(--grad-dark); border-radius: 110px 0 0 110px; transition: left .7s ease-in-out, border-radius .7s ease-in-out; }
+.au-card.is-signup .au-side { left: 0; border-radius: 0 110px 110px 0; }
+.au-side h2 { margin: 0 0 8px; font-size: 1.7rem; font-weight: 700; color: #fff; }
+.au-side p { max-width: 280px; margin: 0 auto 16px; font-size: .86rem; line-height: 1.6; color: #e9e5ff; }
+/* wahi pill button, purple panel par white */
+:root:root:root:root:root:root .au-side .au-flip { background: #fff; color: #40358a; min-width: 170px; justify-content: space-between; border: 0; padding: 5px 5px 5px 20px; font-size: .92rem; font-weight: 600; }
+.au-side .au-flip .hm-btn-ic { background: var(--grad-primary); color: #fff; }
+.au-side .au-flip:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.au-art { width: 100%; max-width: 270px; max-height: 28vh; }
+
+/* phone / tablet: form upar, Hello panel neeche */
+@media (max-width: 860px) {
+    .au-card { width: calc(100% - 24px); margin-block: 12px; height: auto; display: flex; flex-direction: column; }
+    .au-forms, .au-card.is-signup .au-forms { position: static; width: 100%; padding: 24px 18px; gap: 18px; }
+    .au-side, .au-card.is-signup .au-side { position: static; width: 100%; padding: 32px 20px; border-radius: 40px 40px 0 0; }
+    .au-art { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .au-forms, .au-side { transition: none; } }

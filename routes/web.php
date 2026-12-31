@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthOtpController;
 use App\Http\Controllers\CandidateJobController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\ProfileController;
@@ -34,5 +35,11 @@ Route::get('/employer/registration', function () {
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])
     ->middleware('throttle:6,1')
     ->name('newsletter.subscribe');
+
+// Job seeker Sign In / Sign Up (ek hi page, panel slide hota hai)
+Route::view('/login', 'pages.auth.index', ['mode' => 'signin'])->name('login');
+Route::view('/job-seeker-registration', 'pages.auth.index', ['mode' => 'signup'])->name('candidate.register');
+Route::post('/auth/otp', [AuthOtpController::class, 'send'])->middleware('throttle:5,1')->name('auth.otp');
+Route::post('/auth/verify', [AuthOtpController::class, 'verify'])->middleware('throttle:10,1')->name('auth.verify');
 
 require __DIR__.'/employer.php';

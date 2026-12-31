@@ -4,6 +4,8 @@
     Style: resources/css/shared/header.css   |   Logo: components/brand-logo.blade.php
 --}}
 @php
+    // guest = Sign In / Sign Up page: account, notification aur sidebar button nahi, sirf public links
+    $guest = $guest ?? false;
     $nav = [
         ['Home',         route('home'),         request()->routeIs('home'),         'bi-house'],
         ['Jobs',         route('jobs.index'),   request()->routeIs('jobs.index', 'jobs.show'), 'bi-briefcase'],
@@ -11,8 +13,15 @@
         ['Applications', route('jobs.applied'), request()->routeIs('jobs.applied'), 'bi-file-earmark-text'],
         ['For Employers', route('employer.home'), request()->routeIs('employer.home'),     'bi-buildings'],
     ];
+    if ($guest) {
+        $nav = array_values(array_filter($nav, fn ($item) => ! in_array($item[0], ['Services', 'Applications'])));
+    }
+    $authLinks = [
+        ['signin', 'Sign In', route('login'), request()->routeIs('login'), 'bi-box-arrow-in-right'],
+        ['signup', 'Sign Up', route('candidate.register'), request()->routeIs('candidate.register'), 'bi-person-plus'],
+    ];
     // jobs page par candidate sidebar nahi hota, isliye wahan hamburger button bhi nahi dikhta
-    $hasSidebar = ! $__env->hasSection('hide_sidebar');
+    $hasSidebar = ! $guest && ! $__env->hasSection('hide_sidebar');
 @endphp
 <header class="hd" id="siteHeader">
     <div class="hd-bar">
@@ -36,6 +45,21 @@
         <div class="hd-actions">
             <a class="hd-icon hd-search-link" href="{{ route('jobs.index') }}" aria-label="Search jobs"><i class="bi bi-search" aria-hidden="true"></i></a>
 
+            @if ($guest)
+                @foreach ($authLinks as [$key, $label, $href, $active])
+                    <a class="hd-link {{ $active ? 'active' : '' }}" href="{{ $href }}" data-auth-link="{{ $key }}" @if ($active) aria-current="page" @endif>{{ $label }}</a>
+                @endforeach
+
+                {{-- phone / tablet par nav links --}}
+                <div class="dropdown hd-only-small">
+                    <button class="hd-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open menu"><i class="bi bi-list" aria-hidden="true"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end hd-menu">
+                        @foreach ($nav as [$label, $href, $active, $icon])
+                            <li><a class="dropdown-item {{ $active ? 'active' : '' }}" href="{{ $href }}"><i class="bi {{ $icon }}" aria-hidden="true"></i>{{ $label }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @else
             <button class="hd-icon" type="button" aria-label="Notifications">
                 <i class="bi bi-bell" aria-hidden="true"></i><span class="hd-dot" aria-hidden="true"></span>
             </button>
@@ -58,6 +82,7 @@
                     <li><a class="dropdown-item" href="{{ route('jobs.applied') }}"><i class="bi bi-clipboard-check" aria-hidden="true"></i>My Applications</a></li>
                 </ul>
             </div>
+            @endif
         </div>
     </div>
 </header>
